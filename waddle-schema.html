@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>waddle — Database Schema</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #ccc9be;
+    --text: #1a1917;
+    --text-muted: #7a7870;
+    --text-dim: #4a4844;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0eb;
+    --accent-mid: #c5d9cb;
+    --pk: #5a3d2d;
+    --pk-light: #f0e8e0;
+    --pk-mid: #d9c5b8;
+    --fk: #2d3d5a;
+    --fk-light: #e0e8f0;
+    --fk-mid: #b8c5d9;
+    --type: #5a2d4a;
+    --type-light: #f0e0ec;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    padding: 40px 32px 80px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--accent); font-style: italic; }
+
+  .subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 40px; }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: fit-content;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-dim); }
+  .legend-badge { padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 500; border: 1px solid; }
+
+  /* GRID */
+  .schema-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* TABLE */
+  .table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .table-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+  }
+
+  .table-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    color: var(--text);
+  }
+
+  .table-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .table-icon { font-size: 20px; }
+
+  /* ROWS */
+  .col-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  .col-row:last-child { border-bottom: none; }
+  .col-row:hover { background: var(--surface2); }
+
+  .col-key {
+    width: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding-top: 1px;
+  }
+
+  .pk-badge {
+    width: 20px; height: 20px;
+    background: var(--pk-light);
+    border: 1px solid var(--pk-mid);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: var(--pk);
+    font-weight: 600;
+  }
+
+  .fk-badge {
+    width: 20px; height: 20px;
+    background: var(--fk-light);
+    border: 1px solid var(--fk-mid);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: var(--fk);
+    font-weight: 600;
+  }
+
+  .col-main { flex: 1; min-width: 0; }
+
+  .col-name {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .col-name.pk-col { color: var(--pk); }
+  .col-name.fk-col { color: var(--fk); }
+
+  .col-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .type-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--type-light);
+    color: var(--type);
+    border: 1px solid rgba(90,45,74,0.15);
+    white-space: nowrap;
+  }
+
+  .constraint {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .col-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  /* RELATIONS SECTION */
+  .relations {
+    margin-top: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .relations-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+  }
+
+  .rel-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+
+  .rel-row:last-child { border-bottom: none; }
+
+  .rel-table {
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .rel-type {
+    color: var(--text-muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .rel-arrow { color: var(--text-muted); font-size: 14px; }
+
+  .rel-desc { color: var(--text-dim); font-size: 12px; margin-left: auto; }
+
+  /* NOTES */
+  .notes {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .note-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .note-title span { font-size: 16px; }
+
+  .note-item {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-bottom: 7px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .note-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .note-bullet { color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+</style>
+</head>
+<body>
+
+<h1>Waddle — Database Schema</h1>
+<div class="subtitle">PostgreSQL via Supabase · 7 tables · designed for v1</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="pk-badge">PK</div> Primary key</div>
+  <div class="legend-item"><div class="fk-badge">FK</div> Foreign key</div>
+  <div class="legend-item"><span class="type-tag">uuid</span> Data type</div>
+  <div class="legend-item"><span class="constraint">NOT NULL</span> Constraint</div>
+</div>
+
+<div class="schema-grid">
+
+  <!-- USERS -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">users</div>
+        <div class="table-desc">Core user profile — managed by Supabase Auth</div>
+      </div>
+      <div class="table-icon">👤</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">Auto-generated by Supabase Auth</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">display_name</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">email</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">UNIQUE</span></div>
+        <div class="col-note">Managed by Supabase Auth</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">avatar_url</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NULLABLE</span></div>
+        <div class="col-note">From GitHub OAuth or uploaded</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">bio</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NULLABLE</span></div>
+        <div class="col-note">What they're currently working on</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">experience_level</div>
+        <div class="col-meta"><span class="type-tag">enum</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">junior · mid · senior</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">timezone</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">e.g. "Europe/Kyiv" — auto-detected</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">spoken_languages</div>
+        <div class="col-meta"><span class="type-tag">text[]</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">Array e.g. ["uk", "en"]</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">contact_info</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NULLABLE</span></div>
+        <div class="col-note">Discord handle, Telegram, etc.</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">is_looking</div>
+        <div class="col-meta"><span class="type-tag">boolean</span><span class="constraint">DEFAULT false</span></div>
+        <div class="col-note">Appears in match pool when true</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">plan</div>
+        <div class="col-meta"><span class="type-tag">enum</span><span class="constraint">DEFAULT 'free'</span></div>
+        <div class="col-note">free · pro</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">streak_current</div>
+        <div class="col-meta"><span class="type-tag">integer</span><span class="constraint">DEFAULT 0</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">streak_best</div>
+        <div class="col-meta"><span class="type-tag">integer</span><span class="constraint">DEFAULT 0</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">xp</div>
+        <div class="col-meta"><span class="type-tag">integer</span><span class="constraint">DEFAULT 0</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">created_at</div>
+        <div class="col-meta"><span class="type-tag">timestamptz</span><span class="constraint">DEFAULT now()</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER_GOALS -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">user_goals</div>
+        <div class="table-desc">What the user wants from a partnership</div>
+      </div>
+      <div class="table-icon">🎯</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">goal</div>
+        <div class="col-meta"><span class="type-tag">enum</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">learning · accountability · pair_programming · code_review</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER_STACK -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">user_stack</div>
+        <div class="table-desc">Technologies a user works with</div>
+      </div>
+      <div class="table-icon">⚙️</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">technology</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">e.g. "React", "TypeScript", "Node.js"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCHES -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">matches</div>
+        <div class="table-desc">Pre-calculated compatibility scores between users</div>
+      </div>
+      <div class="table-icon">🔗</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_a_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_b_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">score</div>
+        <div class="col-meta"><span class="type-tag">integer</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">0–100, recalculated on profile update</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">status</div>
+        <div class="col-meta"><span class="type-tag">enum</span><span class="constraint">DEFAULT 'pending'</span></div>
+        <div class="col-note">pending · accepted · declined · expired</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">score_breakdown</div>
+        <div class="col-meta"><span class="type-tag">jsonb</span><span class="constraint">NULLABLE</span></div>
+        <div class="col-note">{"timezone": 32, "stack": 28, "goal": 20, "level": 14}</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">calculated_at</div>
+        <div class="col-meta"><span class="type-tag">timestamptz</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTNERSHIPS -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">partnerships</div>
+        <div class="table-desc">Active or past confirmed partnerships</div>
+      </div>
+      <div class="table-icon">🤝</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_a_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_b_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">status</div>
+        <div class="col-meta"><span class="type-tag">enum</span><span class="constraint">DEFAULT 'active'</span></div>
+        <div class="col-note">active · ended</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">started_at</div>
+        <div class="col-meta"><span class="type-tag">timestamptz</span><span class="constraint">DEFAULT now()</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">ended_at</div>
+        <div class="col-meta"><span class="type-tag">timestamptz</span><span class="constraint">NULLABLE</span></div>
+        <div class="col-note">Set when partnership is ended</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSIONS -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">sessions</div>
+        <div class="table-desc">Logged partnership sessions</div>
+      </div>
+      <div class="table-icon">▦</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">partnership_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ partnerships.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">logged_by</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id (who logged it)</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">session_type</div>
+        <div class="col-meta"><span class="type-tag">enum</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">check_in · code_review · learning · pair_programming</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">duration_minutes</div>
+        <div class="col-meta"><span class="type-tag">integer</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">notes</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NULLABLE</span></div>
+        <div class="col-note">What was covered in the session</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">rating</div>
+        <div class="col-meta"><span class="type-tag">integer</span><span class="constraint">NULLABLE</span></div>
+        <div class="col-note">1–5 stars</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">xp_awarded</div>
+        <div class="col-meta"><span class="type-tag">integer</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">XP given to both users for this session</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">logged_at</div>
+        <div class="col-meta"><span class="type-tag">timestamptz</span><span class="constraint">DEFAULT now()</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">notifications</div>
+        <div class="table-desc">In-app realtime notifications per user</div>
+      </div>
+      <div class="table-icon">🔔</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id (recipient)</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">type</div>
+        <div class="col-meta"><span class="type-tag">enum</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">new_match · match_accepted · session_logged · streak_nudge · badge_earned</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">title</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">body</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">is_read</div>
+        <div class="col-meta"><span class="type-tag">boolean</span><span class="constraint">DEFAULT false</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">created_at</div>
+        <div class="col-meta"><span class="type-tag">timestamptz</span><span class="constraint">DEFAULT now()</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER_BADGES -->
+  <div class="table">
+    <div class="table-header">
+      <div>
+        <div class="table-name">user_badges</div>
+        <div class="table-desc">Badges earned by users</div>
+      </div>
+      <div class="table-icon">✦</div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="pk-badge">PK</div></div>
+      <div class="col-main">
+        <div class="col-name pk-col">id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"><div class="fk-badge">FK</div></div>
+      <div class="col-main">
+        <div class="col-name fk-col">user_id</div>
+        <div class="col-meta"><span class="type-tag">uuid</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">→ users.id</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">badge_key</div>
+        <div class="col-meta"><span class="type-tag">text</span><span class="constraint">NOT NULL</span></div>
+        <div class="col-note">first_match · on_fire · connected · committed · etc.</div>
+      </div>
+    </div>
+
+    <div class="col-row">
+      <div class="col-key"></div>
+      <div class="col-main">
+        <div class="col-name">earned_at</div>
+        <div class="col-meta"><span class="type-tag">timestamptz</span><span class="constraint">DEFAULT now()</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- RELATIONSHIPS -->
+<div class="relations">
+  <div class="relations-header">Relationships</div>
+  <div class="rel-row">
+    <span class="rel-table">users</span><span class="rel-arrow">→</span><span class="rel-table">user_goals</span>
+    <span class="rel-type">one-to-many</span>
+    <span class="rel-desc">A user can have multiple goals selected</span>
+  </div>
+  <div class="rel-row">
+    <span class="rel-table">users</span><span class="rel-arrow">→</span><span class="rel-table">user_stack</span>
+    <span class="rel-type">one-to-many</span>
+    <span class="rel-desc">A user can have many technologies</span>
+  </div>
+  <div class="rel-row">
+    <span class="rel-table">users</span><span class="rel-arrow">→</span><span class="rel-table">matches</span>
+    <span class="rel-type">one-to-many</span>
+    <span class="rel-desc">A user appears in many match pairs</span>
+  </div>
+  <div class="rel-row">
+    <span class="rel-table">matches</span><span class="rel-arrow">→</span><span class="rel-table">partnerships</span>
+    <span class="rel-type">one-to-one</span>
+    <span class="rel-desc">Accepted match becomes a partnership</span>
+  </div>
+  <div class="rel-row">
+    <span class="rel-table">partnerships</span><span class="rel-arrow">→</span><span class="rel-table">sessions</span>
+    <span class="rel-type">one-to-many</span>
+    <span class="rel-desc">A partnership has many logged sessions</span>
+  </div>
+  <div class="rel-row">
+    <span class="rel-table">users</span><span class="rel-arrow">→</span><span class="rel-table">notifications</span>
+    <span class="rel-type">one-to-many</span>
+    <span class="rel-desc">A user receives many notifications</span>
+  </div>
+  <div class="rel-row">
+    <span class="rel-table">users</span><span class="rel-arrow">→</span><span class="rel-table">user_badges</span>
+    <span class="rel-type">one-to-many</span>
+    <span class="rel-desc">A user can earn many badges over time</span>
+  </div>
+</div>
+
+<!-- NOTES -->
+<div class="notes">
+  <div class="note-card">
+    <div class="note-title"><span>💡</span> Design decisions</div>
+    <div class="note-item"><span class="note-bullet">→</span><span>goals and stack are separate tables (not arrays) so they're easy to query and filter in match calculations</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>matches table is separate from partnerships — a match is a suggestion, a partnership is confirmed</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>score_breakdown stored as jsonb so you can show users why they matched without extra queries</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>streak and xp live on users table for fast reads — no aggregation needed on page load</span></div>
+  </div>
+
+  <div class="note-card">
+    <div class="note-title"><span>🔒</span> Supabase RLS rules to add</div>
+    <div class="note-item"><span class="note-bullet">→</span><span>Users can only read their own notifications and badges</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>Users can only update their own profile rows</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>Match profiles only visible if both users have is_looking = true</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>Sessions only readable by users in that partnership</span></div>
+  </div>
+
+  <div class="note-card">
+    <div class="note-title"><span>📈</span> Indexes to add</div>
+    <div class="note-item"><span class="note-bullet">→</span><span>matches(user_a_id, user_b_id) — unique constraint, prevents duplicate pairs</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>matches(score DESC) — fast sorting when showing match results</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>notifications(user_id, is_read) — fast unread count query</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>sessions(partnership_id, logged_at DESC) — fast session history</span></div>
+  </div>
+
+  <div class="note-card">
+    <div class="note-title"><span>🚀</span> What to add in v2</div>
+    <div class="note-item"><span class="note-bullet">→</span><span>stripe_customer_id on users table when you add subscriptions</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>reports table if you need user flagging/moderation</span></div>
+    <div class="note-item"><span class="note-bullet">→</span><span>last_active_at on users for showing online status accurately</span></div>
+  </div>
+</div>
+
+</body>
+</html>

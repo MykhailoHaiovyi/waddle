@@ -1,0 +1,108 @@
+import type {
+  ExperienceLevel,
+  GoalType,
+  RequestStatus,
+  SessionType,
+} from "@/generated/prisma";
+
+// ─── User ─────────────────────────────────────────────────────
+
+export type User = {
+  id: string;
+  githubId: string;
+  name: string;
+  email: string | null;
+  avatar: string | null;
+  city: string | null;
+  timezone: string | null;
+  bio: string | null;
+  experience: ExperienceLevel;
+  contactInfo: string | null;
+  xp: number;
+  level: number;
+  streak: number;
+  lastActiveAt: Date | null;
+  isLooking: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type UserWithRelations = User & {
+  skills: Array<{ skillId: string; skill: { id: string; name: string } }>;
+  goals: Array<{ goal: GoalType }>;
+  badges: Array<{ badge: Badge; earnedAt: Date }>;
+};
+
+// ─── Match ────────────────────────────────────────────────────
+
+export type Match = UserWithRelations & {
+  matchScore: number;
+  requestStatus: RequestStatus | null;
+};
+
+// ─── Session ──────────────────────────────────────────────────
+
+export type Session = {
+  id: string;
+  partnershipId: string;
+  loggedById: string;
+  type: SessionType;
+  durationMins: number;
+  description: string | null;
+  rating: number | null;
+  xpEarned: number;
+  createdAt: Date;
+};
+
+export type SessionWithUser = Session & {
+  loggedBy: Pick<User, "id" | "name" | "avatar">;
+};
+
+// ─── Notification ─────────────────────────────────────────────
+
+export type NotificationType =
+  | "NEW_MATCH"
+  | "REQUEST_ACCEPTED"
+  | "REQUEST_DECLINED"
+  | "STREAK"
+  | "BADGE";
+
+export type Notification = {
+  id: string;
+  userId: string;
+  type: NotificationType;
+  message: string;
+  read: boolean;
+  createdAt: Date;
+};
+
+// ─── Partnership ──────────────────────────────────────────────
+
+export type Partnership = {
+  id: string;
+  user1Id: string;
+  user2Id: string;
+  startedAt: Date;
+  endedAt: Date | null;
+};
+
+export type PartnershipWithUsers = Partnership & {
+  user1: Pick<User, "id" | "name" | "avatar" | "experience" | "timezone">;
+  user2: Pick<User, "id" | "name" | "avatar" | "experience" | "timezone">;
+  sessions: Session[];
+};
+
+// ─── Badge ────────────────────────────────────────────────────
+
+export type Badge = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  emoji: string;
+};
+
+export type UserBadge = {
+  badge: Badge;
+  earnedAt: Date;
+};

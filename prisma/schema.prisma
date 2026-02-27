@@ -1,0 +1,175 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────
+
+enum ExperienceLevel {
+  JUNIOR
+  MID
+  SENIOR
+}
+
+enum GoalType {
+  LEARNING_TOGETHER
+  ACCOUNTABILITY
+  PAIR_PROGRAMMING
+  CODE_REVIEWS
+}
+
+enum SessionType {
+  CHECKIN
+  CODE_REVIEW
+  LEARNING
+  PAIR_PROGRAMMING
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+// ─── Core models ──────────────────────────────────────────────
+
+model User {
+  id          String          @id @default(cuid())
+  githubId    String          @unique
+  name        String
+  email       String?         @unique
+  avatar      String?
+  city        String?
+  timezone    String?         // "UTC+2"
+  bio         String?
+  experience  ExperienceLevel @default(MID)
+  contactInfo String?         // Discord handle etc.
+
+  // Gamification
+  xp          Int     @default(0)
+  level       Int     @default(1)
+  streak      Int     @default(0)
+  lastActiveAt DateTime?
+
+  // Matching status
+  isLooking   Boolean @default(true)
+
+  // Relations
+  skills            UserSkill[]
+  goals             UserGoal[]
+  sentRequests      PartnerRequest[]  @relation("Sender")
+  receivedRequests  PartnerRequest[]  @relation("Receiver")
+  partnerships1     Partnership[]     @relation("User1")
+  partnerships2     Partnership[]     @relation("User2")
+  sessions          Session[]
+  badges            UserBadge[]
+  notifications     Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id    String      @id @default(cuid())
+  name  String      @unique   // "React", "TypeScript", "Go" …
+  users UserSkill[]
+}
+
+model UserSkill {
+  userId  String
+  skillId String
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill   Skill @relation(fields: [skillId], references: [id])
+
+  @@id([userId, skillId])
+}
+
+model UserGoal {
+  userId String
+  goal   GoalType
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, goal])
+}
+
+// ─── Partnerships ─────────────────────────────────────────────
+
+model PartnerRequest {
+  id         String        @id @default(cuid())
+  senderId   String
+  receiverId String
+  status     RequestStatus @default(PENDING)
+  sender     User          @relation("Sender",   fields: [senderId],   references: [id])
+  receiver   User          @relation("Receiver", fields: [receiverId], references: [id])
+  createdAt  DateTime      @default(now())
+
+  @@unique([senderId, receiverId])
+}
+
+model Partnership {
+  id        String    @id @default(cuid())
+  user1Id   String
+  user2Id   String
+  user1     User      @relation("User1", fields: [user1Id], references: [id])
+  user2     User      @relation("User2", fields: [user2Id], references: [id])
+  sessions  Session[]
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  @@unique([user1Id, user2Id])
+}
+
+// ─── Sessions ─────────────────────────────────────────────────
+
+model Session {
+  id            String      @id @default(cuid())
+  partnershipId String
+  partnership   Partnership @relation(fields: [partnershipId], references: [id])
+  loggedById    String
+  loggedBy      User        @relation(fields: [loggedById], references: [id])
+  type          SessionType
+  durationMins  Int
+  description   String?
+  rating        Int?        // 1–5
+  xpEarned      Int
+  createdAt     DateTime    @default(now())
+}
+
+// ─── Gamification ─────────────────────────────────────────────
+
+model Badge {
+  id          String      @id @default(cuid())
+  slug        String      @unique  // "first-match", "on-fire"
+  name        String
+  description String
+  emoji       String
+  users       UserBadge[]
+}
+
+model UserBadge {
+  userId   String
+  badgeId  String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge    Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt DateTime @default(now())
+
+  @@id([userId, badgeId])
+}
+
+// ─── Notifications ────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // "NEW_MATCH" | "REQUEST_ACCEPTED" | "STREAK" | "BADGE"
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

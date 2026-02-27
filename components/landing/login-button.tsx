@@ -1,12 +1,12 @@
-import { signIn } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
+import { signIn } from '@/lib/auth';
+import { Button } from '@/components/ui/button';
 
 export function LoginButton() {
   return (
     <form
       action={async () => {
-        "use server";
-        await signIn("github", { redirectTo: "/dashboard" });
+        'use server';
+        await signIn('github', { redirectTo: '/dashboard' });
       }}
       className="w-full max-w-xs"
     >

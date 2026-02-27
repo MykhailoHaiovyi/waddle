@@ -1,4 +1,4 @@
-import type { ExperienceLevel, UserGoal, UserSkill } from "@/generated/prisma";
+import type { ExperienceLevel, UserGoal, UserSkill } from '@/generated/prisma';
 
 type UserForMatching = {
   skills: UserSkill[];
@@ -11,7 +11,7 @@ function parseUTCOffset(timezone: string | null): number {
   if (!timezone) return 0;
   const match = timezone.match(/UTC([+-])(\d+)/);
   if (!match) return 0;
-  const sign = match[1] === "+" ? 1 : -1;
+  const sign = match[1] === '+' ? 1 : -1;
   return sign * parseInt(match[2], 10);
 }
 

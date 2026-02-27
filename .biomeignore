@@ -1,0 +1,49 @@
+# dependencies
+node_modules
+
+# next build
+.next
+out
+
+# build outputs
+dist
+build
+
+# coverage
+coverage
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# macOS
+.DS_Store
+
+# turborepo / monorepo cache
+.turbo
+
+# IDE
+.vscode
+.idea
+
+# generated files
+*.generated.*
+*.gen.*
+
+# public assets (optional)
+public
+
+# lock files (optional)
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+waddle-prototype.html
+waddle-schema.html

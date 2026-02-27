@@ -94,15 +94,15 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Available scripts
 
-| Script | Description |
-|---|---|
-| `pnpm dev` | Start dev server (Turbopack) |
-| `pnpm build` | Production build |
-| `pnpm start` | Start production server |
-| `pnpm lint` | Run ESLint |
+| Script             | Description                                   |
+| ------------------ | --------------------------------------------- |
+| `pnpm dev`         | Start dev server (Turbopack)                  |
+| `pnpm build`       | Production build                              |
+| `pnpm start`       | Start production server                       |
+| `pnpm lint`        | Run Biome linting                             |
 | `pnpm db:generate` | Regenerate Prisma client after schema changes |
-| `pnpm db:migrate` | Run pending migrations (`prisma migrate dev`) |
-| `pnpm db:seed` | Seed the database with dev data |
+| `pnpm db:migrate`  | Run pending migrations (`prisma migrate dev`) |
+| `pnpm db:seed`     | Seed the database with dev data               |
 
 ---
 

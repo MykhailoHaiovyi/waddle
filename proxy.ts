@@ -12,7 +12,7 @@ const protectedRoutes = [
   '/profile',
 ];
 
-export default auth((req) => {
+export const proxy = auth((req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
   const isProtected = protectedRoutes.some((route) =>

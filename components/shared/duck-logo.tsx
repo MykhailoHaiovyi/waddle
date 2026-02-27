@@ -10,6 +10,7 @@ export function DuckSvg({ className }: DuckLogoProps) {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
+      <title id="duckLogoTitle">Waddle logo</title>
       {/* Body — light cyan-teal */}
       <ellipse cx="14" cy="24" rx="12.5" ry="8.5" fill="#7dd4ce" />
       {/* Head — deeper blue-teal */}

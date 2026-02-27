@@ -1,4 +1,4 @@
-import type { ExperienceLevel, UserGoal, UserSkill } from '@/generated/prisma';
+import type { ExperienceLevel, UserGoal, UserSkill } from '@prisma/client';
 
 type UserForMatching = {
   skills: UserSkill[];

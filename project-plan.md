@@ -25,12 +25,14 @@ waddle/
 ├── app/                                  # Next.js App Router root
 │   │
 │   ├── (auth)/                           # Route group — unauthenticated pages
-│   │   ├── layout.tsx                    # Centered, minimal layout
+│   │   ├── layout.tsx                    # Centered, full-screen layout
+│   │   ├── page.tsx                      # Landing page (hero, features, login CTA)
 │   │   └── login/
-│   │       └── page.tsx                  # GitHub OAuth sign-in page
+│   │       └── page.tsx                  # GitHub OAuth sign-in (redirect from landing)
 │   │
 │   ├── (app)/                            # Route group — authenticated app shell
-│   │   ├── layout.tsx                    # Sidebar + topbar + bottom nav
+│   │   ├── layout.tsx                    # Auth check → redirect to / if no session
+│   │                                     # Renders Sidebar + Topbar + BottomNav
 │   │   ├── dashboard/
 │   │   │   └── page.tsx
 │   │   ├── matches/
@@ -67,6 +69,11 @@ waddle/
 │
 ├── components/
 │   │
+│   ├── landing/                          # Landing page (logged-out state)
+│   │   ├── hero.tsx                      # Logo, headline, description
+│   │   ├── feature-list.tsx              # Matching / Streaks / Sessions highlights
+│   │   └── login-button.tsx              # "Continue with GitHub" CTA
+│   │
 │   ├── ui/                               # shadcn/ui primitives (auto-generated)
 │   │   ├── button.tsx
 │   │   ├── card.tsx
@@ -79,10 +86,11 @@ waddle/
 │   │   └── ...
 │   │
 │   ├── layout/                           # App shell components
-│   │   ├── sidebar.tsx                   # Desktop sidebar (nav + user card)
+│   │   ├── sidebar.tsx                   # Desktop sidebar (nav + user card + logout)
 │   │   ├── bottom-nav.tsx                # Mobile bottom navigation
 │   │   ├── topbar.tsx                    # Page title + notification bell
-│   │   └── notification-panel.tsx        # Dropdown notification list
+│   │   ├── notification-panel.tsx        # Dropdown notification list
+│   │   └── logout-button.tsx             # Calls signOut(), redirects to /
 │   │
 │   ├── dashboard/
 │   │   ├── stat-card.tsx                 # 7 / 23 / 4 stat blocks
@@ -420,21 +428,23 @@ AUTH_URL="http://localhost:3000"
 
 ## Route Architecture
 
-| URL             | Page                    | Auth     |
-| --------------- | ----------------------- | -------- |
-| `/login`        | GitHub sign-in          | Public   |
-| `/dashboard`    | Home, stats, streak     | Required |
-| `/matches`      | Browse + filter matches | Required |
-| `/partner`      | Active partnership      | Required |
-| `/sessions`     | Log + history           | Required |
-| `/achievements` | Badges + XP             | Required |
-| `/profile`      | Edit profile + settings | Required |
+| URL             | Page                              | Auth     |
+| --------------- | --------------------------------- | -------- |
+| `/`             | Landing — hero, features, login CTA | Public |
+| `/login`        | GitHub OAuth sign-in              | Public   |
+| `/dashboard`    | Home, stats, streak               | Required |
+| `/matches`      | Browse + filter matches           | Required |
+| `/partner`      | Active partnership                | Required |
+| `/sessions`     | Log + history                     | Required |
+| `/achievements` | Badges + XP                       | Required |
+| `/profile`      | Edit profile, settings, logout    | Required |
 
 The `(app)/layout.tsx` wraps all authenticated routes with:
 
-- Auth check → redirect to `/login` if no session
+- Auth check → redirect to `/` (landing) if no session
 - Renders `<Sidebar>`, `<Topbar>`, `<BottomNav>`, `<NotificationPanel>`
 - Sets `pb-[68px]` on mobile for bottom nav clearance
+- `<LogoutButton>` lives in `<Sidebar>` (desktop) and `/profile` page (mobile)
 
 ---
 
@@ -546,11 +556,13 @@ export function xpToProgress(xp: number) {
 
 Recommended order to reach a usable MVP:
 
-1. **Auth** — GitHub OAuth, session middleware, redirect logic
-2. **Profile setup** — First-time onboarding form (skills, goals, timezone)
-3. **Match browse** — List users with score, filters, connect button
-4. **Partner requests** — Send / accept / decline flow
-5. **Session log** — Form + XP award + streak update
-6. **Dashboard** — Pulls together stats, streak, activity, suggested matches
-7. **Notifications** — On match accept, new session logged by partner
-8. **Achievements** — Badge award logic triggered after session log
+1. **Landing page** — `/` route, hero section, feature highlights, "Continue with GitHub" CTA; this is the first screen every user sees and the redirect target after logout
+2. **Auth** — GitHub OAuth via Auth.js, session middleware, redirect unauthenticated users to `/`, redirect authenticated users away from `/`
+3. **Logout** — `signOut()` wired to `<LogoutButton>` in the sidebar (desktop) and profile page (mobile); always redirects back to `/`
+4. **Profile setup** — First-time onboarding form (skills, goals, timezone); shown after first login before reaching dashboard
+5. **Match browse** — List users with score, filters, connect button
+6. **Partner requests** — Send / accept / decline flow
+7. **Session log** — Form + XP award + streak update
+8. **Dashboard** — Pulls together stats, streak, activity, suggested matches
+9. **Notifications** — On match accept, new session logged by partner
+10. **Achievements** — Badge award logic triggered after session log

@@ -1,4 +1,4 @@
-import type { SessionType } from '@/generated/prisma';
+import type { SessionType } from '@prisma/client';
 
 export const TECH_SKILLS = [
   'React',

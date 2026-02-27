@@ -3,7 +3,7 @@ import type {
   GoalType,
   RequestStatus,
   SessionType,
-} from "@/generated/prisma";
+} from "@prisma/client";
 
 // ─── User ─────────────────────────────────────────────────────
 
@@ -40,9 +40,9 @@ export type Match = UserWithRelations & {
   requestStatus: RequestStatus | null;
 };
 
-// ─── Session ──────────────────────────────────────────────────
+// ─── PairSession ──────────────────────────────────────────────
 
-export type Session = {
+export type PairSession = {
   id: string;
   partnershipId: string;
   loggedById: string;
@@ -54,7 +54,7 @@ export type Session = {
   createdAt: Date;
 };
 
-export type SessionWithUser = Session & {
+export type PairSessionWithUser = PairSession & {
   loggedBy: Pick<User, "id" | "name" | "avatar">;
 };
 
@@ -89,7 +89,7 @@ export type Partnership = {
 export type PartnershipWithUsers = Partnership & {
   user1: Pick<User, "id" | "name" | "avatar" | "experience" | "timezone">;
   user2: Pick<User, "id" | "name" | "avatar" | "experience" | "timezone">;
-  sessions: Session[];
+  sessions: PairSession[];
 };
 
 // ─── Badge ────────────────────────────────────────────────────

@@ -17,11 +17,6 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -45,73 +40,105 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
+  /* ── Waddle design tokens ─────────────────────────────── */
+  /* Surfaces */
+  --color-surface: var(--waddle-surface);
+  --color-surface2: var(--waddle-surface2);
+  --color-border-hv: var(--waddle-border-hv);
+
+  /* Duck teal — primary accent */
+  --color-teal: var(--waddle-accent);
+  --color-teal-hover: #7ed8d2;
+  --color-teal-bg: var(--waddle-accent-bg);
+  --color-teal-border: var(--waddle-accent-border);
+
+  /* Duck blue — secondary accent */
+  --color-duck-blue: var(--waddle-accent2);
+  --color-duck-blue-bg: var(--waddle-accent2-bg);
+  --color-duck-blue-border: var(--waddle-accent2-border);
+
+  /* Duck beak — coral */
+  --color-coral: var(--waddle-accent3);
+
+  /* Text shades */
+  --color-text-muted: var(--waddle-text-muted);
+  --color-text-dim: var(--waddle-text-dim);
+
+  /* Semantic */
+  --color-danger: var(--waddle-danger);
+  --color-danger-bg: var(--waddle-danger-bg);
+  --color-danger-border: var(--waddle-danger-border);
+  --color-warning: var(--waddle-warning);
 }
 
+/* ============================================================
+   WADDLE DESIGN TOKENS — Duck-matched palette
+   Duck body  → #7dd4ce  (light cyan-teal)
+   Duck head  → #4a9ab2  (deep blue-teal)
+   Duck beak  → #d94e48  (coral-red)
+   ============================================================ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --radius: 0.5rem;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Backgrounds */
+  --background: #0c0c0c;
+  --foreground: #e4e4e8;
+  --card: #171717;
+  --card-foreground: #e4e4e8;
+  --popover: #171717;
+  --popover-foreground: #e4e4e8;
+
+  /* Primary — duck teal */
+  --primary: #6ecec8;
+  --primary-foreground: #0c0c0c;
+
+  /* Secondary — surface */
+  --secondary: #222222;
+  --secondary-foreground: #e4e4e8;
+
+  /* Muted */
+  --muted: #222222;
+  --muted-foreground: #66666e;
+
+  /* Accent — duck teal (same as primary for shadcn compat) */
+  --accent: #6ecec8;
+  --accent-foreground: #0c0c0c;
+
+  /* Destructive */
+  --destructive: #c47878;
+
+  /* Border / Input */
+  --border: #2e2e2e;
+  --input: #2e2e2e;
+  --ring: #6ecec8;
+
+  /* Sidebar */
+  --sidebar: #171717;
+  --sidebar-foreground: #e4e4e8;
+  --sidebar-primary: #6ecec8;
+  --sidebar-primary-foreground: #0c0c0c;
+  --sidebar-accent: rgba(110, 206, 200, 0.07);
+  --sidebar-accent-foreground: #6ecec8;
+  --sidebar-border: #2e2e2e;
+  --sidebar-ring: #6ecec8;
+
+  /* Waddle custom tokens */
+  --waddle-surface: #171717;
+  --waddle-surface2: #222222;
+  --waddle-border-hv: #3d3d3d;
+  --waddle-accent: #6ecec8;
+  --waddle-accent-bg: rgba(110, 206, 200, 0.07);
+  --waddle-accent-border: rgba(110, 206, 200, 0.18);
+  --waddle-accent2: #4a9ab2;
+  --waddle-accent2-bg: rgba(74, 154, 178, 0.07);
+  --waddle-accent2-border: rgba(74, 154, 178, 0.18);
+  --waddle-accent3: #d94e48;
+  --waddle-text: #e4e4e8;
+  --waddle-text-muted: #66666e;
+  --waddle-text-dim: #9898a4;
+  --waddle-danger: #c47878;
+  --waddle-danger-bg: rgba(196, 120, 120, 0.07);
+  --waddle-danger-border: rgba(196, 120, 120, 0.16);
+  --waddle-warning: #c4a23b;
 }

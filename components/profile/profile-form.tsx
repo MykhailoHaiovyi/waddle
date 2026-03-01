@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { VirtualizedSelect } from '@/components/shared/virtualized-select';
 import { Button } from '@/components/ui/button';
@@ -51,16 +51,8 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
     text: string;
   } | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors, isDirty, isValid },
-  } = useForm<ProfileData>({
-    resolver: zodResolver(profileSchema),
-    mode: 'onChange',
-    defaultValues: {
-      name: user.name ?? '',
+  const defaultValues= useMemo(() => ({
+    name: user.name ?? '',
       bio: user.bio ?? '',
       experience: user.experience as ProfileData['experience'],
       skills: user.skills.map((s) => s.skill.name),
@@ -70,8 +62,23 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       ),
       contactInfo: user.contactInfo ?? '',
       isLooking: user.isLooking,
-    },
+  }), [user])
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors, isDirty, isValid },
+  } = useForm<ProfileData>({
+    defaultValues,
+    resolver: zodResolver(profileSchema),
+    mode: 'onChange',
   });
+
+  useEffect(() => {
+    reset(defaultValues);
+  }, [defaultValues]);
 
   const onSubmit = async (data: ProfileData) => {
     if (!isDirty || !isValid) return;

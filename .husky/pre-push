@@ -2,5 +2,7 @@
 . "$(dirname "$0")/_/husky.sh"
 
 echo "🔍 Checking code quality with Biome..."
-
 pnpm lint
+
+echo "🔍 Running tests..."
+pnpm test:watch

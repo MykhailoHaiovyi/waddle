@@ -1,5 +1,14 @@
-import type { SessionType } from '@prisma/client';
+import type { ExperienceLevel, SessionType } from '@prisma/client';
 import { getTimeZones } from '@vvo/tzdb';
+
+export const EXPERIENCE_LEVELS: readonly {
+  value: ExperienceLevel;
+  label: string;
+}[] = [
+  { value: 'JUNIOR', label: 'Junior (0-2 years)' },
+  { value: 'MID', label: 'Mid-level (2-5 years)' },
+  { value: 'SENIOR', label: 'Senior (5+ years)' },
+] as const;
 
 export const TECH_SKILLS = [
   'React',
@@ -62,7 +71,7 @@ const _tzdb = getTimeZones();
 
 export const timezones = _tzdb.map((zone) => ({
   value: zone.name, // 'Europe/Kyiv'
-  label: `${zone.name} (${zone.abbreviation})`,
+  label: `${zone.name} (${zone.alternativeName})`,
 }));
 
 // Maps every IANA alias/legacy name to its canonical name from the timezone database.

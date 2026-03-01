@@ -1,4 +1,5 @@
 import type { SessionType } from '@prisma/client';
+import { getTimeZones } from '@vvo/tzdb';
 
 export const TECH_SKILLS = [
   'React',
@@ -55,4 +56,38 @@ export function xpToLevel(xp: number): number {
 
 export function xpToProgress(xp: number): number {
   return (xp % XP_PER_LEVEL) / XP_PER_LEVEL; // 0–1
+}
+
+const _tzdb = getTimeZones();
+
+export const timezones = _tzdb.map((zone) => ({
+  value: zone.name, // 'Europe/Kyiv'
+  label: `${zone.name} (${zone.abbreviation})`,
+}));
+
+// Maps every IANA alias/legacy name to its canonical name from the timezone database.
+// e.g. 'Europe/Kiev' → 'Europe/Kyiv'
+const _tzAliasMap = new Map<string, string>(
+  _tzdb.flatMap((zone) =>
+    zone.group.map((alias) => [alias, zone.name] as const),
+  ),
+);
+
+export function normalizeTimezone(tz: string): string {
+  return _tzAliasMap.get(tz) ?? tz;
+}
+
+export function formatTimezone(tz: string): string {
+  try {
+    const now = new Date();
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      timeZoneName: 'shortOffset',
+    });
+    const parts = formatter.formatToParts(now);
+    const offset = parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
+    return `${tz.replace(/_/g, ' ')} (${offset})`;
+  } catch {
+    return tz;
+  }
 }

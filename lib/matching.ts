@@ -1,23 +1,28 @@
 import type { ExperienceLevel, UserGoal, UserSkill } from '@prisma/client';
+import { DateTime } from 'luxon';
 
 type UserForMatching = {
   skills: UserSkill[];
   goals: UserGoal[];
-  timezone: string | null;
+  timezone: string;
   experience: ExperienceLevel;
 };
-
-function parseUTCOffset(timezone: string | null): number {
-  if (!timezone) return 0;
-  const match = timezone.match(/UTC([+-])(\d+)/);
-  if (!match) return 0;
-  const sign = match[1] === '+' ? 1 : -1;
-  return sign * parseInt(match[2], 10);
-}
 
 function expToNum(level: ExperienceLevel): number {
   const map: Record<ExperienceLevel, number> = { JUNIOR: 0, MID: 1, SENIOR: 2 };
   return map[level];
+}
+
+function timezoneCompatibility(userA: string, userB: string): number {
+  const now = DateTime.utc();
+
+  const offsetA = now.setZone(userA).offset;
+  const offsetB = now.setZone(userB).offset;
+
+  const diffHours = Math.abs(offsetA - offsetB) / 60;
+
+  const score = Math.max(0, Math.round(15 - (diffHours / 12) * 15));
+  return score;
 }
 
 export function computeMatchScore(
@@ -43,10 +48,7 @@ export function computeMatchScore(
   }
 
   // Timezone proximity — up to 15 points
-  const tzDiff = Math.abs(
-    parseUTCOffset(viewer.timezone) - parseUTCOffset(candidate.timezone),
-  );
-  score += tzDiff <= 1 ? 15 : tzDiff <= 3 ? 8 : 0;
+  score += timezoneCompatibility(viewer.timezone, candidate.timezone);
 
   // Experience parity — up to 10 points
   if (viewer.experience === candidate.experience) {

@@ -47,7 +47,7 @@ model User {
   image         String?
   avatar        String?
   city          String?
-  timezone      String?         // "UTC+2"
+  timezone      String?         // IANA zone id  e.g.'Europe/Kyiv'
   bio           String?
   experience    ExperienceLevel @default(MID)
   contactInfo   String?         // Discord handle etc.
@@ -59,7 +59,8 @@ model User {
   lastActiveAt DateTime?
 
   // Matching status
-  isLooking Boolean @default(true)
+  isLooking            Boolean @default(true)
+  onboardingCompleted  Boolean @default(false)
 
   // Auth.js relations
   accounts Account[]

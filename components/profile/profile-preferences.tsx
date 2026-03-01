@@ -13,7 +13,7 @@ export function ProfilePreferences({ account }: { account: AccountInfo }) {
     <div className="space-y-5">
       {/* Account card */}
       <div className="rounded-lg border border-border bg-surface p-5">
-        <h3 className="mb-3 text-[11px] uppercase tracking-wide text-text-muted">
+        <h3 className="mb-3 text-[0.6875rem] uppercase tracking-wide text-text-muted">
           Account
         </h3>
 

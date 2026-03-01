@@ -7,11 +7,11 @@ export function LogoutButton() {
   return (
     <Button
       variant="ghost"
-      size="sm"
+      size="default"
       onClick={() => signOut({ callbackUrl: '/' })}
-      className="w-full justify-start gap-2.5 px-2.5 text-[13px] text-text-muted cursor-pointer hover:text-[#e4e4e8] hover:bg-surface2"
+      className="w-full justify-start gap-2.5 px-2.5 text-[0.8125rem] text-text-muted cursor-pointer hover:text-[#e4e4e8] hover:bg-surface2"
     >
-      <span className="text-[15px]">⎋</span>
+      <span className="text-[0.9375rem]">⎋</span>
       Sign out
     </Button>
   );

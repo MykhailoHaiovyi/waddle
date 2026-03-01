@@ -10,11 +10,9 @@ export function FeatureList() {
       {features.map(({ icon, label }) => (
         <li
           key={label}
-          className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 py-3 text-left text-[12px] text-text-dim"
+          className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 py-3 text-left text-xs text-text-dim"
         >
-          <span className="w-[22px] shrink-0 text-center text-base">
-            {icon}
-          </span>
+          <span className="w-5.5 shrink-0 text-center text-base">{icon}</span>
           {label}
         </li>
       ))}

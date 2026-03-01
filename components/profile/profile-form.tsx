@@ -118,8 +118,8 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             <Image
               src={user.image}
               alt={user.name ?? 'Avatar'}
-              width={64}
-              height={64}
+              width={128}
+              height={128}
               className="h-16 w-16 rounded-full border-2 border-teal"
             />
           ) : (
@@ -132,7 +132,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             <p className="text-lg font-semibold text-foreground">
               {user.name ?? 'Unnamed'}
             </p>
-            <span className="inline-block rounded-full border border-duck-blue-border bg-duck-blue-bg px-2.5 py-0.5 text-[11px] font-bold text-duck-blue">
+            <span className="inline-block rounded-full border border-duck-blue-border bg-duck-blue-bg px-2.5 py-0.5 text-[0.6875rem] font-bold text-duck-blue">
               Level {level}
             </span>
           </div>
@@ -140,7 +140,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Display name */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[11px] uppercase tracking-wide text-text-muted">
+          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
             Display name
           </Label>
           <Input {...register('name')} />
@@ -151,7 +151,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Bio */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[11px] uppercase tracking-wide text-text-muted">
+          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
             What are you currently working on?
           </Label>
           <Textarea {...register('bio')} rows={3} />
@@ -162,7 +162,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Experience level */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[11px] uppercase tracking-wide text-text-muted">
+          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
             Experience level
           </Label>
           <Controller
@@ -187,7 +187,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Goals */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[11px] uppercase tracking-wide text-text-muted">
+          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
             Goals
           </Label>
           {errors.goals && (
@@ -212,7 +212,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
                         )
                       }
                       className={cn(
-                        'cursor-pointer rounded-lg border p-3 text-left text-sm font-medium transition-colors',
+                        'cursor-pointer rounded-lg border p-4 text-left text-sm font-medium transition-colors',
                         selected
                           ? 'border-teal bg-teal-bg text-teal'
                           : 'border-border text-text-dim hover:border-border-hv',
@@ -229,7 +229,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Tech stack */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[11px] uppercase tracking-wide text-text-muted">
+          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
             Tech stack
           </Label>
           {errors.skills && (
@@ -254,7 +254,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
                         )
                       }
                       className={cn(
-                        'cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors',
+                        'cursor-pointer rounded-full border px-4 py-2.5 text-sm transition-colors',
                         selected
                           ? 'border-teal bg-teal-bg text-teal'
                           : 'border-border text-text-dim hover:border-border-hv',
@@ -271,7 +271,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Timezone */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[11px] uppercase tracking-wide text-text-muted">
+          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
             Timezone
           </Label>
           <Controller
@@ -290,7 +290,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Contact preference */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[11px] uppercase tracking-wide text-text-muted">
+          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
             Contact preference
           </Label>
           <Input

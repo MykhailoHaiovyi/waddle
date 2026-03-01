@@ -59,7 +59,8 @@ model User {
   lastActiveAt DateTime?
 
   // Matching status
-  isLooking Boolean @default(true)
+  isLooking            Boolean @default(true)
+  onboardingCompleted  Boolean @default(false)
 
   // Auth.js relations
   accounts Account[]

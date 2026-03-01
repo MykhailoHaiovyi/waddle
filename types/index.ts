@@ -23,6 +23,7 @@ export type User = {
   streak: number;
   lastActiveAt: Date | null;
   isLooking: boolean;
+  onboardingCompleted: boolean;
   createdAt: Date;
   updatedAt: Date;
 };

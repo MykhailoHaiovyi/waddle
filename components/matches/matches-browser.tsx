@@ -7,7 +7,7 @@ import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
 import {
   sendPartnerRequest,
-  simulateIncomingRequest,
+  // simulateIncomingRequest,
 } from '@/lib/actions/partner-request';
 import type { MatchFilters } from '@/lib/validations/filters';
 import type { IncomingRequest, Match } from '@/types';
@@ -69,11 +69,11 @@ export function MatchesBrowser({
     });
   }
 
-  function handleSimulateRequest(id: string) {
-    startTransition(async () => {
-      await simulateIncomingRequest(id);
-    });
-  }
+  // function handleSimulateRequest(id: string) {
+  //   startTransition(async () => {
+  //     await simulateIncomingRequest(id);
+  //   });
+  // }
 
   return (
     <div className="flex flex-col gap-4">
@@ -98,7 +98,7 @@ export function MatchesBrowser({
               match={match}
               onConnect={handleConnect}
               onSkip={handleSkip}
-              onSimulateRequest={handleSimulateRequest}
+              // onSimulateRequest={handleSimulateRequest}
               isConnecting={isPending && connectingId === match.id}
             />
           ))}

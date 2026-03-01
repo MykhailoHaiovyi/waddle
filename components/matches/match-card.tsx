@@ -15,7 +15,7 @@ type MatchCardProps = {
   match: Match;
   onConnect: (id: string) => void;
   onSkip: (id: string) => void;
-  onSimulateRequest: (id: string) => void;
+  onSimulateRequest?: (id: string) => void;
   isConnecting: boolean;
 };
 
@@ -120,14 +120,16 @@ export function MatchCard({
           <OnlineDot lastActiveAt={match.lastActiveAt as string | null} />
 
           <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="border border-dashed border-warning text-warning text-xs"
-              onClick={() => onSimulateRequest(match.id)}
-            >
-              Test: request from them
-            </Button>
+            {!!onSimulateRequest && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="border border-dashed border-warning text-warning text-xs"
+                onClick={() => onSimulateRequest(match.id)}
+              >
+                Test: request from them
+              </Button>
+            )}
 
             <Button variant="ghost" onClick={() => onSkip(match.id)}>
               <X className="mr-1 h-4 w-4" />

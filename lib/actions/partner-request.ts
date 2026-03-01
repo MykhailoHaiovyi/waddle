@@ -34,7 +34,10 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     });
 
     await db.partnership.create({
-      data: { user1Id: reverseRequest.senderId, user2Id: reverseRequest.receiverId },
+      data: {
+        user1Id: reverseRequest.senderId,
+        user2Id: reverseRequest.receiverId,
+      },
     });
 
     await db.user.updateMany({

@@ -22,13 +22,13 @@ export function BottomNav() {
           key={href}
           href={href}
           className={cn(
-            'flex-1 flex flex-col items-center justify-center pt-2.25 pb-1.75 gap-0.75 text-[9px] transition-colors select-none',
+            'flex-1 flex flex-col items-center justify-center pt-2.5 pb-2 gap-1 text-[0.6875rem] transition-colors select-none',
             pathname === href || pathname.startsWith(`${href}/`)
               ? 'text-teal'
               : 'text-text-muted',
           )}
         >
-          <span className="text-[18px] leading-none">{icon}</span>
+          <span className="text-xl leading-none">{icon}</span>
           <span>{label}</span>
         </Link>
       ))}

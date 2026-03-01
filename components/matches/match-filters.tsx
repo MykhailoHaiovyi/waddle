@@ -23,7 +23,7 @@ export function MatchFiltersBar({
   onFiltersChange,
 }: MatchFiltersBarProps) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
       <Select
         value={filters.experience}
         onValueChange={(value) =>
@@ -33,7 +33,7 @@ export function MatchFiltersBar({
           })
         }
       >
-        <SelectTrigger className="w-[180px]">
+        <SelectTrigger className="h-11 w-full sm:w-45">
           <SelectValue placeholder="Experience" />
         </SelectTrigger>
         <SelectContent>
@@ -46,7 +46,7 @@ export function MatchFiltersBar({
         </SelectContent>
       </Select>
 
-      <div className="w-[260px]">
+      <div className="w-full sm:w-65">
         <VirtualizedSelect
           options={tzOptions}
           value={filters.timezone}
@@ -63,7 +63,7 @@ export function MatchFiltersBar({
           onFiltersChange({ ...filters, goal: value as MatchFilters['goal'] })
         }
       >
-        <SelectTrigger className="w-[200px]">
+        <SelectTrigger className="h-11 w-full sm:w-50">
           <SelectValue placeholder="Goal" />
         </SelectTrigger>
         <SelectContent>

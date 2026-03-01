@@ -60,8 +60,8 @@ export function DeleteAccountDialog() {
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="w-full cursor-pointer justify-start gap-2.5 px-2.5 text-[13px] text-danger hover:bg-danger-bg hover:text-danger"
+          size="default"
+          className="w-full cursor-pointer justify-start gap-2.5 px-2.5 text-[0.8125rem] text-danger hover:bg-danger-bg hover:text-danger"
         >
           Delete account
         </Button>

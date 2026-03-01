@@ -13,7 +13,7 @@ export default async function LandingPage() {
       <Hero />
       <FeatureList />
       <LoginButton />
-      <p className="mt-4 text-[11px] text-text-muted">
+      <p className="mt-4 text-[0.6875rem] text-text-muted">
         Free to start · No credit card required
       </p>
     </main>

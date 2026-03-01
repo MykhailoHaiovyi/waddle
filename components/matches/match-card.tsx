@@ -4,10 +4,11 @@ import { UserPlus, X } from 'lucide-react';
 import { OnlineDot } from '@/components/shared/online-dot';
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { formatTimezone } from '@/lib/constants';
+import { formatTimezone, GOAL_TYPES } from '@/lib/constants';
 import type { Match } from '@/types';
 
 type MatchCardProps = {
@@ -32,6 +33,8 @@ const experienceLabel: Record<string, string> = {
   MID: 'Mid-level',
   SENIOR: 'Senior',
 };
+
+const goalLabel = new Map(GOAL_TYPES.map((g) => [g.value, g.label]));
 
 function connectLabel(status: string | null) {
   if (status === 'PENDING') return 'Request Sent';
@@ -84,6 +87,21 @@ export function MatchCard({
           <p className="text-sm italic text-text-dim">{match.bio}</p>
         )}
 
+        {/* Goals */}
+        {match.goals.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {match.goals.map((g) => (
+              <Badge
+                key={g.goal}
+                variant="outline"
+                className="text-teal border-teal/30"
+              >
+                {goalLabel.get(g.goal) ?? g.goal}
+              </Badge>
+            ))}
+          </div>
+        )}
+
         {/* Skills */}
         {match.skills.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -100,13 +118,12 @@ export function MatchCard({
           <OnlineDot lastActiveAt={match.lastActiveAt as string | null} />
 
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={() => onSkip(match.id)}>
+            <Button variant="ghost" onClick={() => onSkip(match.id)}>
               <X className="mr-1 h-4 w-4" />
               Skip
             </Button>
 
             <Button
-              size="sm"
               disabled={connectDisabled}
               onClick={() => onConnect(match.id)}
             >

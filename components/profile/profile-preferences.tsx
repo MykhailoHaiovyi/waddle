@@ -1,10 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { DeleteAccountDialog } from '@/components/profile/delete-account-dialog';
 import { LogoutButton } from '@/components/shared/logout-button';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 
 type AccountInfo = {
   provider: string;
@@ -12,42 +9,8 @@ type AccountInfo = {
 } | null;
 
 export function ProfilePreferences({ account }: { account: AccountInfo }) {
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [streakReminder, setStreakReminder] = useState(true);
-  const [showXp, setShowXp] = useState(true);
-
   return (
     <div className="space-y-5">
-      {/* Preferences card */}
-      {/* <div className="rounded-lg border border-border bg-surface p-5">
-        <h3 className="mb-3 text-[11px] uppercase tracking-wide text-text-muted">
-          Preferences
-        </h3>
-
-        <div className="flex items-center justify-between border-b border-border py-3">
-          <Label className="text-sm text-foreground">Email notifications</Label>
-          <Switch
-            checked={emailNotifications}
-            onCheckedChange={setEmailNotifications}
-          />
-        </div>
-
-        <div className="flex items-center justify-between border-b border-border py-3">
-          <Label className="text-sm text-foreground">
-            Weekly streak reminder
-          </Label>
-          <Switch
-            checked={streakReminder}
-            onCheckedChange={setStreakReminder}
-          />
-        </div>
-
-        <div className="flex items-center justify-between py-3">
-          <Label className="text-sm text-foreground">Show XP on profile</Label>
-          <Switch checked={showXp} onCheckedChange={setShowXp} />
-        </div>
-      </div> */}
-
       {/* Account card */}
       <div className="rounded-lg border border-border bg-surface p-5">
         <h3 className="mb-3 text-[11px] uppercase tracking-wide text-text-muted">
@@ -75,14 +38,7 @@ export function ProfilePreferences({ account }: { account: AccountInfo }) {
         <div className="space-y-2">
           <LogoutButton />
 
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full cursor-pointer justify-start gap-2.5 px-2.5 text-[13px] text-danger hover:bg-danger-bg hover:text-danger"
-            disabled
-          >
-            Delete account
-          </Button>
+          <DeleteAccountDialog />
         </div>
       </div>
     </div>

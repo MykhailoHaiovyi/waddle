@@ -1,0 +1,100 @@
+'use client';
+
+import { signOut } from 'next-auth/react';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { deleteAccount } from '@/lib/actions/profile';
+
+export function DeleteAccountDialog() {
+  const [open, setOpen] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setCountdown(null);
+      return;
+    }
+    setCountdown(10);
+    const id = window.setInterval(() => {
+      setCountdown((prev) => {
+        if (prev === null || prev <= 1) {
+          clearInterval(id);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [open]);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    const result = await deleteAccount();
+    if ('error' in result) {
+      setDeleting(false);
+      setOpen(false);
+      return;
+    }
+    await signOut({ callbackUrl: '/' });
+  };
+
+  const confirmLabel = deleting
+    ? 'Deleting...'
+    : countdown && countdown > 0
+      ? `Delete in ${countdown}s`
+      : 'Yes, delete my account';
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full cursor-pointer justify-start gap-2.5 px-2.5 text-[13px] text-danger hover:bg-danger-bg hover:text-danger"
+        >
+          Delete account
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="text-foreground">Delete account?</DialogTitle>
+          <DialogDescription className="text-text-dim">
+            This will permanently delete your account, matches, sessions, and
+            all associated data. This action cannot be undone.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className='gap-4'>
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              type="button"
+              className="cursor-pointer"
+            >
+              Cancel
+            </Button>
+          </DialogClose>
+          <Button
+            variant="destructive"
+            type="button"
+            disabled={deleting || countdown !== 0}
+            onClick={handleDelete}
+            className="cursor-pointer"
+          >
+            {confirmLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

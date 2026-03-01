@@ -69,10 +69,16 @@ export function xpToProgress(xp: number): number {
 
 const _tzdb = getTimeZones();
 
-export const timezones = _tzdb.map((zone) => ({
-  value: zone.name, // 'Europe/Kyiv'
-  label: `${zone.name} (${zone.alternativeName})`,
-}));
+export const timezones = _tzdb.map((zone) => {
+  const h = Math.floor(Math.abs(zone.rawOffsetInMinutes) / 60);
+  const m = Math.abs(zone.rawOffsetInMinutes) % 60;
+  const sign = zone.rawOffsetInMinutes >= 0 ? '+' : '-';
+  const gmt = `GMT${sign}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  return {
+    value: zone.name, // 'Europe/Kyiv'
+    label: `(${gmt}) ${zone.name}`,
+  };
+});
 
 // Maps every IANA alias/legacy name to its canonical name from the timezone database.
 // e.g. 'Europe/Kiev' → 'Europe/Kyiv'

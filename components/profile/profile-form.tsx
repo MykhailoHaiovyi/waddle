@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { VirtualizedSelect } from '@/components/shared/virtualized-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,8 +21,8 @@ import { updateProfile } from '@/lib/actions/profile';
 import {
   EXPERIENCE_LEVELS,
   GOAL_TYPES,
-  TECH_SKILLS,
   normalizeTimezone,
+  TECH_SKILLS,
   timezones,
   xpToLevel,
 } from '@/lib/constants';
@@ -267,18 +268,12 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             name="timezone"
             control={control}
             render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select timezone" />
-                </SelectTrigger>
-                <SelectContent className="max-h-60 overflow-y-auto">
-                  {timezones.map((tz) => (
-                    <SelectItem key={tz.value} value={tz.value}>
-                      {tz.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <VirtualizedSelect
+                options={timezones}
+                value={field.value}
+                onValueChange={field.onChange}
+                placeholder="Select timezone"
+              />
             )}
           />
         </div>
@@ -303,10 +298,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             name="isLooking"
             control={control}
             render={({ field }) => (
-              <Switch
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
+              <Switch checked={field.value} onCheckedChange={field.onChange} />
             )}
           />
         </div>

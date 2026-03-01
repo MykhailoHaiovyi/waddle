@@ -1,0 +1,113 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { auth } from '@/lib/auth';
+import { db } from '@/lib/db';
+import type { ProfileData } from '@/lib/validations/profile';
+import { profileSchema } from '@/lib/validations/profile';
+
+export async function updateProfile(data: ProfileData) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const parsed = profileSchema.safeParse(data);
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? 'Invalid data' };
+  }
+
+  const {
+    name,
+    bio,
+    experience,
+    skills,
+    goals,
+    timezone,
+    contactInfo,
+    isLooking,
+  } = parsed.data;
+
+  await db.$transaction(async (tx) => {
+    // Update user fields
+    await tx.user.update({
+      where: { id: session.user.id },
+      data: { name, bio, experience, timezone, contactInfo, isLooking },
+    });
+
+    // Delete existing skills and re-create
+    await tx.userSkill.deleteMany({ where: { userId: session.user.id } });
+
+    for (const skillName of skills) {
+      const skill = await tx.skill.upsert({
+        where: { name: skillName },
+        create: { name: skillName },
+        update: {},
+      });
+
+      await tx.userSkill.create({
+        data: { userId: session.user.id, skillId: skill.id },
+      });
+    }
+
+    // Delete existing goals and re-create
+    await tx.userGoal.deleteMany({ where: { userId: session.user.id } });
+
+    for (const goal of goals) {
+      await tx.userGoal.create({
+        data: { userId: session.user.id, goal },
+      });
+    }
+  });
+
+  revalidatePath('/profile');
+
+  return { success: true };
+}
+
+export async function deleteAccount() {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const userId = session.user.id;
+
+  await db.$transaction(async (tx) => {
+    // Find all partnerships involving this user
+    const partnerships = await tx.partnership.findMany({
+      where: { OR: [{ user1Id: userId }, { user2Id: userId }] },
+      select: { id: true },
+    });
+
+    const partnershipIds = partnerships.map((p) => p.id);
+
+    // Delete pair sessions in those partnerships (no cascade on partnershipId)
+    if (partnershipIds.length > 0) {
+      await tx.pairSession.deleteMany({
+        where: { partnershipId: { in: partnershipIds } },
+      });
+    }
+
+    // Delete any remaining pair sessions logged by this user
+    await tx.pairSession.deleteMany({ where: { loggedById: userId } });
+
+    // Delete partnerships (no cascade on user1Id/user2Id)
+    await tx.partnership.deleteMany({
+      where: { OR: [{ user1Id: userId }, { user2Id: userId }] },
+    });
+
+    // Delete partner requests (no cascade on senderId/receiverId)
+    await tx.partnerRequest.deleteMany({
+      where: { OR: [{ senderId: userId }, { receiverId: userId }] },
+    });
+
+    // Delete user — cascades Account, Session, UserSkill, UserGoal, UserBadge, Notification
+    await tx.user.delete({ where: { id: userId } });
+  });
+
+  return { success: true };
+}

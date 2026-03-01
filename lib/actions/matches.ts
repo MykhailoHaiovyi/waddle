@@ -1,0 +1,68 @@
+import { db } from '@/lib/db';
+import { computeMatchScore } from '@/lib/matching';
+import type { Match } from '@/types';
+
+export async function getMatches(viewerId: string): Promise<Match[]> {
+  const viewer = await db.user.findUnique({
+    where: { id: viewerId },
+    include: {
+      skills: true,
+      goals: true,
+      partnerships1: { where: { endedAt: null }, select: { user2Id: true } },
+      partnerships2: { where: { endedAt: null }, select: { user1Id: true } },
+      sentRequests: { select: { receiverId: true, status: true } },
+    },
+  });
+
+  if (!viewer) {
+    return [];
+  }
+
+  // Collect IDs to exclude: self + active partners
+  const partnerIds = new Set([
+    ...viewer.partnerships1.map((p) => p.user2Id),
+    ...viewer.partnerships2.map((p) => p.user1Id),
+  ]);
+
+  // Build a map of sent request statuses
+  const requestStatusMap = new Map(
+    viewer.sentRequests.map((r) => [r.receiverId, r.status]),
+  );
+
+  const candidates = await db.user.findMany({
+    where: {
+      isLooking: true,
+      onboardingCompleted: true,
+      id: { notIn: [viewerId, ...partnerIds] },
+    },
+    include: {
+      skills: { include: { skill: true } },
+      goals: true,
+      badges: { include: { badge: true } },
+    },
+  });
+
+  const matches = candidates
+    .map((candidate) => ({
+      ...candidate,
+      matchScore: computeMatchScore(
+        {
+          skills: viewer.skills,
+          goals: viewer.goals,
+          timezone: viewer.timezone ?? 'UTC',
+          experience: viewer.experience,
+        },
+        {
+          skills: candidate.skills,
+          goals: candidate.goals,
+          timezone: candidate.timezone ?? 'UTC',
+          experience: candidate.experience,
+        },
+      ),
+      requestStatus: requestStatusMap.get(candidate.id) ?? null,
+    }))
+    .sort((a, b) => b.matchScore - a.matchScore);
+
+  // Serialize dates for client component
+  return JSON.parse(JSON.stringify(matches)) as Match[];
+}

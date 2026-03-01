@@ -51,8 +51,9 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
     text: string;
   } | null>(null);
 
-  const defaultValues= useMemo(() => ({
-    name: user.name ?? '',
+  const defaultValues = useMemo(
+    () => ({
+      name: user.name ?? '',
       bio: user.bio ?? '',
       experience: user.experience as ProfileData['experience'],
       skills: user.skills.map((s) => s.skill.name),
@@ -62,7 +63,9 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       ),
       contactInfo: user.contactInfo ?? '',
       isLooking: user.isLooking,
-  }), [user])
+    }),
+    [user],
+  );
 
   const {
     register,

@@ -1,5 +1,15 @@
 'use client';
 
+import {
+  CalendarDays,
+  LayoutDashboard,
+  type LucideIcon,
+  Search,
+  Settings,
+  Trophy,
+  UserCircle,
+  Users,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -8,13 +18,14 @@ import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
 import { cn } from '@/lib/utils';
 
-const navItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: '⌂' },
-  { href: '/matches', label: 'Find Match', icon: '⟳' },
-  { href: '/partner', label: 'My Partner', icon: '◈' },
-  { href: '/sessions', label: 'Sessions', icon: '▦' },
-  { href: '/achievements', label: 'Achievements', icon: '✦' },
-  { href: '/profile', label: 'Profile', icon: '◉' },
+const navItems: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/matches', label: 'Find Match', icon: Search },
+  { href: '/partner', label: 'My Partner', icon: Users },
+  { href: '/sessions', label: 'Sessions', icon: CalendarDays },
+  { href: '/achievements', label: 'Achievements', icon: Trophy },
+  { href: '/profile', label: 'Profile', icon: UserCircle },
+  { href: '/account-preferences', label: 'Account', icon: Settings },
 ];
 
 interface SidebarProps {
@@ -53,7 +64,7 @@ export function Sidebar({ user }: SidebarProps) {
 
       {/* Nav */}
       <nav className="flex-1 p-2.5 flex flex-col gap-1 overflow-y-auto">
-        {navItems.map(({ href, label, icon }) => (
+        {navItems.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
@@ -64,7 +75,7 @@ export function Sidebar({ user }: SidebarProps) {
                 : 'text-text-muted border-transparent hover:text-[#e4e4e8] hover:bg-surface2',
             )}
           >
-            <span className="w-5 text-center text-base shrink-0">{icon}</span>
+            <Icon className="w-4.5 h-4.5 shrink-0" />
             {label}
           </Link>
         ))}

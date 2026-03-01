@@ -1,15 +1,23 @@
 'use client';
 
+import {
+  CalendarDays,
+  LayoutDashboard,
+  type LucideIcon,
+  Search,
+  UserCircle,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
-const tabs = [
-  { href: '/dashboard', label: 'Home', icon: '⌂' },
-  { href: '/matches', label: 'Match', icon: '⟳' },
-  { href: '/partner', label: 'Partner', icon: '◈' },
-  { href: '/sessions', label: 'Sessions', icon: '▦' },
-  { href: '/profile', label: 'Profile', icon: '◉' },
+const tabs: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
+  { href: '/matches', label: 'Match', icon: Search },
+  { href: '/partner', label: 'Partner', icon: Users },
+  { href: '/sessions', label: 'Sessions', icon: CalendarDays },
+  { href: '/profile', label: 'Profile', icon: UserCircle },
 ];
 
 export function BottomNav() {
@@ -17,7 +25,7 @@ export function BottomNav() {
 
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex z-100 pb-[env(safe-area-inset-bottom,0)]">
-      {tabs.map(({ href, label, icon }) => (
+      {tabs.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
@@ -28,7 +36,7 @@ export function BottomNav() {
               : 'text-text-muted',
           )}
         >
-          <span className="text-xl leading-none">{icon}</span>
+          <Icon className="w-5 h-5" />
           <span>{label}</span>
         </Link>
       ))}

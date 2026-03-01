@@ -1,8 +1,9 @@
+import { ArrowRight, Settings } from 'lucide-react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { ProfileForm } from '@/components/profile/profile-form';
-import { ProfilePreferences } from '@/components/profile/profile-preferences';
 
 export default async function ProfilePage() {
   const session = await auth();
@@ -16,10 +17,6 @@ export default async function ProfilePage() {
     include: {
       skills: { include: { skill: true } },
       goals: true,
-      accounts: {
-        select: { provider: true, providerAccountId: true },
-        take: 1,
-      },
     },
   });
 
@@ -27,12 +24,10 @@ export default async function ProfilePage() {
     redirect('/');
   }
 
-  const account = user.accounts[0] ?? null;
-
   return (
     <div className="max-w-4xl">
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5">
         <ProfileForm
           user={{
             id: user.id,
@@ -49,7 +44,16 @@ export default async function ProfilePage() {
           }}
         />
 
-        <ProfilePreferences account={account} />
+        <Link
+          href="/account-preferences"
+          className="flex items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-dim transition-colors hover:border-border-hv hover:text-foreground lg:hidden"
+        >
+          <span className="flex items-center gap-2">
+            <Settings className="w-4 h-4" />
+            Account Preferences
+          </span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
     </div>
   );

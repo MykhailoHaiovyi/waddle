@@ -25,7 +25,6 @@ function timezoneCompatibility(userA: string, userB: string): number {
   return score;
 }
 
-
 export function computeMatchScore(
   viewer: UserForMatching,
   candidate: UserForMatching,

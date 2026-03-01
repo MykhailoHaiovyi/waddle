@@ -21,8 +21,8 @@ const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [skills, setSkills] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
-  const [timezone, setTimezone] = useState(
-    () => normalizeTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone),
+  const [timezone, setTimezone] = useState(() =>
+    normalizeTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone),
   );
   const [error, setError] = useState<string | null>(null);
 

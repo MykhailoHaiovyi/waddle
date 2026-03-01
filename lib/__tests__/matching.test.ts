@@ -17,7 +17,13 @@ function skill(id: string) {
   return { userId: 'u', skillId: id } as UserForMatching['skills'][number];
 }
 
-function goal(g: 'LEARNING_TOGETHER' | 'ACCOUNTABILITY' | 'PAIR_PROGRAMMING' | 'CODE_REVIEWS') {
+function goal(
+  g:
+    | 'LEARNING_TOGETHER'
+    | 'ACCOUNTABILITY'
+    | 'PAIR_PROGRAMMING'
+    | 'CODE_REVIEWS',
+) {
   return { userId: 'u', goal: g } as UserForMatching['goals'][number];
 }
 
@@ -25,8 +31,14 @@ describe('computeMatchScore', () => {
   // ── Score range ──────────────────────────────────────────────
 
   it('returns 0 for users with nothing in common and max timezone diff', () => {
-    const viewer = makeUser({ timezone: 'Pacific/Auckland', experience: 'JUNIOR' }); // UTC+12
-    const candidate = makeUser({ timezone: 'Pacific/Honolulu', experience: 'SENIOR' }); // UTC-10
+    const viewer = makeUser({
+      timezone: 'Pacific/Auckland',
+      experience: 'JUNIOR',
+    }); // UTC+12
+    const candidate = makeUser({
+      timezone: 'Pacific/Honolulu',
+      experience: 'SENIOR',
+    }); // UTC-10
     // no skills, no goals, 22h tz diff → 0, JUNIOR vs SENIOR (diff=2) → 0
     expect(computeMatchScore(viewer, candidate)).toBe(0);
   });
@@ -45,7 +57,9 @@ describe('computeMatchScore', () => {
 
   it('gives 50 points for full skill overlap', () => {
     const viewer = makeUser({ skills: [skill('ts'), skill('go')] });
-    const candidate = makeUser({ skills: [skill('ts'), skill('go'), skill('rust')] });
+    const candidate = makeUser({
+      skills: [skill('ts'), skill('go'), skill('rust')],
+    });
     // viewer has 2 skills, both match → 50
     // same tz (UTC) → 15, same exp (MID) → 10 → total 75
     expect(computeMatchScore(viewer, candidate)).toBe(75);
@@ -75,15 +89,23 @@ describe('computeMatchScore', () => {
   // ── Goal overlap (up to 25 pts) ─────────────────────────────
 
   it('gives 25 points for full goal overlap', () => {
-    const viewer = makeUser({ goals: [goal('PAIR_PROGRAMMING'), goal('ACCOUNTABILITY')] });
-    const candidate = makeUser({ goals: [goal('PAIR_PROGRAMMING'), goal('ACCOUNTABILITY')] });
+    const viewer = makeUser({
+      goals: [goal('PAIR_PROGRAMMING'), goal('ACCOUNTABILITY')],
+    });
+    const candidate = makeUser({
+      goals: [goal('PAIR_PROGRAMMING'), goal('ACCOUNTABILITY')],
+    });
     // goals 25, tz 15, exp 10 → 50
     expect(computeMatchScore(viewer, candidate)).toBe(50);
   });
 
   it('gives partial goal points for partial overlap', () => {
     const viewer = makeUser({
-      goals: [goal('PAIR_PROGRAMMING'), goal('ACCOUNTABILITY'), goal('CODE_REVIEWS')],
+      goals: [
+        goal('PAIR_PROGRAMMING'),
+        goal('ACCOUNTABILITY'),
+        goal('CODE_REVIEWS'),
+      ],
     });
     const candidate = makeUser({ goals: [goal('PAIR_PROGRAMMING')] });
     // 1/3 → ~8.33, tz 15, exp 10 → ~33
@@ -125,7 +147,10 @@ describe('computeMatchScore', () => {
 
   it('gives 0 timezone points for 12h difference', () => {
     const viewer = makeUser({ timezone: 'UTC', experience: 'JUNIOR' });
-    const candidate = makeUser({ timezone: 'Pacific/Auckland', experience: 'SENIOR' });
+    const candidate = makeUser({
+      timezone: 'Pacific/Auckland',
+      experience: 'SENIOR',
+    });
     // tz 0, exp 0 (JUNIOR vs SENIOR, diff=2) → 0
     expect(computeMatchScore(viewer, candidate)).toBe(0);
   });
@@ -189,7 +214,11 @@ describe('computeMatchScore', () => {
   it('score is always an integer', () => {
     const viewer = makeUser({
       skills: [skill('a'), skill('b'), skill('c')],
-      goals: [goal('PAIR_PROGRAMMING'), goal('ACCOUNTABILITY'), goal('CODE_REVIEWS')],
+      goals: [
+        goal('PAIR_PROGRAMMING'),
+        goal('ACCOUNTABILITY'),
+        goal('CODE_REVIEWS'),
+      ],
       timezone: 'America/New_York',
       experience: 'JUNIOR',
     });

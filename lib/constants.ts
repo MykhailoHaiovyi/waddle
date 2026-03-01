@@ -60,15 +60,17 @@ export function xpToProgress(xp: number): number {
 
 const _tzdb = getTimeZones();
 
-export const timezones = _tzdb.map(zone => ({
-  value: zone.name,          // 'Europe/Kyiv'
-  label: `${zone.name} (${zone.abbreviation})`
+export const timezones = _tzdb.map((zone) => ({
+  value: zone.name, // 'Europe/Kyiv'
+  label: `${zone.name} (${zone.abbreviation})`,
 }));
 
 // Maps every IANA alias/legacy name to its canonical name from the timezone database.
 // e.g. 'Europe/Kiev' → 'Europe/Kyiv'
 const _tzAliasMap = new Map<string, string>(
-  _tzdb.flatMap(zone => zone.group.map(alias => [alias, zone.name] as const)),
+  _tzdb.flatMap((zone) =>
+    zone.group.map((alias) => [alias, zone.name] as const),
+  ),
 );
 
 export function normalizeTimezone(tz: string): string {

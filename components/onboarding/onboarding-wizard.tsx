@@ -72,7 +72,7 @@ function WizardInner() {
     }
   };
 
-  const progress = ((step + 1) / STEPS.length) * 100;
+  const progress = (step / STEPS.length) * 100;
   const StepComponent = STEP_COMPONENTS[step];
 
   return (

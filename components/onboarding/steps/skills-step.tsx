@@ -16,7 +16,7 @@ export function SkillsStep() {
         Select all that apply. This helps us find the best matches.
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex max-h-37 flex-wrap gap-2 overflow-y-auto pr-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal [&::-webkit-scrollbar-track]:bg-surface2 [&::-webkit-scrollbar]:w-1.5">
         {TECH_SKILLS.map((skill) => {
           const selected = skills.includes(skill);
           return (

@@ -556,9 +556,9 @@ export function xpToProgress(xp: number) {
 
 Recommended order to reach a usable MVP:
 
-1. **Landing page** — `/` route, hero section, feature highlights, "Continue with GitHub" CTA; this is the first screen every user sees and the redirect target after logout
-2. **Auth** — GitHub OAuth via Auth.js, session middleware, redirect unauthenticated users to `/`, redirect authenticated users away from `/`
-3. **Logout** — `signOut()` wired to `<LogoutButton>` in the sidebar (desktop) and profile page (mobile); always redirects back to `/`
+1. **Landing page** — `/` route, hero section, feature highlights, "Continue with GitHub" CTA; this is the first screen every user sees and the redirect target after logout - DONE
+2. **Auth** — GitHub OAuth via Auth.js, session middleware, redirect unauthenticated users to `/`, redirect authenticated users away from `/` - DONE
+3. **Logout** — `signOut()` wired to `<LogoutButton>` in the sidebar (desktop) and profile page (mobile); always redirects back to `/` - Done
 4. **Profile setup** — First-time onboarding form (skills, goals, timezone); shown after first login before reaching dashboard
 5. **Match browse** — List users with score, filters, connect button
 6. **Partner requests** — Send / accept / decline flow

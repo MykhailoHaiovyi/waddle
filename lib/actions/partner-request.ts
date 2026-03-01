@@ -3,6 +3,61 @@
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { computeMatchScore } from '@/lib/matching';
+import type { IncomingRequest } from '@/types';
+
+/**
+ * Core logic: create a partner request from senderId → receiverId.
+ * If a reverse pending request exists, auto-matches both users.
+ */
+async function createPartnerRequest(senderId: string, receiverId: string) {
+  // Check if the receiver already sent a pending request → auto-match
+  const reverseRequest = await db.partnerRequest.findUnique({
+    where: {
+      senderId_receiverId: { senderId: receiverId, receiverId: senderId },
+      status: 'PENDING',
+    },
+  });
+
+  if (reverseRequest) {
+    await db.partnerRequest.update({
+      where: { id: reverseRequest.id },
+      data: { status: 'ACCEPTED' },
+    });
+
+    await db.partnerRequest.upsert({
+      where: {
+        senderId_receiverId: { senderId, receiverId },
+      },
+      update: { status: 'ACCEPTED', createdAt: new Date() },
+      create: { senderId, receiverId, status: 'ACCEPTED' },
+    });
+
+    await db.partnership.create({
+      data: {
+        user1Id: reverseRequest.senderId,
+        user2Id: reverseRequest.receiverId,
+      },
+    });
+
+    await db.user.updateMany({
+      where: { id: { in: [senderId, receiverId] } },
+      data: { isLooking: false },
+    });
+
+    return { success: true, autoMatched: true };
+  }
+
+  await db.partnerRequest.upsert({
+    where: {
+      senderId_receiverId: { senderId, receiverId },
+    },
+    update: { status: 'PENDING', createdAt: new Date() },
+    create: { senderId, receiverId, status: 'PENDING' },
+  });
+
+  return { success: true };
+}
 
 export async function sendPartnerRequest(receiverId: string) {
   const session = await auth();
@@ -16,27 +71,128 @@ export async function sendPartnerRequest(receiverId: string) {
   }
 
   try {
-    await db.partnerRequest.upsert({
-      where: {
-        senderId_receiverId: {
-          senderId: session.user.id,
-          receiverId,
+    const result = await createPartnerRequest(session.user.id, receiverId);
+    revalidatePath('/matches');
+    return result;
+  } catch {
+    return { error: 'Failed to send partner request' };
+  }
+}
+
+export async function simulateIncomingRequest(senderId: string) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  try {
+    const result = await createPartnerRequest(senderId, session.user.id);
+    revalidatePath('/matches');
+    return result;
+  } catch {
+    return { error: 'Failed to simulate request' };
+  }
+}
+
+export async function getIncomingRequests(
+  viewerId: string,
+): Promise<IncomingRequest[]> {
+  const viewer = await db.user.findUnique({
+    where: { id: viewerId },
+    include: { skills: true, goals: true },
+  });
+
+  if (!viewer) return [];
+
+  const requests = await db.partnerRequest.findMany({
+    where: { receiverId: viewerId, status: 'PENDING' },
+    include: {
+      sender: {
+        include: {
+          skills: { include: { skill: true } },
+          goals: true,
         },
       },
-      update: {
-        status: 'PENDING',
-        createdAt: new Date(),
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const result: IncomingRequest[] = requests.map((r) => ({
+    id: r.id,
+    matchScore: computeMatchScore(
+      {
+        skills: viewer.skills,
+        goals: viewer.goals,
+        timezone: viewer.timezone ?? 'UTC',
+        experience: viewer.experience,
       },
-      create: {
-        senderId: session.user.id,
-        receiverId,
-        status: 'PENDING',
+      {
+        skills: r.sender.skills,
+        goals: r.sender.goals,
+        timezone: r.sender.timezone ?? 'UTC',
+        experience: r.sender.experience,
       },
+    ),
+    sender: {
+      id: r.sender.id,
+      name: r.sender.name,
+      avatar: r.sender.avatar,
+      city: r.sender.city,
+      timezone: r.sender.timezone,
+      experience: r.sender.experience,
+      skills: r.sender.skills.map((s) => ({ skill: { name: s.skill.name } })),
+    },
+  }));
+
+  return JSON.parse(JSON.stringify(result)) as IncomingRequest[];
+}
+
+export async function respondToRequest(
+  requestId: string,
+  action: 'ACCEPTED' | 'DECLINED',
+) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  try {
+    const request = await db.partnerRequest.findUnique({
+      where: { id: requestId },
     });
+
+    if (!request || request.receiverId !== session.user.id) {
+      return { error: 'Request not found' };
+    }
+
+    if (request.status !== 'PENDING') {
+      return { error: 'Request already handled' };
+    }
+
+    await db.partnerRequest.update({
+      where: { id: requestId },
+      data: { status: action },
+    });
+
+    if (action === 'ACCEPTED') {
+      await db.partnership.create({
+        data: {
+          user1Id: request.senderId,
+          user2Id: request.receiverId,
+        },
+      });
+
+      await db.user.updateMany({
+        where: { id: { in: [request.senderId, request.receiverId] } },
+        data: { isLooking: false },
+      });
+    }
 
     revalidatePath('/matches');
     return { success: true };
   } catch {
-    return { error: 'Failed to send partner request' };
+    return { error: 'Failed to respond to request' };
   }
 }

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { MatchesBrowser } from '@/components/matches/matches-browser';
 import { auth } from '@/lib/auth';
 import { getMatches } from '@/lib/actions/matches';
+import { getIncomingRequests } from '@/lib/actions/partner-request';
 
 export default async function MatchesPage() {
   const session = await auth();
@@ -10,9 +11,12 @@ export default async function MatchesPage() {
     redirect('/');
   }
 
-  const matches = await getMatches(session.user.id);
+  const [matches, incomingRequests] = await Promise.all([
+    getMatches(session.user.id),
+    getIncomingRequests(session.user.id),
+  ]);
 
   return (
-    <MatchesBrowser matches={matches} />
+    <MatchesBrowser matches={matches} incomingRequests={incomingRequests} />
   );
 }

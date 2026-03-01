@@ -93,6 +93,22 @@ export type PartnershipWithUsers = Partnership & {
   sessions: PairSession[];
 };
 
+// ─── Incoming Request ────────────────────────────────────────
+
+export type IncomingRequest = {
+  id: string;
+  matchScore: number;
+  sender: {
+    id: string;
+    name: string | null;
+    avatar: string | null;
+    city: string | null;
+    timezone: string | null;
+    experience: ExperienceLevel;
+    skills: Array<{ skill: { name: string } }>;
+  };
+};
+
 // ─── Badge ────────────────────────────────────────────────────
 
 export type Badge = {

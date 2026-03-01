@@ -1294,6 +1294,59 @@ body {
 
     <!-- ===================== FIND MATCH ===================== -->
     <div class="page" id="page-matches">
+
+      <!-- INCOMING REQUESTS -->
+      <div style="margin-bottom:20px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:10px;">Incoming requests · 2</div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+
+          <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="avatar av-4" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">YP</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Yulia P.</div>
+              <div style="font-size:11px;color:var(--text-muted);">Kharkiv · UTC+2 · Mid-level</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                <span class="tag tag-react">React</span>
+                <span class="tag tag-ts">TypeScript</span>
+                <span class="tag tag-next">Next.js</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:18px;font-weight:600;color:var(--accent);line-height:1;">89%</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:10px;">match</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="acceptRequest(this)">✓ Accept</button>
+                <button class="btn btn-outline btn-sm" onclick="declineRequest(this)">✕ Decline</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="avatar av-1" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">IK</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Ivan K.</div>
+              <div style="font-size:11px;color:var(--text-muted);">Odesa · UTC+2 · Junior</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                <span class="tag tag-react">React</span>
+                <span class="tag tag-node">Node.js</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:18px;font-weight:600;color:var(--accent);line-height:1;">72%</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:10px;">match</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="acceptRequest(this)">✓ Accept</button>
+                <button class="btn btn-outline btn-sm" onclick="declineRequest(this)">✕ Decline</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin-bottom:20px;"></div>
+
       <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
         <select class="form-select" style="width:auto;min-width:140px;flex:1;">
           <option>All experience levels</option>
@@ -1912,6 +1965,39 @@ body {
   document.querySelectorAll('.toggle-chip').forEach(chip => {
     chip.addEventListener('click', () => chip.classList.toggle('selected'));
   });
+
+  function acceptRequest(btn) {
+    const card = btn.closest('[style*="accent-bg"]');
+    const name = card.querySelector('[style*="font-weight:500"]').textContent;
+    card.style.transition = 'opacity 0.3s';
+    card.style.opacity = '0';
+    setTimeout(() => {
+      card.remove();
+      updateRequestCount();
+    }, 300);
+  }
+
+  function declineRequest(btn) {
+    const card = btn.closest('[style*="accent-bg"]');
+    card.style.transition = 'opacity 0.3s';
+    card.style.opacity = '0';
+    setTimeout(() => {
+      card.remove();
+      updateRequestCount();
+    }, 300);
+  }
+
+  function updateRequestCount() {
+    const remaining = document.querySelectorAll('#page-matches [style*="accent-bg"]').length;
+    const label = document.querySelector('#page-matches [style*="Incoming requests"]');
+    if (label) {
+      if (remaining === 0) {
+        label.closest('div[style*="margin-bottom:20px"]').remove();
+      } else {
+        label.textContent = `Incoming requests · ${remaining}`;
+      }
+    }
+  }
 
   function enterApp() {
     document.getElementById('landing').style.display = 'none';

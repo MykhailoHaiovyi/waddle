@@ -1,20 +1,25 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
+import { IncomingRequests } from '@/components/matches/incoming-requests';
 import { MatchCard } from '@/components/matches/match-card';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
 import { sendPartnerRequest } from '@/lib/actions/partner-request';
 import type { MatchFilters } from '@/lib/validations/filters';
-import type { Match } from '@/types';
+import type { IncomingRequest, Match } from '@/types';
 
 type MatchesBrowserProps = {
   matches: Match[];
+  incomingRequests: IncomingRequest[];
 };
 
 const PAGE_SIZE = 5;
 
-export function MatchesBrowser({ matches }: MatchesBrowserProps) {
+export function MatchesBrowser({
+  matches,
+  incomingRequests,
+}: MatchesBrowserProps) {
   const [filters, setFilters] = useState<MatchFilters>({
     experience: 'ALL',
     timezone: 'ALL',
@@ -63,6 +68,10 @@ export function MatchesBrowser({ matches }: MatchesBrowserProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      {incomingRequests.length > 0 && (
+        <IncomingRequests requests={incomingRequests} />
+      )}
+
       <MatchFiltersBar
         filters={filters}
         onFiltersChange={handleFiltersChange}

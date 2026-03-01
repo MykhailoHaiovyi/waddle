@@ -2,8 +2,8 @@
 
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { onboardingSchema } from '@/lib/validations/onboarding';
 import type { OnboardingData } from '@/lib/validations/onboarding';
+import { onboardingSchema } from '@/lib/validations/onboarding';
 
 export async function completeOnboarding(data: OnboardingData) {
   const session = await auth();

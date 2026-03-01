@@ -103,9 +103,7 @@ export function VirtualizedSelect({
             selectedLabel ? 'text-foreground' : 'text-muted-foreground',
           )}
         >
-          <span className="line-clamp-1">
-            {selectedLabel ?? placeholder}
-          </span>
+          <span className="line-clamp-1">{selectedLabel ?? placeholder}</span>
           <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </button>
       </PopoverTrigger>

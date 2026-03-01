@@ -74,7 +74,7 @@ export function DeleteAccountDialog() {
             all associated data. This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className='gap-4'>
+        <DialogFooter className="gap-4">
           <DialogClose asChild>
             <Button
               variant="secondary"

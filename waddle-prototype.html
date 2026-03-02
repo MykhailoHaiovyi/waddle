@@ -836,6 +836,55 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
 /* ============================================================
+   TAB BAR — segmented control within a page
+   ============================================================ */
+.tab-bar {
+  display: flex;
+  gap: 2px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 20px;
+}
+.tab-bar .tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  user-select: none;
+  border: 1px solid transparent;
+}
+.tab-bar .tab.active {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.tab-bar .tab .tab-badge {
+  background: var(--accent3);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-family: 'DM Mono', monospace;
+  line-height: 1.6;
+  min-width: 16px;
+  text-align: center;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.12s ease; }
+
+/* ============================================================
    LANDING PAGE — unauthenticated state
    ============================================================ */
 .landing {
@@ -1295,13 +1344,137 @@ body {
     <!-- ===================== FIND MATCH ===================== -->
     <div class="page" id="page-matches">
 
-      <!-- INCOMING REQUESTS -->
-      <div style="margin-bottom:20px;">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:10px;">Incoming requests · 2</div>
+      <!-- TAB BAR -->
+      <div class="tab-bar">
+        <div class="tab active" id="tab-discover" onclick="switchMatchTab('discover')">Discover</div>
+        <div class="tab" id="tab-requests" onclick="switchMatchTab('requests')">Requests <span class="tab-badge" id="requests-badge">2</span></div>
+      </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;">
+      <!-- ── DISCOVER TAB ── -->
+      <div class="tab-panel active" id="tabpanel-discover">
 
-          <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+          <select class="form-select" style="width:auto;min-width:140px;flex:1;">
+            <option>All experience levels</option>
+            <option>Junior (0-2 yrs)</option>
+            <option selected>Mid (2-5 yrs)</option>
+            <option>Senior (5+ yrs)</option>
+          </select>
+          <select class="form-select" style="width:auto;min-width:140px;flex:1;">
+            <option>Any timezone</option>
+            <option selected>UTC+2 (Kyiv)</option>
+            <option>UTC+0 to UTC+3</option>
+          </select>
+          <select class="form-select" style="width:auto;min-width:140px;flex:1;">
+            <option>Any goal</option>
+            <option selected>Learning together</option>
+            <option>Accountability</option>
+            <option>Pair programming</option>
+          </select>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+
+          <div class="match-card">
+            <div class="match-header">
+              <div class="avatar av-2">DS</div>
+              <div>
+                <div class="match-name">Dmytro S.</div>
+                <div class="match-meta">Kyiv · UTC+2 · Mid-level · 3 yrs</div>
+              </div>
+              <div style="margin-left:auto;text-align:right">
+                <div class="match-score">94%</div>
+                <div class="match-score-label">match score</div>
+              </div>
+            </div>
+            <div class="match-bio">"Currently learning Next.js App Router and building a SaaS side project. Looking for someone to do weekly accountability check-ins and share resources."</div>
+            <div class="tags mb-3">
+              <span class="tag tag-react">React</span>
+              <span class="tag tag-next">Next.js</span>
+              <span class="tag tag-ts">TypeScript</span>
+              <span class="tag tag-node">Node.js</span>
+              <span class="tag tag-postgres">PostgreSQL</span>
+            </div>
+            <div class="match-footer">
+              <div class="online-dot"></div>
+              <div class="text-sm text-muted">Online now</div>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm">✓ Connect</button>
+                <button class="btn btn-outline btn-sm">View profile</button>
+                <button class="btn btn-ghost btn-sm">✕ Skip</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-header">
+              <div class="avatar av-5">AV</div>
+              <div>
+                <div class="match-name">Andrii V.</div>
+                <div class="match-meta">Dnipro · UTC+2 · Mid-level · 4 yrs</div>
+              </div>
+              <div style="margin-left:auto;text-align:right">
+                <div class="match-score">91%</div>
+                <div class="match-score-label">match score</div>
+              </div>
+            </div>
+            <div class="match-bio">"React dev trying to get into fullstack. Building with Next.js and Supabase. Want an accountability partner who logs their progress consistently."</div>
+            <div class="tags mb-3">
+              <span class="tag tag-react">React</span>
+              <span class="tag tag-next">Next.js</span>
+              <span class="tag tag-ts">TypeScript</span>
+              <span class="tag tag-go">Go</span>
+            </div>
+            <div class="match-footer">
+              <div class="online-dot away"></div>
+              <div class="text-sm text-muted">Active 2h ago</div>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm">✓ Connect</button>
+                <button class="btn btn-outline btn-sm">View profile</button>
+                <button class="btn btn-ghost btn-sm">✕ Skip</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-header">
+              <div class="avatar av-3">OM</div>
+              <div>
+                <div class="match-name">Olena M.</div>
+                <div class="match-meta">Lviv · UTC+2 · Senior · 5 yrs</div>
+              </div>
+              <div style="margin-left:auto;text-align:right">
+                <div class="match-score">88%</div>
+                <div class="match-score-label">match score</div>
+              </div>
+            </div>
+            <div class="match-bio">"Fullstack dev, mostly React and some Vue. Looking for a peer to do code reviews and share what we're each learning. Low pressure, consistent."</div>
+            <div class="tags mb-3">
+              <span class="tag tag-react">React</span>
+              <span class="tag tag-ts">TypeScript</span>
+              <span class="tag tag-vue">Vue</span>
+              <span class="tag tag-python">Python</span>
+            </div>
+            <div class="match-footer">
+              <div class="online-dot away"></div>
+              <div class="text-sm text-muted">Active yesterday</div>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm">✓ Connect</button>
+                <button class="btn btn-outline btn-sm">View profile</button>
+                <button class="btn btn-ghost btn-sm">✕ Skip</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /tabpanel-discover -->
+
+      <!-- ── REQUESTS TAB ── -->
+      <div class="tab-panel" id="tabpanel-requests">
+
+        <div id="requests-container" style="display:flex;flex-direction:column;gap:10px;">
+
+          <div class="request-card" style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <div class="avatar av-4" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">YP</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Yulia P.</div>
@@ -1322,7 +1495,7 @@ body {
             </div>
           </div>
 
-          <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="request-card" style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <div class="avatar av-1" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">IK</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Ivan K.</div>
@@ -1343,124 +1516,16 @@ body {
           </div>
 
         </div>
-      </div>
 
-      <div style="height:1px;background:var(--border);margin-bottom:20px;"></div>
-
-      <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
-        <select class="form-select" style="width:auto;min-width:140px;flex:1;">
-          <option>All experience levels</option>
-          <option>Junior (0-2 yrs)</option>
-          <option selected>Mid (2-5 yrs)</option>
-          <option>Senior (5+ yrs)</option>
-        </select>
-        <select class="form-select" style="width:auto;min-width:140px;flex:1;">
-          <option>Any timezone</option>
-          <option selected>UTC+2 (Kyiv)</option>
-          <option>UTC+0 to UTC+3</option>
-        </select>
-        <select class="form-select" style="width:auto;min-width:140px;flex:1;">
-          <option>Any goal</option>
-          <option selected>Learning together</option>
-          <option>Accountability</option>
-          <option>Pair programming</option>
-        </select>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:12px;">
-
-        <div class="match-card">
-          <div class="match-header">
-            <div class="avatar av-2">DS</div>
-            <div>
-              <div class="match-name">Dmytro S.</div>
-              <div class="match-meta">Kyiv · UTC+2 · Mid-level · 3 yrs</div>
-            </div>
-            <div style="margin-left:auto;text-align:right">
-              <div class="match-score">94%</div>
-              <div class="match-score-label">match score</div>
-            </div>
-          </div>
-          <div class="match-bio">"Currently learning Next.js App Router and building a SaaS side project. Looking for someone to do weekly accountability check-ins and share resources."</div>
-          <div class="tags mb-3">
-            <span class="tag tag-react">React</span>
-            <span class="tag tag-next">Next.js</span>
-            <span class="tag tag-ts">TypeScript</span>
-            <span class="tag tag-node">Node.js</span>
-            <span class="tag tag-postgres">PostgreSQL</span>
-          </div>
-          <div class="match-footer">
-            <div class="online-dot"></div>
-            <div class="text-sm text-muted">Online now</div>
-            <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm">✓ Connect</button>
-              <button class="btn btn-outline btn-sm">View profile</button>
-              <button class="btn btn-ghost btn-sm">✕ Skip</button>
-            </div>
-          </div>
+        <!-- Empty state (hidden until all requests handled) -->
+        <div id="requests-empty" style="display:none;text-align:center;padding:56px 24px;color:var(--text-muted);">
+          <div style="font-size:32px;margin-bottom:12px;">📭</div>
+          <div style="font-size:13px;font-weight:500;color:var(--text-dim);margin-bottom:6px;">No incoming requests</div>
+          <div style="font-size:12px;">When someone wants to partner with you, they'll appear here.</div>
         </div>
 
-        <div class="match-card">
-          <div class="match-header">
-            <div class="avatar av-5">AV</div>
-            <div>
-              <div class="match-name">Andrii V.</div>
-              <div class="match-meta">Dnipro · UTC+2 · Mid-level · 4 yrs</div>
-            </div>
-            <div style="margin-left:auto;text-align:right">
-              <div class="match-score">91%</div>
-              <div class="match-score-label">match score</div>
-            </div>
-          </div>
-          <div class="match-bio">"React dev trying to get into fullstack. Building with Next.js and Supabase. Want an accountability partner who logs their progress consistently."</div>
-          <div class="tags mb-3">
-            <span class="tag tag-react">React</span>
-            <span class="tag tag-next">Next.js</span>
-            <span class="tag tag-ts">TypeScript</span>
-            <span class="tag tag-go">Go</span>
-          </div>
-          <div class="match-footer">
-            <div class="online-dot away"></div>
-            <div class="text-sm text-muted">Active 2h ago</div>
-            <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm">✓ Connect</button>
-              <button class="btn btn-outline btn-sm">View profile</button>
-              <button class="btn btn-ghost btn-sm">✕ Skip</button>
-            </div>
-          </div>
-        </div>
+      </div><!-- /tabpanel-requests -->
 
-        <div class="match-card">
-          <div class="match-header">
-            <div class="avatar av-3">OM</div>
-            <div>
-              <div class="match-name">Olena M.</div>
-              <div class="match-meta">Lviv · UTC+2 · Senior · 5 yrs</div>
-            </div>
-            <div style="margin-left:auto;text-align:right">
-              <div class="match-score">88%</div>
-              <div class="match-score-label">match score</div>
-            </div>
-          </div>
-          <div class="match-bio">"Fullstack dev, mostly React and some Vue. Looking for a peer to do code reviews and share what we're each learning. Low pressure, consistent."</div>
-          <div class="tags mb-3">
-            <span class="tag tag-react">React</span>
-            <span class="tag tag-ts">TypeScript</span>
-            <span class="tag tag-vue">Vue</span>
-            <span class="tag tag-python">Python</span>
-          </div>
-          <div class="match-footer">
-            <div class="online-dot away"></div>
-            <div class="text-sm text-muted">Active yesterday</div>
-            <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm">✓ Connect</button>
-              <button class="btn btn-outline btn-sm">View profile</button>
-              <button class="btn btn-ghost btn-sm">✕ Skip</button>
-            </div>
-          </div>
-        </div>
-
-      </div>
     </div>
 
     <!-- ===================== MY PARTNER ===================== -->
@@ -1966,36 +2031,35 @@ body {
     chip.addEventListener('click', () => chip.classList.toggle('selected'));
   });
 
+  function switchMatchTab(tab) {
+    document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('tabpanel-' + tab).classList.add('active');
+  }
+
   function acceptRequest(btn) {
-    const card = btn.closest('[style*="accent-bg"]');
-    const name = card.querySelector('[style*="font-weight:500"]').textContent;
+    const card = btn.closest('.request-card');
     card.style.transition = 'opacity 0.3s';
     card.style.opacity = '0';
-    setTimeout(() => {
-      card.remove();
-      updateRequestCount();
-    }, 300);
+    setTimeout(() => { card.remove(); updateRequestCount(); }, 300);
   }
 
   function declineRequest(btn) {
-    const card = btn.closest('[style*="accent-bg"]');
+    const card = btn.closest('.request-card');
     card.style.transition = 'opacity 0.3s';
     card.style.opacity = '0';
-    setTimeout(() => {
-      card.remove();
-      updateRequestCount();
-    }, 300);
+    setTimeout(() => { card.remove(); updateRequestCount(); }, 300);
   }
 
   function updateRequestCount() {
-    const remaining = document.querySelectorAll('#page-matches [style*="accent-bg"]').length;
-    const label = document.querySelector('#page-matches [style*="Incoming requests"]');
-    if (label) {
-      if (remaining === 0) {
-        label.closest('div[style*="margin-bottom:20px"]').remove();
-      } else {
-        label.textContent = `Incoming requests · ${remaining}`;
-      }
+    const remaining = document.querySelectorAll('#requests-container .request-card').length;
+    const badge = document.getElementById('requests-badge');
+    if (remaining === 0) {
+      badge.style.display = 'none';
+      document.getElementById('requests-empty').style.display = 'block';
+    } else {
+      badge.textContent = remaining;
     }
   }
 

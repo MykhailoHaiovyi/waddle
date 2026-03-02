@@ -148,6 +148,14 @@ export async function getIncomingRequests(
   return JSON.parse(JSON.stringify(result)) as IncomingRequest[];
 }
 
+export async function getIncomingRequestCount(
+  viewerId: string,
+): Promise<number> {
+  return db.partnerRequest.count({
+    where: { receiverId: viewerId, status: 'PENDING' },
+  });
+}
+
 export async function respondToRequest(
   requestId: string,
   action: 'ACCEPTED' | 'DECLINED',

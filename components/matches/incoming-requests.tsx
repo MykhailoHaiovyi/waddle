@@ -48,8 +48,7 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
           Incoming requests · {visibleRequests.length}
         </span>
@@ -127,9 +126,6 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
             </Card>
           );
         })}
-      </div>
-
-      <Separator />
-    </>
+    </div>
   );
 }

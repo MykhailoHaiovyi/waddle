@@ -1,28 +1,20 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
-import { IncomingRequests } from '@/components/matches/incoming-requests';
 import { MatchCard } from '@/components/matches/match-card';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
-import {
-  sendPartnerRequest,
-  // simulateIncomingRequest,
-} from '@/lib/actions/partner-request';
+import { sendPartnerRequest } from '@/lib/actions/partner-request';
 import type { MatchFilters } from '@/lib/validations/filters';
-import type { IncomingRequest, Match } from '@/types';
+import type { Match } from '@/types';
 
-type MatchesBrowserProps = {
+type DiscoverBrowserProps = {
   matches: Match[];
-  incomingRequests: IncomingRequest[];
 };
 
 const PAGE_SIZE = 5;
 
-export function MatchesBrowser({
-  matches,
-  incomingRequests,
-}: MatchesBrowserProps) {
+export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
   const [filters, setFilters] = useState<MatchFilters>({
     experience: 'ALL',
     timezone: 'ALL',
@@ -69,18 +61,8 @@ export function MatchesBrowser({
     });
   }
 
-  // function handleSimulateRequest(id: string) {
-  //   startTransition(async () => {
-  //     await simulateIncomingRequest(id);
-  //   });
-  // }
-
   return (
     <div className="flex flex-col gap-4">
-      {incomingRequests.length > 0 && (
-        <IncomingRequests requests={incomingRequests} />
-      )}
-
       <MatchFiltersBar
         filters={filters}
         onFiltersChange={handleFiltersChange}
@@ -98,7 +80,6 @@ export function MatchesBrowser({
               match={match}
               onConnect={handleConnect}
               onSkip={handleSkip}
-              // onSimulateRequest={handleSimulateRequest}
               isConnecting={isPending && connectingId === match.id}
             />
           ))}

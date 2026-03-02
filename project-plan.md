@@ -560,7 +560,7 @@ Recommended order to reach a usable MVP:
 2. **Auth** — GitHub OAuth via Auth.js, session middleware, redirect unauthenticated users to `/`, redirect authenticated users away from `/` - DONE
 3. **Logout** — `signOut()` wired to `<LogoutButton>` in the sidebar (desktop) and profile page (mobile); always redirects back to `/` - Done
 4. **Profile setup** — First-time onboarding form (skills, goals, timezone); shown after first login before reaching dashboard - DONE
-5. **Match browse** — List users with score, filters, connect button
+5. **Match browse** — List users with score, filters, connect button - DOne
 6. **Partner requests** — Send / accept / decline flow
 7. **Session log** — Form + XP award + streak update
 8. **Dashboard** — Pulls together stats, streak, activity, suggested matches

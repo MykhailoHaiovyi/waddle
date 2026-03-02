@@ -2,7 +2,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
-function MatchCardSkeleton() {
+export function MatchCardSkeleton() {
   return (
     <Card className="border-border">
       <CardContent className="flex flex-col gap-3 p-4">
@@ -43,25 +43,5 @@ function MatchCardSkeleton() {
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-export default function MatchesLoading() {
-  return (
-    <div className="flex flex-col gap-4">
-      {/* Filter bar */}
-      <div className="flex flex-wrap gap-2">
-        <Skeleton className="h-9 w-45 rounded-md" />
-        <Skeleton className="h-9 w-65 rounded-md" />
-        <Skeleton className="h-9 w-50 rounded-md" />
-      </div>
-
-      {/* Cards */}
-      <div className="flex flex-col gap-3">
-        {Array.from({ length: 5 }, (_, i) => (
-          <MatchCardSkeleton key={i} />
-        ))}
-      </div>
-    </div>
   );
 }

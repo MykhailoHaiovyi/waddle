@@ -98,25 +98,26 @@ export async function simulateIncomingRequest(senderId: string) {
 export async function getIncomingRequests(
   viewerId: string,
 ): Promise<IncomingRequest[]> {
-  const viewer = await db.user.findUnique({
-    where: { id: viewerId },
-    include: { skills: true, goals: true },
-  });
-
-  if (!viewer) return [];
-
-  const requests = await db.partnerRequest.findMany({
-    where: { receiverId: viewerId, status: 'PENDING' },
-    include: {
-      sender: {
-        include: {
-          skills: { include: { skill: true } },
-          goals: true,
+  const [viewer, requests] = await Promise.all([
+    db.user.findUnique({
+      where: { id: viewerId },
+      include: { skills: true, goals: true },
+    }),
+    db.partnerRequest.findMany({
+      where: { receiverId: viewerId, status: 'PENDING' },
+      include: {
+        sender: {
+          include: {
+            skills: { include: { skill: true } },
+            goals: true,
+          },
         },
       },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+      orderBy: { createdAt: 'desc' },
+    }),
+  ]);
+
+  if (!viewer) return [];
 
   const result: IncomingRequest[] = requests.map((r) => ({
     id: r.id,
@@ -146,6 +147,14 @@ export async function getIncomingRequests(
   }));
 
   return JSON.parse(JSON.stringify(result)) as IncomingRequest[];
+}
+
+export async function getIncomingRequestCount(
+  viewerId: string,
+): Promise<number> {
+  return db.partnerRequest.count({
+    where: { receiverId: viewerId, status: 'PENDING' },
+  });
 }
 
 export async function respondToRequest(

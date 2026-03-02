@@ -10,13 +10,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(db as any),
   session: { strategy: 'database' },
   callbacks: {
-    async session({ session, user }) {
+    session({ session, user }) {
       session.user.id = user.id;
-      const dbUser = await db.user.findUnique({
-        where: { id: user.id },
-        select: { onboardingCompleted: true },
-      });
-      session.user.onboardingCompleted = dbUser?.onboardingCompleted ?? false;
+      // PrismaAdapter fetches the full user row (include: { user: true }) so
+      // custom fields like onboardingCompleted are already on `user` — no extra query needed.
+      // biome-ignore lint/suspicious/noExplicitAny: user type from Auth.js omits custom fields
+      session.user.onboardingCompleted =
+        (user as any).onboardingCompleted ?? false;
       return session;
     },
   },

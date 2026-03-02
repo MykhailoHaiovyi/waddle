@@ -48,88 +48,83 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-          Incoming requests · {visibleRequests.length}
-        </span>
+    <div className="flex flex-col gap-3">
+      <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+        Incoming requests · {visibleRequests.length}
+      </span>
 
-        {visibleRequests.map((req) => {
-          const { sender } = req;
-          const isResponding = isPending && respondingId === req.id;
+      {visibleRequests.map((req) => {
+        const { sender } = req;
+        const isResponding = isPending && respondingId === req.id;
 
-          return (
-            <Card key={req.id} className="border-teal-border bg-teal-bg">
-              <CardContent className="flex flex-col gap-3 p-4">
-                {/* Header */}
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage
-                        src={sender.avatar ?? undefined}
-                        alt={sender.name ?? ''}
-                      />
-                      <AvatarFallback>{initials(sender.name)}</AvatarFallback>
-                    </Avatar>
+        return (
+          <Card key={req.id} className="border-teal-border bg-teal-bg">
+            <CardContent className="flex flex-col gap-3 p-4">
+              {/* Header */}
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-12 w-12">
+                    <AvatarImage
+                      src={sender.avatar ?? undefined}
+                      alt={sender.name ?? ''}
+                    />
+                    <AvatarFallback>{initials(sender.name)}</AvatarFallback>
+                  </Avatar>
 
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-foreground">
-                        {sender.name ?? 'Anonymous'}
-                      </span>
-                      <span className="text-xs text-text-dim">
-                        {experienceLabel[sender.experience] ??
-                          sender.experience}
-                        {sender.city && ` · ${sender.city}`}
-                        {sender.timezone &&
-                          ` · ${formatTimezone(sender.timezone)}`}
-                      </span>
-                    </div>
+                  <div className="flex flex-col">
+                    <span className="font-semibold text-foreground">
+                      {sender.name ?? 'Anonymous'}
+                    </span>
+                    <span className="text-xs text-text-dim">
+                      {experienceLabel[sender.experience] ?? sender.experience}
+                      {sender.city && ` · ${sender.city}`}
+                      {sender.timezone &&
+                        ` · ${formatTimezone(sender.timezone)}`}
+                    </span>
                   </div>
-
-                  <span className="text-2xl font-bold text-teal">
-                    {req.matchScore}%
-                  </span>
                 </div>
 
-                {/* Skills */}
-                {sender.skills.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {sender.skills.slice(0, 5).map((s) => (
-                      <TechTag key={s.skill.name} name={s.skill.name} />
-                    ))}
-                  </div>
-                )}
+                <span className="text-2xl font-bold text-teal">
+                  {req.matchScore}%
+                </span>
+              </div>
 
-                <Separator />
-
-                {/* Footer */}
-                <div className="flex items-center justify-end gap-2">
-                  <Button
-                    variant="ghost"
-                    className="cursor-pointer"
-                    disabled={isResponding}
-                    onClick={() => handleRespond(req.id, 'DECLINED')}
-                  >
-                    <X className="mr-1 h-4 w-4" />
-                    Decline
-                  </Button>
-
-                  <Button
-                    className="cursor-pointer"
-                    disabled={isResponding}
-                    onClick={() => handleRespond(req.id, 'ACCEPTED')}
-                  >
-                    <Check className="mr-1 h-4 w-4" />
-                    Accept
-                  </Button>
+              {/* Skills */}
+              {sender.skills.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {sender.skills.slice(0, 5).map((s) => (
+                    <TechTag key={s.skill.name} name={s.skill.name} />
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+              )}
 
-      <Separator />
-    </>
+              <Separator />
+
+              {/* Footer */}
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  variant="ghost"
+                  className="cursor-pointer"
+                  disabled={isResponding}
+                  onClick={() => handleRespond(req.id, 'DECLINED')}
+                >
+                  <X className="mr-1 h-4 w-4" />
+                  Decline
+                </Button>
+
+                <Button
+                  className="cursor-pointer"
+                  disabled={isResponding}
+                  onClick={() => handleRespond(req.id, 'ACCEPTED')}
+                >
+                  <Check className="mr-1 h-4 w-4" />
+                  Accept
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
   );
 }

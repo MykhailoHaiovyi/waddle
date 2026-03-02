@@ -1,5 +1,4 @@
 import { auth } from '@/lib/auth';
-import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { Sidebar } from '@/components/layout/sidebar';
 import { BottomNav } from '@/components/layout/bottom-nav';
@@ -16,12 +15,7 @@ export default async function AppLayout({
     redirect('/');
   }
 
-  const user = await db.user.findUnique({
-    where: { id: session.user.id },
-    select: { onboardingCompleted: true },
-  });
-
-  if (!user?.onboardingCompleted) {
+  if (!session.user.onboardingCompleted) {
     redirect('/onboarding');
   }
 

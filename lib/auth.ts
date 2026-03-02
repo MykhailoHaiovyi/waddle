@@ -15,7 +15,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // PrismaAdapter fetches the full user row (include: { user: true }) so
       // custom fields like onboardingCompleted are already on `user` — no extra query needed.
       // biome-ignore lint/suspicious/noExplicitAny: user type from Auth.js omits custom fields
-      session.user.onboardingCompleted = (user as any).onboardingCompleted ?? false;
+      session.user.onboardingCompleted =
+        (user as any).onboardingCompleted ?? false;
       return session;
     },
   },

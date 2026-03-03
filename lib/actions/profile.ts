@@ -23,6 +23,10 @@ export async function getProfile() {
       xp: true,
       skills: { select: { skill: { select: { name: true } } } },
       goals: { select: { goal: true } },
+      accounts: {
+        select: { provider: true, providerAccountId: true },
+        take: 1,
+      },
     },
   });
 }

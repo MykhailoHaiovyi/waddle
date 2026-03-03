@@ -138,4 +138,5 @@ export type ProfileUser = {
   xp: number;
   skills: Array<{ skill: { name: string } }>;
   goals: Array<{ goal: string }>;
+  accounts: Array<{ provider: string; providerAccountId: string }>;
 };

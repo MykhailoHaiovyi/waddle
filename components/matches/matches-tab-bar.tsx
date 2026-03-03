@@ -2,14 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useRequestCount } from '@/hooks/use-requests';
 import { cn } from '@/lib/utils';
 
-type MatchesTabBarProps = {
-  requestCount: number;
-};
-
-export function MatchesTabBar({ requestCount }: MatchesTabBarProps) {
+export function MatchesTabBar() {
   const pathname = usePathname();
+  const { data: requestCount = 0 } = useRequestCount();
 
   const tabs = [
     { href: '/matches/discover', label: 'Discover' },

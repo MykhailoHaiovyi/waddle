@@ -1,8 +1,16 @@
+'use server';
+
+import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
 import type { Match } from '@/types';
 
-export async function getMatches(viewerId: string): Promise<Match[]> {
+export async function getMatches(): Promise<Match[]> {
+  const session = await auth();
+  if (!session?.user?.id) return [];
+
+  const viewerId = session.user.id;
+
   const viewer = await db.user.findUnique({
     where: { id: viewerId },
     include: {

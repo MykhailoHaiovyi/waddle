@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { Hero } from "@/components/landing/hero";
 import { FeatureList } from "@/components/landing/feature-list";
 import { LoginButton } from "@/components/landing/login-button";
+
+export const metadata: Metadata = {
+  title: "Waddle — Find your coding accountability partner",
+  description:
+    "Match with a developer who shares your goals, timezone, and tech stack. Stay accountable, build more.",
+};
 
 export default async function LandingPage() {
   const session = await auth();

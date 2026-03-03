@@ -16,6 +16,9 @@ const syne = Syne({
 export const metadata: Metadata = {
   title: "Waddle",
   description: "Find your accountability partner",
+  other: {
+    "theme-color": "#0c0c0c",
+  },
 };
 
 export default function RootLayout({
@@ -25,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${dmMono.variable} ${syne.variable} antialiased`}>
+      <body className={`${dmMono.variable} ${syne.variable} antialiased bg-background`}>
         {children}
       </body>
     </html>

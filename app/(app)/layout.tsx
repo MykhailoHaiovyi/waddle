@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { Sidebar } from '@/components/layout/sidebar';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { Topbar } from '@/components/layout/topbar';
+import { QueryProvider } from '@/components/providers/query-provider';
 
 export default async function AppLayout({
   children,
@@ -20,17 +21,19 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="flex min-h-svh bg-[#0c0c0c]">
-      <Sidebar user={session.user} />
+    <QueryProvider>
+      <div className="flex min-h-svh bg-[#0c0c0c]">
+        <Sidebar user={session.user} />
 
-      <div className="flex-1 flex flex-col lg:ml-60 min-w-0">
-        <Topbar />
-        <main className="flex-1 p-4 pb-24 lg:p-7 lg:pb-7">
-          {children}
-        </main>
+        <div className="flex-1 flex flex-col lg:ml-60 min-w-0">
+          <Topbar />
+          <main className="flex-1 p-4 pb-24 lg:p-7 lg:pb-7">
+            {children}
+          </main>
+        </div>
+
+        <BottomNav />
       </div>
-
-      <BottomNav />
-    </div>
+    </QueryProvider>
   );
 }

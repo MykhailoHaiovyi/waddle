@@ -1,5 +1,6 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,22 +30,11 @@ import {
 import { cn } from '@/lib/utils';
 import type { ProfileData } from '@/lib/validations/profile';
 import { profileSchema } from '@/lib/validations/profile';
-
-type ProfileUser = {
-  id: string;
-  name: string | null;
-  image: string | null;
-  bio: string | null;
-  experience: string;
-  timezone: string | null;
-  contactInfo: string | null;
-  isLooking: boolean;
-  xp: number;
-  skills: Array<{ skill: { name: string } }>;
-  goals: Array<{ goal: string }>;
-};
+import { profileQueryKey } from '@/hooks/use-profile';
+import type { ProfileUser } from '@/types';
 
 export function ProfileForm({ user }: { user: ProfileUser }) {
+  const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{
     type: 'success' | 'error';
@@ -98,6 +88,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       });
     } else {
       setMessage({ type: 'success', text: 'Profile saved!' });
+      queryClient.invalidateQueries({ queryKey: profileQueryKey });
     }
   };
 

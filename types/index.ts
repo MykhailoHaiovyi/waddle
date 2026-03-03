@@ -123,3 +123,19 @@ export type UserBadge = {
   badge: Badge;
   earnedAt: Date;
 };
+
+// ─── Profile (shared by server action, hook, and form) ───────
+
+export type ProfileUser = {
+  id: string;
+  name: string | null;
+  image: string | null;
+  bio: string | null;
+  experience: string;
+  timezone: string | null;
+  contactInfo: string | null;
+  isLooking: boolean;
+  xp: number;
+  skills: Array<{ skill: { name: string } }>;
+  goals: Array<{ goal: string }>;
+};

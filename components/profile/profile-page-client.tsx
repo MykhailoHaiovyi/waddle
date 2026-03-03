@@ -1,4 +1,10 @@
+'use client';
+
+import { ArrowRight, Settings } from 'lucide-react';
+import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useProfile } from '@/hooks/use-profile';
+import { ProfileForm } from './profile-form';
 
 function FieldSkeleton({ width = 'w-full' }: { width?: string }) {
   return (
@@ -9,14 +15,12 @@ function FieldSkeleton({ width = 'w-full' }: { width?: string }) {
   );
 }
 
-export default function ProfileLoading() {
+function ProfileSkeleton() {
   return (
     <div className="max-w-4xl">
       <div className="grid grid-cols-1 gap-5">
-        {/* Profile form card */}
         <div className="space-y-5">
           <div className="rounded-lg border border-border bg-surface p-5">
-            {/* Avatar + level */}
             <div className="mb-5 flex items-center gap-4">
               <Skeleton className="h-16 w-16 rounded-full" />
               <div className="flex flex-col gap-1.5">
@@ -25,19 +29,15 @@ export default function ProfileLoading() {
               </div>
             </div>
 
-            {/* Display name */}
             <FieldSkeleton />
 
-            {/* Bio */}
             <div className="mb-4">
               <Skeleton className="mb-1.5 h-3 w-44" />
               <Skeleton className="h-20 w-full" />
             </div>
 
-            {/* Experience level */}
             <FieldSkeleton />
 
-            {/* Goals — 2x2 grid */}
             <div className="mb-4">
               <Skeleton className="mb-1.5 h-3 w-12" />
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -48,7 +48,6 @@ export default function ProfileLoading() {
               </div>
             </div>
 
-            {/* Tech stack */}
             <div className="mb-4">
               <Skeleton className="mb-1.5 h-3 w-20" />
               <div className="flex flex-wrap gap-2">
@@ -62,23 +61,43 @@ export default function ProfileLoading() {
               </div>
             </div>
 
-            {/* Timezone */}
+            <FieldSkeleton />
             <FieldSkeleton />
 
-            {/* Contact preference */}
-            <FieldSkeleton />
-
-            {/* Looking for partner switch */}
             <div className="flex items-center justify-between border-t border-border pt-4">
               <Skeleton className="h-4 w-48" />
               <Skeleton className="h-5 w-9 rounded-full" />
             </div>
           </div>
 
-          {/* Save button */}
           <Skeleton className="h-9 w-28 rounded-md" />
         </div>
+      </div>
+    </div>
+  );
+}
 
+export function ProfilePageClient() {
+  const { data: user, isLoading } = useProfile();
+
+  if (isLoading) return <ProfileSkeleton />;
+  if (!user) return null;
+
+  return (
+    <div className="max-w-4xl">
+      <div className="grid grid-cols-1 gap-5">
+        <ProfileForm user={user} />
+
+        <Link
+          href="/account-preferences"
+          className="flex items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-dim transition-colors hover:border-border-hv hover:text-foreground lg:hidden"
+        >
+          <span className="flex items-center gap-2">
+            <Settings className="w-4 h-4" />
+            Account Preferences
+          </span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
     </div>
   );

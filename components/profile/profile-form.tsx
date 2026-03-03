@@ -30,6 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { ProfileData } from '@/lib/validations/profile';
 import { profileSchema } from '@/lib/validations/profile';
+import { matchesQueryKey } from '@/hooks/use-matches';
 import { profileQueryKey } from '@/hooks/use-profile';
 import type { ProfileUser } from '@/types';
 
@@ -89,6 +90,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
     } else {
       setMessage({ type: 'success', text: 'Profile saved!' });
       queryClient.invalidateQueries({ queryKey: profileQueryKey });
+      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
     }
   };
 

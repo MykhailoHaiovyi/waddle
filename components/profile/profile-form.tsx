@@ -1,7 +1,7 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -18,6 +18,8 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { matchesQueryKey } from '@/hooks/use-matches';
+import { profileQueryKey } from '@/hooks/use-profile';
 import { updateProfile } from '@/lib/actions/profile';
 import {
   EXPERIENCE_LEVELS,
@@ -30,8 +32,6 @@ import {
 import { cn } from '@/lib/utils';
 import type { ProfileData } from '@/lib/validations/profile';
 import { profileSchema } from '@/lib/validations/profile';
-import { matchesQueryKey } from '@/hooks/use-matches';
-import { profileQueryKey } from '@/hooks/use-profile';
 import type { ProfileUser } from '@/types';
 
 export function ProfileForm({ user }: { user: ProfileUser }) {

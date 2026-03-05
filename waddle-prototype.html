@@ -885,6 +885,101 @@ body {
 .tab-panel.active { display: block; animation: fadeIn 0.12s ease; }
 
 /* ============================================================
+   PARTNER CARDS — multi-partner grid
+   ============================================================ */
+.partner-card {
+  display: flex;
+  flex-direction: column;
+}
+.partner-slot-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  background: transparent;
+}
+.partner-slot-empty:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+/* ============================================================
+   PARTNER PICK — session form partner selector
+   ============================================================ */
+.partner-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  user-select: none;
+  font-size: 12px;
+  color: var(--text-dim);
+  min-width: 80px;
+}
+.partner-pick:hover { border-color: var(--border-hv); }
+.partner-pick.active {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* ============================================================
+   MODAL OVERLAY
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 400;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.15s ease;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+}
+.modal-title {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.modal-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+.modal-partner-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: var(--surface2);
+}
+
+/* ============================================================
    LANDING PAGE — unauthenticated state
    ============================================================ */
 .landing {
@@ -1096,7 +1191,7 @@ body {
         <span class="nav-badge">3</span>
       </div>
       <div class="nav-item" onclick="navigate('my-partner')">
-        <span class="nav-icon">◈</span> My Partner
+        <span class="nav-icon">◈</span> My Partners
       </div>
       <div class="nav-item" onclick="navigate('sessions')">
         <span class="nav-icon">▦</span> Sessions
@@ -1528,107 +1623,88 @@ body {
 
     </div>
 
-    <!-- ===================== MY PARTNER ===================== -->
+    <!-- ===================== MY PARTNERS ===================== -->
     <div class="page" id="page-my-partner">
-      <div class="grid-2">
+
+      <!-- Capacity indicator -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
         <div>
-          <div class="card mb-4">
-            <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
-              <div class="avatar xl av-2">DS</div>
-              <div>
-                <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:16px;">Dmytro S.</div>
-                <div style="color:var(--text-muted);font-size:12px;margin-top:2px;">Kyiv · UTC+2 · Mid-level Frontend</div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
-                  <div class="online-dot"></div>
-                  <div class="text-sm text-muted">Online now</div>
-                </div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;">Active partnerships</div>
+          <div id="partners-count-label" style="font-family:'DM Mono',monospace;font-weight:700;font-size:22px;margin-top:2px;">1 <span style="font-size:14px;color:var(--text-muted);font-weight:400;">/ 2</span></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigate('matches')">⟳ Find more</button>
+      </div>
+
+      <!-- Partners grid -->
+      <div class="grid-2" id="partners-grid">
+
+        <!-- Partner 1: Dmytro S. (existing) -->
+        <div class="partner-card card" id="partner-card-DS">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div class="avatar lg av-2">DS</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:15px;">Dmytro S.</div>
+              <div style="color:var(--text-muted);font-size:11px;margin-top:1px;">Kyiv · UTC+2 · Mid-level</div>
+              <div style="display:flex;align-items:center;gap:5px;margin-top:6px;">
+                <div class="online-dot"></div>
+                <span class="text-sm text-muted">Online now</span>
               </div>
             </div>
-
-            <div class="divider" style="margin:14px 0;"></div>
-
-            <div style="margin-bottom:14px;">
-              <div class="form-label">Currently working on</div>
-              <div style="color:var(--text-dim);font-size:13px;line-height:1.6;">Building a SaaS app for freelancers using Next.js App Router + Supabase. Struggling with Server Components and data fetching patterns.</div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:10px;color:var(--text-muted);">Match</div>
+              <div style="font-size:17px;font-weight:700;color:var(--accent);">94%</div>
             </div>
+          </div>
 
-            <div style="margin-bottom:14px;">
-              <div class="form-label">Goal with Waddle</div>
-              <div style="color:var(--accent);font-size:13px;">Learning together + Accountability check-ins</div>
+          <div class="tags mb-3">
+            <span class="tag tag-react">React</span>
+            <span class="tag tag-next">Next.js</span>
+            <span class="tag tag-ts">TypeScript</span>
+            <span class="tag tag-node">Node.js</span>
+            <span class="tag tag-postgres">PostgreSQL</span>
+          </div>
+
+          <div style="display:flex;gap:20px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px;">
+            <div style="text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">12</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Sessions</div>
             </div>
-
-            <div>
-              <div class="form-label">Tech stack</div>
-              <div class="tags">
-                <span class="tag tag-react">React</span>
-                <span class="tag tag-next">Next.js</span>
-                <span class="tag tag-ts">TypeScript</span>
-                <span class="tag tag-node">Node.js</span>
-                <span class="tag tag-postgres">PostgreSQL</span>
-              </div>
+            <div style="text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent2);">18d</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Together</div>
             </div>
-
-            <div class="divider"></div>
-
-            <div style="margin-bottom:12px;">
-              <div class="form-label">Contact on</div>
-              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--text-dim);display:inline-block;">
-                Discord: dmytro.s#4821
-              </div>
+            <div style="text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--warning);">🔥7</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Streak</div>
             </div>
+          </div>
 
-            <button class="btn btn-danger btn-sm">End partnership</button>
+          <div style="margin-bottom:6px;">
+            <div class="form-label">Currently working on</div>
+            <div style="font-size:12px;color:var(--text-dim);line-height:1.6;">SaaS for freelancers · Next.js App Router + Supabase</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div class="form-label">Contact</div>
+            <div style="font-size:12px;color:var(--text-dim);">Discord: dmytro.s#4821</div>
+          </div>
+
+          <div style="display:flex;gap:6px;margin-top:auto;">
+            <button class="btn btn-primary btn-sm" onclick="navigate('sessions')" style="flex:1;">+ Log session</button>
+            <button class="btn btn-danger btn-sm" onclick="endPartnership(this, 'DS')">End</button>
           </div>
         </div>
 
-        <div>
-          <div class="section-header">
-            <div class="section-title">Partnership Stats</div>
-          </div>
-          <div class="grid-2 mb-4" style="gap:10px;">
-            <div class="card stat" style="padding:16px;">
-              <div class="stat-value text-accent" style="font-size:24px;">12</div>
-              <div class="stat-label" style="font-size:10px;">Sessions together</div>
-            </div>
-            <div class="card stat" style="padding:16px;">
-              <div class="stat-value" style="color:var(--accent2);font-size:24px;">18d</div>
-              <div class="stat-label" style="font-size:10px;">Partnership age</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="section-header" style="margin-bottom:12px;">
-              <div class="section-title" style="font-size:13px;">Session History</div>
-              <button class="btn btn-primary btn-sm" onclick="navigate('sessions')">+ Log session</button>
-            </div>
-            <div>
-              <div class="session-row">
-                <div class="timeline-dot done" style="width:24px;height:24px;font-size:10px;">✓</div>
-                <div style="flex:1;">
-                  <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;">Next.js Server Components deep dive</div>
-                  <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Today · 45 min</div>
-                </div>
-                <div style="font-size:11px;color:var(--accent);">+50 XP</div>
-              </div>
-              <div class="session-row">
-                <div class="timeline-dot done" style="width:24px;height:24px;font-size:10px;">✓</div>
-                <div style="flex:1;">
-                  <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;">Code review — auth flow</div>
-                  <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Yesterday · 30 min</div>
-                </div>
-                <div style="font-size:11px;color:var(--accent);">+30 XP</div>
-              </div>
-              <div class="session-row">
-                <div class="timeline-dot done" style="width:24px;height:24px;font-size:10px;">✓</div>
-                <div style="flex:1;">
-                  <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;">Weekly check-in #3</div>
-                  <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Mon, Feb 24 · 20 min</div>
-                </div>
-                <div style="font-size:11px;color:var(--accent);">+20 XP</div>
-              </div>
-            </div>
+        <!-- Empty slot (shown when < 2 partners) -->
+        <div class="partner-slot-empty" id="partner-slot-empty" onclick="navigate('matches')">
+          <div style="text-align:center;color:var(--text-muted);">
+            <div style="font-size:30px;margin-bottom:10px;color:var(--accent);opacity:0.5;">◈</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:4px;">Add a second partner</div>
+            <div style="font-size:11px;">Accept a request or browse matches</div>
+            <div class="btn btn-outline btn-sm" style="margin-top:14px;display:inline-flex;">Find matches →</div>
           </div>
         </div>
+
       </div>
     </div>
 
@@ -1638,6 +1714,17 @@ body {
         <div>
           <div class="card">
             <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:14px;margin-bottom:16px;">Log a Session</div>
+
+            <div class="form-group">
+              <label class="form-label">Partner</label>
+              <div id="session-partner-selector" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="partner-pick active" data-partner="Dmytro S." onclick="selectSessionPartner(this)">
+                  <div class="avatar av-2" style="width:36px;height:36px;font-size:13px;">DS</div>
+                  <div>Dmytro S.</div>
+                </div>
+                <!-- second partner inserted here dynamically -->
+              </div>
+            </div>
 
             <div class="form-group">
               <label class="form-label">Session type</label>
@@ -1922,6 +2009,25 @@ body {
 
   </main>
 
+  <!-- ===================== CAPACITY MODAL ===================== -->
+  <div class="modal-overlay" id="capacity-modal" onclick="handleModalOverlayClick(event)">
+    <div class="modal-box">
+      <div class="modal-title">Partner limit reached</div>
+      <div class="modal-desc" id="modal-desc">
+        You already have 2 partners. To add <strong id="modal-candidate-name"></strong>, end one of your current partnerships first.
+      </div>
+
+      <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;">Your current partners</div>
+      <div id="modal-partners-list" style="margin-bottom:18px;display:flex;flex-direction:column;gap:8px;">
+        <!-- dynamically filled -->
+      </div>
+
+      <button class="btn btn-ghost w-full" onclick="closeModal()" style="border:1px solid var(--border);">
+        Cancel — keep both partners
+      </button>
+    </div>
+  </div>
+
   <!-- ===================== BOTTOM NAV (mobile) ===================== -->
   <nav class="bottom-nav">
     <div class="bottom-nav-item active" onclick="navigate('dashboard')">
@@ -1935,7 +2041,7 @@ body {
     </div>
     <div class="bottom-nav-item" onclick="navigate('my-partner')">
       <span class="bnav-icon">◈</span>
-      <span>Partner</span>
+      <span>Partners</span>
     </div>
     <div class="bottom-nav-item" onclick="navigate('sessions')">
       <span class="bnav-icon">▦</span>
@@ -1957,7 +2063,7 @@ body {
   const pages = {
     'dashboard': 'Dashboard',
     'matches': 'Find a Match',
-    'my-partner': 'My Partner',
+    'my-partner': 'My Partners',
     'sessions': 'Sessions',
     'achievements': 'Achievements',
     'profile': 'Profile'
@@ -2031,6 +2137,23 @@ body {
     chip.addEventListener('click', () => chip.classList.toggle('selected'));
   });
 
+  // ── Partner state ────────────────────────────────────────────
+  // Each entry: { initials, avClass, name, meta, matchPct, tags, work, contact, sessions, days, streak, online }
+  const MAX_PARTNERS = 2;
+  let partners = [
+    {
+      id: 'DS', initials: 'DS', avClass: 'av-2',
+      name: 'Dmytro S.', meta: 'Kyiv · UTC+2 · Mid-level',
+      matchPct: 94, online: true,
+      tags: ['<span class="tag tag-react">React</span>','<span class="tag tag-next">Next.js</span>','<span class="tag tag-ts">TypeScript</span>','<span class="tag tag-node">Node.js</span>'],
+      work: 'SaaS for freelancers · Next.js App Router + Supabase',
+      contact: 'Discord: dmytro.s#4821',
+      sessions: 12, days: 18, streak: 7
+    }
+  ];
+  let pendingCandidate = null; // holds request-card data when modal is open
+
+  // ── Tab switching ─────────────────────────────────────────────
   function switchMatchTab(tab) {
     document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2038,18 +2161,44 @@ body {
     document.getElementById('tabpanel-' + tab).classList.add('active');
   }
 
+  // ── Request accept / decline ──────────────────────────────────
   function acceptRequest(btn) {
     const card = btn.closest('.request-card');
-    card.style.transition = 'opacity 0.3s';
-    card.style.opacity = '0';
-    setTimeout(() => { card.remove(); updateRequestCount(); }, 300);
+    const nameEl = card.querySelector('[style*="font-weight:500"]');
+    const name = nameEl ? nameEl.textContent.trim() : 'this person';
+    const metaEl = card.querySelectorAll('[style*="font-size:11px"]')[0];
+    const meta = metaEl ? metaEl.textContent.trim() : '';
+    const matchEl = card.querySelector('[style*="font-size:18px"]');
+    const matchPct = matchEl ? parseInt(matchEl.textContent) : 0;
+    const avatarEl = card.querySelector('.avatar');
+    const initials = avatarEl ? avatarEl.textContent.trim() : name.slice(0,2).toUpperCase();
+    const avClass = avatarEl ? (avatarEl.className.match(/av-\d/) || ['av-1'])[0] : 'av-1';
+    const tagEls = card.querySelectorAll('.tag');
+    const tags = Array.from(tagEls).map(t => t.outerHTML);
+
+    const candidate = { id: initials, initials, avClass, name, meta, matchPct, online: false,
+                        tags, work: '', contact: '', sessions: 0, days: 0, streak: 0 };
+
+    if (partners.length >= MAX_PARTNERS) {
+      pendingCandidate = { candidate, card };
+      openCapacityModal(candidate);
+    } else {
+      fadeRemoveCard(card, () => {
+        addPartner(candidate);
+        updateRequestCount();
+      });
+    }
   }
 
   function declineRequest(btn) {
     const card = btn.closest('.request-card');
+    fadeRemoveCard(card, updateRequestCount);
+  }
+
+  function fadeRemoveCard(card, cb) {
     card.style.transition = 'opacity 0.3s';
     card.style.opacity = '0';
-    setTimeout(() => { card.remove(); updateRequestCount(); }, 300);
+    setTimeout(() => { card.remove(); if (cb) cb(); }, 300);
   }
 
   function updateRequestCount() {
@@ -2059,8 +2208,166 @@ body {
       badge.style.display = 'none';
       document.getElementById('requests-empty').style.display = 'block';
     } else {
+      badge.style.display = '';
       badge.textContent = remaining;
     }
+  }
+
+  // ── Add partner ───────────────────────────────────────────────
+  function addPartner(p) {
+    partners.push(p);
+    updatePartnersCountLabel();
+
+    // Hide empty slot
+    const slot = document.getElementById('partner-slot-empty');
+    if (slot) slot.style.display = 'none';
+
+    // Build partner card
+    const card = document.createElement('div');
+    card.className = 'partner-card card';
+    card.id = 'partner-card-' + p.id;
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="avatar lg ${p.avClass}">${p.initials}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:15px;">${p.name}</div>
+          <div style="color:var(--text-muted);font-size:11px;margin-top:1px;">${p.meta}</div>
+          <div style="display:flex;align-items:center;gap:5px;margin-top:6px;">
+            <div class="online-dot${p.online ? '' : ' away'}"></div>
+            <span class="text-sm text-muted">${p.online ? 'Online now' : 'Offline'}</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:10px;color:var(--text-muted);">Match</div>
+          <div style="font-size:17px;font-weight:700;color:var(--accent);">${p.matchPct}%</div>
+        </div>
+      </div>
+      <div class="tags mb-3">${p.tags.join('')}</div>
+      <div style="display:flex;gap:20px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px;">
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">${p.sessions}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Sessions</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent2);">${p.days}d</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Together</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--warning);">🔥${p.streak}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Streak</div>
+        </div>
+      </div>
+      ${p.work ? `<div style="margin-bottom:6px;"><div class="form-label">Currently working on</div><div style="font-size:12px;color:var(--text-dim);line-height:1.6;">${p.work}</div></div>` : ''}
+      ${p.contact ? `<div style="margin-bottom:14px;"><div class="form-label">Contact</div><div style="font-size:12px;color:var(--text-dim);">${p.contact}</div></div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:auto;">
+        <button class="btn btn-primary btn-sm" onclick="navigate('sessions')" style="flex:1;">+ Log session</button>
+        <button class="btn btn-danger btn-sm" onclick="endPartnership(this, '${p.id}')">End</button>
+      </div>
+    `;
+
+    // Insert before empty slot (or append)
+    const grid = document.getElementById('partners-grid');
+    const emptySlot = document.getElementById('partner-slot-empty');
+    if (emptySlot) {
+      grid.insertBefore(card, emptySlot);
+    } else {
+      grid.appendChild(card);
+    }
+
+    // Add to session partner selector
+    addPartnerToSessionSelector(p);
+  }
+
+  function addPartnerToSessionSelector(p) {
+    const selector = document.getElementById('session-partner-selector');
+    const pick = document.createElement('div');
+    pick.className = 'partner-pick';
+    pick.dataset.partner = p.name;
+    pick.dataset.partnerId = p.id;
+    pick.onclick = function() { selectSessionPartner(this); };
+    pick.innerHTML = `<div class="avatar ${p.avClass}" style="width:36px;height:36px;font-size:13px;">${p.initials}</div><div>${p.name.split(' ')[0]}</div>`;
+    selector.appendChild(pick);
+  }
+
+  function selectSessionPartner(el) {
+    document.querySelectorAll('#session-partner-selector .partner-pick').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── End partnership ───────────────────────────────────────────
+  function endPartnership(btn, partnerId) {
+    partners = partners.filter(p => p.id !== partnerId);
+    updatePartnersCountLabel();
+
+    // Remove card from partners grid
+    const cardEl = document.getElementById('partner-card-' + partnerId);
+    if (cardEl) cardEl.remove();
+
+    // Show empty slot again if under max
+    if (partners.length < MAX_PARTNERS) {
+      const slot = document.getElementById('partner-slot-empty');
+      if (slot) slot.style.display = '';
+    }
+
+    // Remove from session selector
+    const selector = document.getElementById('session-partner-selector');
+    selector.querySelectorAll('.partner-pick').forEach(pick => {
+      if (pick.dataset.partnerId === partnerId) pick.remove();
+    });
+    // Re-select first if needed
+    const picks = selector.querySelectorAll('.partner-pick');
+    if (picks.length > 0 && !selector.querySelector('.partner-pick.active')) {
+      picks[0].classList.add('active');
+    }
+
+    // If modal was open for this partner's slot, close it and add pending
+    if (pendingCandidate) {
+      const cand = pendingCandidate.candidate;
+      const reqCard = pendingCandidate.card;
+      pendingCandidate = null;
+      closeModal();
+      fadeRemoveCard(reqCard, () => {
+        addPartner(cand);
+        updateRequestCount();
+      });
+    }
+  }
+
+  function updatePartnersCountLabel() {
+    const el = document.getElementById('partners-count-label');
+    if (el) el.innerHTML = `${partners.length} <span style="font-size:14px;color:var(--text-muted);font-weight:400;">/ ${MAX_PARTNERS}</span>`;
+  }
+
+  // ── Capacity modal ────────────────────────────────────────────
+  function openCapacityModal(candidate) {
+    document.getElementById('modal-candidate-name').textContent = candidate.name;
+    const list = document.getElementById('modal-partners-list');
+    list.innerHTML = '';
+    partners.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'modal-partner-row';
+      row.innerHTML = `
+        <div class="avatar ${p.avClass}" style="flex-shrink:0;">${p.initials}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:500;">${p.name}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${p.meta} · ${p.sessions} sessions</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="endPartnership(this, '${p.id}')">End &amp; replace</button>
+      `;
+      list.appendChild(row);
+    });
+    document.getElementById('capacity-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('capacity-modal').classList.remove('open');
+    if (pendingCandidate) {
+      pendingCandidate = null;
+    }
+  }
+
+  function handleModalOverlayClick(e) {
+    if (e.target === document.getElementById('capacity-modal')) closeModal();
   }
 
   function enterApp() {

@@ -1,9 +1,13 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState, useTransition } from 'react';
 import { MatchCard } from '@/components/matches/match-card';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
+import { activePartnersQueryKey } from '@/hooks/use-active-partners';
+import { matchesQueryKey } from '@/hooks/use-matches';
+import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
 import { sendPartnerRequest } from '@/lib/actions/partner-request';
 import type { MatchFilters } from '@/lib/validations/filters';
 import type { Match } from '@/types';
@@ -15,6 +19,7 @@ type DiscoverBrowserProps = {
 const PAGE_SIZE = 5;
 
 export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
+  const queryClient = useQueryClient();
   const [filters, setFilters] = useState<MatchFilters>({
     experience: 'ALL',
     timezone: 'ALL',
@@ -58,6 +63,10 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
     startTransition(async () => {
       await sendPartnerRequest(id);
       setConnectingId(null);
+      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
+      queryClient.invalidateQueries({ queryKey: requestsQueryKey });
+      queryClient.invalidateQueries({ queryKey: requestCountQueryKey });
+      queryClient.invalidateQueries({ queryKey: activePartnersQueryKey });
     });
   }
 

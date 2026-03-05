@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
@@ -72,7 +71,6 @@ export async function sendPartnerRequest(receiverId: string) {
 
   try {
     const result = await createPartnerRequest(session.user.id, receiverId);
-    revalidatePath('/matches');
     return result;
   } catch {
     return { error: 'Failed to send partner request' };
@@ -88,16 +86,18 @@ export async function simulateIncomingRequest(senderId: string) {
 
   try {
     const result = await createPartnerRequest(senderId, session.user.id);
-    revalidatePath('/matches');
     return result;
   } catch {
     return { error: 'Failed to simulate request' };
   }
 }
 
-export async function getIncomingRequests(
-  viewerId: string,
-): Promise<IncomingRequest[]> {
+export async function getIncomingRequests(): Promise<IncomingRequest[]> {
+  const session = await auth();
+  if (!session?.user?.id) return [];
+
+  const viewerId = session.user.id;
+
   const [viewer, requests] = await Promise.all([
     db.user.findUnique({
       where: { id: viewerId },
@@ -149,11 +149,12 @@ export async function getIncomingRequests(
   return JSON.parse(JSON.stringify(result)) as IncomingRequest[];
 }
 
-export async function getIncomingRequestCount(
-  viewerId: string,
-): Promise<number> {
+export async function getIncomingRequestCount(): Promise<number> {
+  const session = await auth();
+  if (!session?.user?.id) return 0;
+
   return db.partnerRequest.count({
-    where: { receiverId: viewerId, status: 'PENDING' },
+    where: { receiverId: session.user.id, status: 'PENDING' },
   });
 }
 
@@ -199,7 +200,6 @@ export async function respondToRequest(
       });
     }
 
-    revalidatePath('/matches');
     return { success: true };
   } catch {
     return { error: 'Failed to respond to request' };

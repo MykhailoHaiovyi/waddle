@@ -16,6 +16,7 @@ import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
+import { useProfile } from '@/hooks/use-profile';
 import { cn } from '@/lib/utils';
 
 const navItems: { href: string; label: string; icon: LucideIcon }[] = [
@@ -36,8 +37,15 @@ interface SidebarProps {
   };
 }
 
-export function Sidebar({ user }: SidebarProps) {
+export function Sidebar({ user: sessionUser }: SidebarProps) {
   const pathname = usePathname();
+  const { data: profile } = useProfile();
+
+  const user = {
+    name: profile?.name ?? sessionUser.name,
+    image: profile?.image ?? sessionUser.image,
+    email: sessionUser.email,
+  };
 
   const initials = useMemo(
     () =>

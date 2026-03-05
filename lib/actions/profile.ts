@@ -1,10 +1,35 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import type { ProfileData } from '@/lib/validations/profile';
 import { profileSchema } from '@/lib/validations/profile';
+
+export async function getProfile() {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+
+  return db.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      id: true,
+      name: true,
+      image: true,
+      bio: true,
+      experience: true,
+      timezone: true,
+      contactInfo: true,
+      isLooking: true,
+      xp: true,
+      skills: { select: { skill: { select: { name: true } } } },
+      goals: { select: { goal: true } },
+      accounts: {
+        select: { provider: true, providerAccountId: true },
+        take: 1,
+      },
+    },
+  });
+}
 
 export async function updateProfile(data: ProfileData) {
   const session = await auth();
@@ -61,8 +86,6 @@ export async function updateProfile(data: ProfileData) {
       });
     }
   });
-
-  revalidatePath('/profile');
 
   return { success: true };
 }

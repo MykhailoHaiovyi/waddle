@@ -273,7 +273,7 @@ export function LogSessionForm() {
                     field.onChange(star === field.value ? undefined : star)
                   }
                   className={cn(
-                    'cursor-pointer text-lg transition-colors',
+                    'cursor-pointer text-2xl transition-colors lg:text-lg',
                     star <= (field.value ?? 0) ? 'text-teal' : 'text-border',
                   )}
                 >

@@ -6,13 +6,13 @@ export function LogSessionFormSkeleton() {
       <Skeleton className="mb-4 h-4 w-28" />
 
       <Skeleton className="mb-1.5 h-3 w-14" />
-      <div className="mb-4 flex gap-2">
-        <Skeleton className="h-13 w-32 rounded-lg" />
-        <Skeleton className="h-13 w-32 rounded-lg" />
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Skeleton className="h-13 w-32 max-w-[45%] rounded-lg" />
+        <Skeleton className="h-13 w-32 max-w-[45%] rounded-lg" />
       </div>
 
       <Skeleton className="mb-1.5 h-3 w-20" />
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Skeleton className="h-10 w-24 rounded-lg" />
         <Skeleton className="h-10 w-28 rounded-lg" />
         <Skeleton className="h-10 w-20 rounded-lg" />

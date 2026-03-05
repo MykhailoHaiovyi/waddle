@@ -19,8 +19,8 @@ export function SessionListSkeleton() {
           >
             <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <Skeleton className="h-3.5 w-48" />
-              <Skeleton className="h-3 w-36" />
+              <Skeleton className="h-3.5 w-48 max-w-full" />
+              <Skeleton className="h-3 w-36 max-w-full" />
             </div>
             <Skeleton className="h-3 w-14" />
           </div>

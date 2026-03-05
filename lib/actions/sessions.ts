@@ -1,8 +1,8 @@
 'use server';
 
-import { DateTime } from 'luxon';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { computeSessionGamification } from '@/lib/sessions';
 import { sessionSchema } from '@/lib/validations/session';
 import type {
   ActivePartner,
@@ -81,25 +81,16 @@ export async function logSession(
     },
   });
 
-  const xpEarned = durationMins;
+  const gamification = computeSessionGamification({
+    currentXp: user.xp,
+    currentLevel: user.level,
+    currentStreak: user.streak,
+    lastActiveAt: user.lastActiveAt,
+    timezone: user.timezone,
+    durationMins,
+  });
 
-  // Streak calculation using user's timezone
-  const tz = user.timezone ?? 'UTC';
-  const today = DateTime.now().setZone(tz).startOf('day');
-  const lastActive = user.lastActiveAt
-    ? DateTime.fromJSDate(user.lastActiveAt).setZone(tz).startOf('day')
-    : null;
-  const diffDays = lastActive ? today.diff(lastActive, 'days').days : null;
-
-  let newStreak: number;
-  if (diffDays === 0)
-    newStreak = user.streak; // already logged today
-  else if (diffDays === 1)
-    newStreak = user.streak + 1; // consecutive day
-  else newStreak = 1; // gap or first session
-
-  const newXp = user.xp + xpEarned;
-  const newLevel = Math.floor(newXp / 1000) + 1;
+  const { xpEarned, newXp, newLevel, newStreak } = gamification;
 
   const result = await db.$transaction(async (tx) => {
     const pairSession = await tx.pairSession.create({
@@ -146,7 +137,7 @@ export async function logSession(
     newXp,
     newLevel,
     newStreak,
-    leveledUp: newLevel > user.level,
+    leveledUp: gamification.leveledUp,
   };
 }
 

@@ -1,5 +1,6 @@
 'use server';
 
+import { syncIsLooking } from '@/lib/actions/partner-request';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import type { ProfileData } from '@/lib/validations/profile';
@@ -99,13 +100,17 @@ export async function deleteAccount() {
 
   const userId = session.user.id;
 
-  await db.$transaction(async (tx) => {
-    // Find all partnerships involving this user
-    const partnerships = await tx.partnership.findMany({
-      where: { OR: [{ user1Id: userId }, { user2Id: userId }] },
-      select: { id: true },
-    });
+  // Collect ex-partner IDs before deletion so we can sync their isLooking after
+  const partnerships = await db.partnership.findMany({
+    where: { OR: [{ user1Id: userId }, { user2Id: userId }] },
+    select: { id: true, user1Id: true, user2Id: true },
+  });
 
+  const exPartnerIds = partnerships.map((p) =>
+    p.user1Id === userId ? p.user2Id : p.user1Id,
+  );
+
+  await db.$transaction(async (tx) => {
     const partnershipIds = partnerships.map((p) => p.id);
 
     // Delete pair sessions in those partnerships (no cascade on partnershipId)
@@ -131,6 +136,11 @@ export async function deleteAccount() {
     // Delete user — cascades Account, Session, UserSkill, UserGoal, UserBadge, Notification
     await tx.user.delete({ where: { id: userId } });
   });
+
+  // Re-enable isLooking for ex-partners who now have a free slot
+  if (exPartnerIds.length > 0) {
+    await Promise.all(exPartnerIds.map(syncIsLooking));
+  }
 
   return { success: true };
 }

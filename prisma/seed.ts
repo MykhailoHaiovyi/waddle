@@ -1,12 +1,12 @@
 import { db } from '@/lib/db';
+import { TECH_SKILLS } from '@/lib/constants';
 import { ExperienceLevel } from '@prisma/client';
 
 
 async function main() {
-  // 1. Upsert skills
-  const skillNames = ['React', 'TypeScript', 'Node.js', 'Python', 'Go'];
+  // 1. Upsert skills — source of truth is TECH_SKILLS in lib/constants.ts
   const skills = await Promise.all(
-    skillNames.map((name) => db.skill.upsert({ where: { name }, update: {}, create: { name } }))
+    TECH_SKILLS.map((name) => db.skill.upsert({ where: { name }, update: {}, create: { name } }))
   );
 
   // 2. Create test users
@@ -33,30 +33,33 @@ async function main() {
     },
   });
 
-  const bob = await db.user.upsert({
-    where: { email: 'bob@test.local' },
-    update: {},
-    create: {
-      name: 'Bob Coder',
-      email: 'bob@test.local',
-      timezone: 'Europe/London',     // +1–2h from Kyiv → high timezone score
-      experience: ExperienceLevel.JUNIOR,
-      isLooking: true,
-      onboardingCompleted: true,
-      skills: {
-        create: [
-          { skillId: skills[0].id }, // React  ← shared with Alice
-          { skillId: skills[1].id }, // TypeScript ← shared
-          { skillId: skills[3].id }, // Python
-        ],
+  if (process.env.NODE_ENV !== 'production') {
+    const bob = await db.user.upsert({
+      where: { email: 'bob@test.local' },
+      update: {},
+      create: {
+        name: 'Bob Coder',
+        email: 'bob@test.local',
+        timezone: 'Europe/London',     // +1–2h from Kyiv → high timezone score
+        experience: ExperienceLevel.JUNIOR,
+        isLooking: true,
+        onboardingCompleted: true,
+        skills: {
+          create: [
+            { skillId: skills[0].id }, // React  ← shared with Alice
+            { skillId: skills[1].id }, // TypeScript ← shared
+            { skillId: skills[3].id }, // Python
+          ],
+        },
+        goals: {
+          create: [{ goal: 'PAIR_PROGRAMMING' }, { goal: 'LEARNING_TOGETHER' }],
+        },
       },
-      goals: {
-        create: [{ goal: 'PAIR_PROGRAMMING' }, { goal: 'LEARNING_TOGETHER' }],
-      },
-    },
-  });
+    });
+    console.log('Seeded:', alice.email, bob.email);
+  }
 
-  console.log('Seeded:', alice.email, bob.email);
+
 }
 
 main().then(() => db.$disconnect()).catch((e) => { console.error(e); db.$disconnect(); process.exit(1); });

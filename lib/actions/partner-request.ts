@@ -5,6 +5,23 @@ import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
 import type { IncomingRequest } from '@/types';
 
+export async function syncIsLooking(userId: string): Promise<void> {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: {
+      maxPartners: true,
+      _count: { select: { partnerships1: true, partnerships2: true } },
+    },
+  });
+  if (!user) return;
+
+  const count = user._count.partnerships1 + user._count.partnerships2;
+  await db.user.update({
+    where: { id: userId },
+    data: { isLooking: count < user.maxPartners },
+  });
+}
+
 /**
  * Core logic: create a partner request from senderId → receiverId.
  * If a reverse pending request exists, auto-matches both users.
@@ -39,10 +56,7 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
       },
     });
 
-    await db.user.updateMany({
-      where: { id: { in: [senderId, receiverId] } },
-      data: { isLooking: false },
-    });
+    await Promise.all([syncIsLooking(senderId), syncIsLooking(receiverId)]);
 
     return { success: true, autoMatched: true };
   }
@@ -194,14 +208,47 @@ export async function respondToRequest(
         },
       });
 
-      await db.user.updateMany({
-        where: { id: { in: [request.senderId, request.receiverId] } },
-        data: { isLooking: false },
-      });
+      await Promise.all([
+        syncIsLooking(request.senderId),
+        syncIsLooking(request.receiverId),
+      ]);
     }
 
     return { success: true };
   } catch {
     return { error: 'Failed to respond to request' };
+  }
+}
+
+export async function removePartner(partnerId: string) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const userId = session.user.id;
+
+  try {
+    const partnership = await db.partnership.findFirst({
+      where: {
+        OR: [
+          { user1Id: userId, user2Id: partnerId },
+          { user1Id: partnerId, user2Id: userId },
+        ],
+      },
+    });
+
+    if (!partnership) {
+      return { error: 'Partnership not found' };
+    }
+
+    await db.partnership.delete({ where: { id: partnership.id } });
+
+    await Promise.all([syncIsLooking(userId), syncIsLooking(partnerId)]);
+
+    return { success: true };
+  } catch {
+    return { error: 'Failed to remove partner' };
   }
 }

@@ -48,8 +48,8 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
       {/* Section header */}
       <div className="mb-3.5 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold">Suggested Matches</h3>
-          <p className="mt-0.5 text-[11px] text-text-muted">
+          <h3 className="font-bold md:text-sm">Suggested Matches</h3>
+          <p className="mt-0.5 text-xs text-text-muted md:text-[11px]">
             Based on your stack and goals
           </p>
         </div>
@@ -78,22 +78,20 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
                 className="cursor-pointer rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-hv"
               >
                 {/* Header: avatar + name + score */}
-                <div className="mb-2.5 flex items-center gap-2.5">
-                  <Avatar className="h-9 w-9">
+                <div className="mb-2.5 flex items-center gap-3">
+                  <Avatar className="h-11 w-11 md:h-9 md:w-9">
                     <AvatarImage
                       src={match.avatar ?? undefined}
                       alt={match.name ?? ''}
                     />
-                    <AvatarFallback className="text-xs">
+                    <AvatarFallback className="text-sm md:text-xs">
                       {initials(match.name)}
                     </AvatarFallback>
                   </Avatar>
 
                   <div className="flex-1">
-                    <p className="text-sm font-bold">
-                      {match.name ?? 'Anonymous'}
-                    </p>
-                    <p className="text-[11px] text-text-muted">
+                    <p className="font-bold">{match.name ?? 'Anonymous'}</p>
+                    <p className="text-xs text-text-muted md:text-[11px]">
                       {match.city && `${match.city} · `}
                       {match.timezone && `${formatTimezone(match.timezone)} · `}
                       {experienceLabel[match.experience] ?? match.experience}
@@ -101,10 +99,12 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
                   </div>
 
                   <div className="text-right">
-                    <p className="text-[17px] font-extrabold text-teal">
+                    <p className="text-xl font-extrabold text-teal md:text-[17px]">
                       {match.matchScore}%
                     </p>
-                    <p className="text-[10px] text-text-muted">match</p>
+                    <p className="text-[11px] text-text-muted md:text-[10px]">
+                      match
+                    </p>
                   </div>
                 </div>
 
@@ -136,9 +136,9 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
                         ? 'Connected'
                         : 'Connect'}
                   </Button>
-                  <Button variant="outline" size="sm" asChild>
+                  {/* <Button variant="outline" size="sm" asChild>
                     <Link href="/matches">View profile</Link>
-                  </Button>
+                  </Button> */}
                 </div>
               </div>
             );

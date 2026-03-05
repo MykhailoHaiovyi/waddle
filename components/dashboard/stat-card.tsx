@@ -16,19 +16,19 @@ export function StatCard({
   emoji,
 }: StatCardProps) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface p-4">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface p-3.5 md:p-4">
       <span
         className={cn(
-          'text-2xl font-extrabold leading-none md:text-[34px]',
+          'text-[26px] font-extrabold leading-none md:text-[34px]',
           color,
         )}
       >
         {value}
       </span>
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">
+      <span className="text-[11px] uppercase tracking-wider text-text-muted md:text-xs">
         {label} {emoji}
       </span>
-      <span className="text-[11px] text-teal">{subtext}</span>
+      <span className="text-xs text-teal">{subtext}</span>
     </div>
   );
 }

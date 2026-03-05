@@ -39,7 +39,7 @@ export function StatusBanner({ isLooking }: StatusBannerProps) {
   return (
     <div
       className={cn(
-        'flex items-center gap-3 rounded-lg border px-4 py-3',
+        'flex items-center gap-3 rounded-lg border px-4 py-3.5',
         isLooking
           ? 'border-teal-border bg-teal-bg'
           : 'border-border bg-transparent',
@@ -53,11 +53,11 @@ export function StatusBanner({ isLooking }: StatusBannerProps) {
       />
 
       <div className="flex-1">
-        <p className="text-[13px] font-semibold">
+        <p className="text-sm font-semibold">
           {isLooking ? 'Actively looking for a partner' : 'Not looking'}
         </p>
         {isLooking && (
-          <p className="mt-0.5 text-[11px] text-text-muted">
+          <p className="mt-0.5 text-xs text-text-muted">
             Potential matches found this week
           </p>
         )}

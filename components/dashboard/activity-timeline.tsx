@@ -25,7 +25,7 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
   return (
     <div>
       <div className="mb-3.5 flex items-center justify-between">
-        <h3 className="text-sm font-bold">Recent Activity</h3>
+        <h3 className="font-bold md:text-sm">Recent Activity</h3>
         <Button variant="outline" size="sm" asChild>
           <Link href="/sessions">See all</Link>
         </Button>
@@ -42,27 +42,27 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
               <div key={s.id} className="relative flex gap-3 pb-4 last:pb-0">
                 {/* Connecting line */}
                 {i < sessions.length - 1 && (
-                  <div className="absolute left-3 top-7 bottom-0 w-px bg-border" />
+                  <div className="absolute left-3.5 top-8 bottom-0 w-px bg-border md:left-3 md:top-7" />
                 )}
 
                 {/* Timeline dot */}
-                <div className="z-1 flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full border border-teal-border bg-teal-bg text-[11px] text-teal">
+                <div className="z-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-teal-border bg-teal-bg text-xs text-teal md:h-6.5 md:w-6.5 md:text-[11px]">
                   ✓
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 pt-0.5">
-                  <p className="text-[13px] font-semibold">
+                <div className="flex-1 pt-1">
+                  <p className="text-sm font-semibold md:text-[13px]">
                     {SESSION_TYPE_LABELS[s.type] ?? s.type} with {s.partnerName}
                   </p>
 
                   {s.description && (
-                    <p className="mt-0.5 text-xs leading-relaxed text-text-muted">
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-text-muted md:text-xs">
                       {s.description}
                     </p>
                   )}
 
-                  <p className="mt-1 text-[10px] text-text-muted">
+                  <p className="mt-1 text-xs text-text-muted md:text-[10px]">
                     {formatRelativeTime(s.createdAt)} · {s.durationMins} min
                   </p>
                 </div>

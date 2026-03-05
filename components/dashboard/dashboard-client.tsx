@@ -56,8 +56,8 @@ export function DashboardClient() {
         <div className="flex flex-col gap-4">
           <div>
             <div className="mb-3.5">
-              <h3 className="text-sm font-bold">Weekly Streak</h3>
-              <p className="mt-0.5 text-[11px] text-text-muted">
+              <h3 className="font-bold md:text-sm">Weekly Streak</h3>
+              <p className="mt-0.5 text-xs text-text-muted md:text-[11px]">
                 Log a session each day
               </p>
             </div>

@@ -21,12 +21,12 @@ export function StreakWidget({
   return (
     <div className="rounded-lg border border-border bg-surface p-4">
       {/* 7-day streak bar */}
-      <div className="mb-3.5 flex items-center gap-1.5">
+      <div className="mb-4 flex items-center justify-between md:justify-start md:gap-1.5">
         {calendar.map((day) => (
-          <div key={day.date} className="flex flex-col items-center gap-1">
+          <div key={day.date} className="flex flex-col items-center gap-1.5">
             <div
               className={cn(
-                'flex h-5.5 w-5.5 items-center justify-center rounded border text-[9px]',
+                'flex h-8 w-8 items-center justify-center rounded border text-xs md:h-7 md:w-7 md:text-[9px]',
                 day.active &&
                   !day.isToday &&
                   'border-teal-border bg-teal-bg text-teal',
@@ -40,7 +40,7 @@ export function StreakWidget({
             </div>
             <span
               className={cn(
-                'text-[9px]',
+                'text-[11px] md:text-[9px]',
                 day.isToday ? 'text-teal' : 'text-text-muted',
               )}
             >
@@ -53,13 +53,13 @@ export function StreakWidget({
       {/* XP progress */}
       <div className="flex items-center gap-3">
         <div className="flex-1">
-          <div className="mb-1.5 flex justify-between text-[11px] text-text-muted">
+          <div className="mb-1.5 flex justify-between text-xs text-text-muted md:text-[11px]">
             <span>XP Progress</span>
             <span>
               {xpInLevel} / {xpForLevel} XP
             </span>
           </div>
-          <div className="h-1 overflow-hidden rounded-sm bg-surface2">
+          <div className="h-1.5 overflow-hidden rounded-sm bg-surface2 md:h-1">
             <div
               className="h-full rounded-sm bg-linear-to-r from-teal to-duck-blue"
               style={{ width: `${progressPercent}%` }}
@@ -67,7 +67,7 @@ export function StreakWidget({
           </div>
         </div>
 
-        <span className="shrink-0 rounded-md border border-duck-blue/30 bg-duck-blue-bg px-2.5 py-0.5 text-[11px] font-bold text-duck-blue">
+        <span className="shrink-0 rounded-md border border-duck-blue/30 bg-duck-blue-bg px-2.5 py-1 text-xs font-bold text-duck-blue md:py-0.5 md:text-[11px]">
           LVL {level}
         </span>
       </div>

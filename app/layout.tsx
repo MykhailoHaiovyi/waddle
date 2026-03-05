@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${dmMono.variable} ${syne.variable} antialiased bg-background`}>
+      <body className={`${dmMono.variable} ${syne.variable} antialiased bg-background text-foreground`}>
         {children}
       </body>
     </html>

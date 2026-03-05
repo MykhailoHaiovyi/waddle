@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { activePartnersQueryKey } from '@/hooks/use-active-partners';
 import { matchesQueryKey } from '@/hooks/use-matches';
 import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
 import { respondToRequest } from '@/lib/actions/partner-request';
@@ -51,6 +52,9 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
       queryClient.invalidateQueries({ queryKey: requestsQueryKey });
       queryClient.invalidateQueries({ queryKey: requestCountQueryKey });
       queryClient.invalidateQueries({ queryKey: matchesQueryKey });
+      if (action === 'ACCEPTED') {
+        queryClient.invalidateQueries({ queryKey: activePartnersQueryKey });
+      }
     });
   }
 

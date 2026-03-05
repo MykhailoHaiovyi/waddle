@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { MatchCard } from '@/components/matches/match-card';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
+import { activePartnersQueryKey } from '@/hooks/use-active-partners';
 import { matchesQueryKey } from '@/hooks/use-matches';
 import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
 import { sendPartnerRequest } from '@/lib/actions/partner-request';
@@ -65,6 +66,7 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
       queryClient.invalidateQueries({ queryKey: matchesQueryKey });
       queryClient.invalidateQueries({ queryKey: requestsQueryKey });
       queryClient.invalidateQueries({ queryKey: requestCountQueryKey });
+      queryClient.invalidateQueries({ queryKey: activePartnersQueryKey });
     });
   }
 

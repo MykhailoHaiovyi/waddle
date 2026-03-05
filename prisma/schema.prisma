@@ -59,6 +59,7 @@ model User {
   lastActiveAt DateTime?
 
   // Matching status
+  maxPartners          Int     @default(2)
   isLooking            Boolean @default(true)
   onboardingCompleted  Boolean @default(false)
 

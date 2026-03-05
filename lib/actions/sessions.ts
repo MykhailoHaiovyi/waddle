@@ -76,6 +76,7 @@ export async function logSession(
       xp: true,
       level: true,
       streak: true,
+      longestStreak: true,
       lastActiveAt: true,
       timezone: true,
     },
@@ -111,6 +112,7 @@ export async function logSession(
         xp: newXp,
         level: newLevel,
         streak: newStreak,
+        longestStreak: Math.max(user.longestStreak, newStreak),
         lastActiveAt: new Date(),
       },
     });

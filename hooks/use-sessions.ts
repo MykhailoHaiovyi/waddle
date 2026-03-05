@@ -1,7 +1,8 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { getSessions } from '@/lib/actions/sessions';
 
 export const sessionsQueryKey = ['sessions'] as const;
+export const recentSessionsKey = ['sessions', 'recent'] as const;
 
 const PAGE_SIZE = 20;
 
@@ -15,5 +16,13 @@ export function useSessions() {
       return loaded < lastPage.totalCount ? loaded : undefined;
     },
     staleTime: 30 * 1000,
+  });
+}
+
+export function useRecentSessions() {
+  return useQuery({
+    queryKey: recentSessionsKey,
+    queryFn: () => getSessions(3, 0),
+    staleTime: 2 * 60 * 1000,
   });
 }

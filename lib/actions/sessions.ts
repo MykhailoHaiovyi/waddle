@@ -1,5 +1,6 @@
 'use server';
 
+import { DateTime } from 'luxon';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeSessionGamification } from '@/lib/sessions';
@@ -68,6 +69,18 @@ export async function logSession(
     (partnership.user1Id !== userId && partnership.user2Id !== userId)
   ) {
     return { error: 'Unauthorized' };
+  }
+
+  const todayStart = DateTime.utc().startOf('day').toJSDate();
+  const existingSession = await db.pairSession.findFirst({
+    where: {
+      partnershipId,
+      type,
+      createdAt: { gte: todayStart },
+    },
+  });
+  if (existingSession) {
+    return { error: `You already logged this type of session today` };
   }
 
   const user = await db.user.findUniqueOrThrow({

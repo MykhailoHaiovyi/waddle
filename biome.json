@@ -2,7 +2,13 @@
   "$schema": "https://biomejs.dev/schemas/2.4.4/schema.json",
 
   "files": {
-    "includes": ["apps/**", "components/**", "lib/**", "hooks/**"]
+    "includes": [
+      "apps/**",
+      "components/**",
+      "lib/**",
+      "hooks/**",
+      "prisma/seed.ts"
+    ]
   },
 
   "assist": {

@@ -1,22 +1,16 @@
+import { xpToLevel, XP_PER_LEVEL } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { CalendarDay } from '@/types/dashboard';
 
 type StreakWidgetProps = {
   calendar: CalendarDay[];
   xp: number;
-  level: number;
-  xpToNextLevel: number;
 };
 
-export function StreakWidget({
-  calendar,
-  xp,
-  level,
-  xpToNextLevel,
-}: StreakWidgetProps) {
-  const xpInLevel = xp % 1000;
-  const xpForLevel = xpInLevel + xpToNextLevel;
-  const progressPercent = (xpInLevel / xpForLevel) * 100;
+export function StreakWidget({ calendar, xp }: StreakWidgetProps) {
+  const level = xpToLevel(xp);
+  const xpInLevel = xp % XP_PER_LEVEL;
+  const progressPercent = (xpInLevel / XP_PER_LEVEL) * 100;
 
   return (
     <div className="rounded-lg border border-border bg-surface p-4">
@@ -56,7 +50,7 @@ export function StreakWidget({
           <div className="mb-1.5 flex justify-between text-xs text-text-muted md:text-[11px]">
             <span>XP Progress</span>
             <span>
-              {xpInLevel} / {xpForLevel} XP
+              {xpInLevel} / {XP_PER_LEVEL} XP
             </span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-sm bg-surface2 md:h-1">

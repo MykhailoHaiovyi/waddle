@@ -61,12 +61,7 @@ export function DashboardClient() {
                 Log a session each day
               </p>
             </div>
-            <StreakWidget
-              calendar={s.calendar}
-              xp={s.xp}
-              level={s.level}
-              xpToNextLevel={s.xpToNextLevel}
-            />
+            <StreakWidget calendar={s.calendar} xp={s.xp} />
           </div>
 
           <ActivityFeed sessions={recent.data?.sessions ?? []} />

@@ -1,4 +1,4 @@
-import { xpToLevel, XP_PER_LEVEL } from '@/lib/constants';
+import { XP_PER_LEVEL, xpToLevel } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { CalendarDay } from '@/types/dashboard';
 

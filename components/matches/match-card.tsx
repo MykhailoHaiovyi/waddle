@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { formatTimezone, GOAL_TYPES } from '@/lib/constants';
+import { EXPERIENCE_LABEL, formatTimezone, GOAL_TYPES } from '@/lib/constants';
 import type { Match } from '@/types';
 
 type MatchCardProps = {
@@ -28,12 +28,6 @@ function initials(name: string | null): string {
     .toUpperCase()
     .slice(0, 2);
 }
-
-const experienceLabel: Record<string, string> = {
-  JUNIOR: 'Junior',
-  MID: 'Mid-level',
-  SENIOR: 'Senior',
-};
 
 const goalLabel = new Map(GOAL_TYPES.map((g) => [g.value, g.label]));
 
@@ -73,7 +67,7 @@ export function MatchCard({
                 {match.name ?? 'Anonymous'}
               </span>
               <span className="text-xs text-text-dim">
-                {experienceLabel[match.experience] ?? match.experience}
+                {EXPERIENCE_LABEL[match.experience] ?? match.experience}
                 {match.timezone && ` · ${formatTimezone(match.timezone)}`}
               </span>
             </div>

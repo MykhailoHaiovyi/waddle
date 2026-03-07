@@ -10,6 +10,12 @@ export const EXPERIENCE_LEVELS: readonly {
   { value: 'SENIOR', label: 'Senior (5+ years)' },
 ] as const;
 
+export const EXPERIENCE_LABEL: Record<string, string> = {
+  JUNIOR: 'Junior',
+  MID: 'Mid-level',
+  SENIOR: 'Senior',
+} satisfies Record<ExperienceLevel, string>;
+
 export const TECH_SKILLS = [
   'React',
   'TypeScript',
@@ -49,6 +55,15 @@ export const GOAL_TYPES = [
   { value: 'PAIR_PROGRAMMING', label: 'Pair Programming' },
   { value: 'CODE_REVIEWS', label: 'Code Reviews' },
 ] as const;
+
+export const SESSION_TYPES = [
+  { value: 'CHECKIN', label: 'Check-in' },
+  { value: 'CODE_REVIEW', label: 'Code review' },
+  { value: 'LEARNING', label: 'Learning' },
+  { value: 'PAIR_PROGRAMMING', label: 'Pair programming' },
+] as const satisfies readonly { value: SessionType; label: string }[];
+
+export const SESSION_DURATIONS = [15, 30, 45, 60, 90] as const;
 
 export const XP_VALUES = {
   CHECKIN: 20,

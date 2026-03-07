@@ -41,6 +41,21 @@ Don't add it to routes with no client-side update scenario or no repeat visits.
 - After a mutation, invalidate all related query keys
 - Cross-domain invalidation is normal (accepting a request invalidates both `['requests']` and `['matches']`)
 - Invalidate in the component that triggers the mutation, not in the server action
+- Use `useInvalidate()` from `@/hooks/use-invalidate` — never call `queryClient.invalidateQueries` directly
+
+```ts
+const invalidate = useInvalidate();
+
+// fire-and-forget (no await needed)
+invalidate.partners();
+invalidate.sessions();
+invalidate.dashboard();
+
+// or await if you need to block on completion
+await invalidate.partners();
+```
+
+Available methods: `dashboard`, `sessions`, `matches`, `requests`, `partners`, `profile`.
 
 ## QueryProvider
 

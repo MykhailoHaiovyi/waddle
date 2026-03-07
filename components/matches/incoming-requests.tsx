@@ -12,17 +12,11 @@ import { activePartnersQueryKey } from '@/hooks/use-active-partners';
 import { matchesQueryKey } from '@/hooks/use-matches';
 import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
 import { respondToRequest } from '@/lib/actions/partner-request';
-import { formatTimezone } from '@/lib/constants';
+import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import type { IncomingRequest } from '@/types';
 
 type IncomingRequestsProps = {
   requests: IncomingRequest[];
-};
-
-const experienceLabel: Record<string, string> = {
-  JUNIOR: 'Junior',
-  MID: 'Mid-level',
-  SENIOR: 'Senior',
 };
 
 function initials(name: string | null): string {
@@ -87,7 +81,7 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
                       {sender.name ?? 'Anonymous'}
                     </span>
                     <span className="text-xs text-text-dim">
-                      {experienceLabel[sender.experience] ?? sender.experience}
+                      {EXPERIENCE_LABEL[sender.experience] ?? sender.experience}
                       {sender.city && ` · ${sender.city}`}
                       {sender.timezone &&
                         ` · ${formatTimezone(sender.timezone)}`}

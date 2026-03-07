@@ -1,3 +1,5 @@
+import { PartnersClient } from '@/components/partners/partners-client';
+
 export default function PartnerPage() {
-   return <div className="p-8 text-foreground">Partner — coming soon</div>;
+  return <PartnersClient />;
 }

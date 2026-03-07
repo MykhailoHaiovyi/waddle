@@ -16,7 +16,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useActivePartners } from '@/hooks/use-active-partners';
-import { sessionsQueryKey } from '@/hooks/use-sessions';
+import { dashboardStatsKey } from '@/hooks/use-dashboard';
+import { recentSessionsKey, sessionsQueryKey } from '@/hooks/use-sessions';
 import { logSession } from '@/lib/actions/sessions';
 import { cn } from '@/lib/utils';
 import type { SessionData } from '@/lib/validations/session';
@@ -111,6 +112,8 @@ export function LogSessionForm() {
     });
 
     queryClient.invalidateQueries({ queryKey: sessionsQueryKey });
+    queryClient.invalidateQueries({ queryKey: recentSessionsKey });
+    queryClient.invalidateQueries({ queryKey: dashboardStatsKey });
   };
 
   return (
@@ -273,7 +276,7 @@ export function LogSessionForm() {
                     field.onChange(star === field.value ? undefined : star)
                   }
                   className={cn(
-                    'cursor-pointer text-lg transition-colors',
+                    'cursor-pointer text-2xl transition-colors lg:text-lg',
                     star <= (field.value ?? 0) ? 'text-teal' : 'text-border',
                   )}
                 >

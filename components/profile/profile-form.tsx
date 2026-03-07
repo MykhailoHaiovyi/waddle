@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { matchesQueryKey } from '@/hooks/use-matches';
+import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
 import { profileQueryKey } from '@/hooks/use-profile';
 import { updateProfile } from '@/lib/actions/profile';
 import {
@@ -91,6 +91,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       setMessage({ type: 'success', text: 'Profile saved!' });
       queryClient.invalidateQueries({ queryKey: profileQueryKey });
       queryClient.invalidateQueries({ queryKey: matchesQueryKey });
+      queryClient.invalidateQueries({ queryKey: suggestedMatchesKey });
     }
   };
 

@@ -1,5 +1,6 @@
 'use server';
 
+import { DateTime } from 'luxon';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeSessionGamification } from '@/lib/sessions';
@@ -70,12 +71,25 @@ export async function logSession(
     return { error: 'Unauthorized' };
   }
 
+  const todayStart = DateTime.utc().startOf('day').toJSDate();
+  const existingSession = await db.pairSession.findFirst({
+    where: {
+      partnershipId,
+      type,
+      createdAt: { gte: todayStart },
+    },
+  });
+  if (existingSession) {
+    return { error: `You already logged this type of session today` };
+  }
+
   const user = await db.user.findUniqueOrThrow({
     where: { id: userId },
     select: {
       xp: true,
       level: true,
       streak: true,
+      longestStreak: true,
       lastActiveAt: true,
       timezone: true,
     },
@@ -111,6 +125,7 @@ export async function logSession(
         xp: newXp,
         level: newLevel,
         streak: newStreak,
+        longestStreak: Math.max(user.longestStreak, newStreak),
         lastActiveAt: new Date(),
       },
     });

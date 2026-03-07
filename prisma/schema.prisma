@@ -53,10 +53,11 @@ model User {
   contactInfo   String?         // Discord handle etc.
 
   // Gamification
-  xp           Int      @default(0)
-  level        Int      @default(1)
-  streak       Int      @default(0)
-  lastActiveAt DateTime?
+  xp            Int      @default(0)
+  level         Int      @default(1)
+  streak        Int      @default(0)
+  longestStreak Int      @default(0)
+  lastActiveAt  DateTime?
 
   // Matching status
   maxPartners          Int     @default(2)

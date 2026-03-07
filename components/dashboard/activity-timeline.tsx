@@ -2,7 +2,9 @@
 
 import { DateTime } from 'luxon';
 import Link from 'next/link';
+
 import { Button } from '@/components/ui/button';
+
 import type { SessionRow } from '@/types/sessions';
 
 const SESSION_TYPE_LABELS: Record<string, string> = {

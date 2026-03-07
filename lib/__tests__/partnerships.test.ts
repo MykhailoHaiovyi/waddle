@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { computeStreak } from '@/lib/partnerships';
 
 // Pin "today" to 2025-06-15 UTC for all tests

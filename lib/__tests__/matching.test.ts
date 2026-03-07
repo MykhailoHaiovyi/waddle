@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { computeMatchScore } from '@/lib/matching';
 
 type UserForMatching = Parameters<typeof computeMatchScore>[0];

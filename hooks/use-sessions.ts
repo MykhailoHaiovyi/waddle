@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+
 import { getSessions } from '@/lib/actions/sessions';
 
 export const sessionsQueryKey = ['sessions'] as const;

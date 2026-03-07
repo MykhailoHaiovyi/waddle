@@ -1,7 +1,9 @@
 'use client';
 
-import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
+
+import { signOut } from 'next-auth/react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,6 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+
 import { deleteAccount } from '@/lib/actions/profile';
 
 export function DeleteAccountDialog() {

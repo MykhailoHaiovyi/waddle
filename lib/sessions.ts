@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+
 import { xpToLevel } from '@/lib/constants';
 
 export type GamificationInput = {

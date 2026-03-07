@@ -1,28 +1,22 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+
 import { OnlineDot } from '@/components/shared/online-dot';
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
+
 import { useInvalidate } from '@/hooks/use-invalidate';
+
 import { endPartnership } from '@/lib/actions/partnerships';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
-import { cn } from '@/lib/utils';
+import { cn, initials } from '@/lib/utils';
+
 import type { PartnerCardData } from '@/types';
+
 import { EndPartnershipDialog } from './end-partnership-dialog';
 import { LogSessionModal } from './log-session-modal';
-
-function initials(name: string | null): string {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 type PartnerCardProps = {
   data: PartnerCardData;

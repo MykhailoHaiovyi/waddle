@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
 import { computeStreak } from '@/lib/partnerships';
+
 import type { MyPartnersData, PartnerCardData } from '@/types';
 
 export async function getMyPartners(): Promise<MyPartnersData> {

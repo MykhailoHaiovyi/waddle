@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+
 import { VirtualizedSelect } from '@/components/shared/virtualized-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,8 +20,10 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+
 import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
 import { profileQueryKey } from '@/hooks/use-profile';
+
 import { updateProfile } from '@/lib/actions/profile';
 import {
   EXPERIENCE_LEVELS,
@@ -29,9 +33,10 @@ import {
   timezones,
   xpToLevel,
 } from '@/lib/constants';
-import { cn } from '@/lib/utils';
+import { cn, initials } from '@/lib/utils';
 import type { ProfileData } from '@/lib/validations/profile';
 import { profileSchema } from '@/lib/validations/profile';
+
 import type { ProfileUser } from '@/types';
 
 export function ProfileForm({ user }: { user: ProfileUser }) {
@@ -96,12 +101,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
   };
 
   const level = xpToLevel(user.xp);
-  const initials = (user.name ?? '?')
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const userInitials = initials(user.name);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -118,7 +118,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             />
           ) : (
             <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-teal bg-teal-bg text-lg font-bold text-teal">
-              {initials}
+              {userInitials}
             </div>
           )}
 

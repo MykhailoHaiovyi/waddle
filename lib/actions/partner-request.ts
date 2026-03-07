@@ -3,6 +3,7 @@
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
+
 import type { IncomingRequest } from '@/types';
 
 export async function syncIsLooking(userId: string): Promise<void> {

@@ -1,5 +1,6 @@
 import { XP_PER_LEVEL, xpToLevel } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+
 import type { CalendarDay } from '@/types/dashboard';
 
 type StreakWidgetProps = {

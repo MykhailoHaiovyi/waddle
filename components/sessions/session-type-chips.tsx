@@ -1,4 +1,5 @@
 import type { SessionType } from '@prisma/client';
+
 import { SESSION_TYPES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 

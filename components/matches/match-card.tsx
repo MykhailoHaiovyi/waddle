@@ -1,6 +1,7 @@
 'use client';
 
 import { UserPlus, X } from 'lucide-react';
+
 import { OnlineDot } from '@/components/shared/online-dot';
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -8,7 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+
 import { EXPERIENCE_LABEL, formatTimezone, GOAL_TYPES } from '@/lib/constants';
+import { initials } from '@/lib/utils';
+
 import type { Match } from '@/types';
 
 type MatchCardProps = {
@@ -18,16 +22,6 @@ type MatchCardProps = {
   onSimulateRequest?: (id: string) => void;
   isConnecting: boolean;
 };
-
-function initials(name: string | null): string {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 const goalLabel = new Map(GOAL_TYPES.map((g) => [g.value, g.label]));
 

@@ -1,33 +1,29 @@
 'use client';
 
+import { useState, useTransition } from 'react';
+
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, X } from 'lucide-react';
-import { useState, useTransition } from 'react';
+
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+
 import { activePartnersQueryKey } from '@/hooks/use-active-partners';
 import { matchesQueryKey } from '@/hooks/use-matches';
 import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
+
 import { respondToRequest } from '@/lib/actions/partner-request';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
+import { initials } from '@/lib/utils';
+
 import type { IncomingRequest } from '@/types';
 
 type IncomingRequestsProps = {
   requests: IncomingRequest[];
 };
-
-function initials(name: string | null): string {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 export function IncomingRequests({ requests }: IncomingRequestsProps) {
   const queryClient = useQueryClient();

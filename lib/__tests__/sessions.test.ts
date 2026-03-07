@@ -1,5 +1,6 @@
 import { DateTime, Settings } from 'luxon';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
 import {
   calculateStreak,
   calculateXpEarned,

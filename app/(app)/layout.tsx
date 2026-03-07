@@ -1,4 +1,13 @@
+import type { Metadata } from 'next';
 import { auth } from '@/lib/auth';
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: {
+    template: '%s · Waddle',
+    default: 'Waddle',
+  },
+};
 import { redirect } from 'next/navigation';
 import { Sidebar } from '@/components/layout/sidebar';
 import { BottomNav } from '@/components/layout/bottom-nav';

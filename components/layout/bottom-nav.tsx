@@ -10,11 +10,12 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+
 import { cn } from '@/lib/utils';
 
 const tabs: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
-  { href: '/matches', label: 'Match', icon: Search },
+  { href: '/matches/discover', label: 'Find Match', icon: Search },
   { href: '/partner', label: 'Partner', icon: Users },
   { href: '/sessions', label: 'Sessions', icon: CalendarDays },
   { href: '/profile', label: 'Profile', icon: UserCircle },

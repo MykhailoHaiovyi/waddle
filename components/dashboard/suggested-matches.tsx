@@ -3,28 +3,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
+
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
 import { suggestedMatchesKey } from '@/hooks/use-matches';
+
 import { sendPartnerRequest } from '@/lib/actions/partner-request';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
+import { initials } from '@/lib/utils';
+
 import type { Match } from '@/types';
 
 type SuggestedMatchesProps = {
   matches: Match[];
 };
-
-function initials(name: string | null): string {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
   const queryClient = useQueryClient();

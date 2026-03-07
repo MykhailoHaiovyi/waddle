@@ -1,10 +1,14 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { Switch } from '@/components/ui/switch';
+
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
+
 import { toggleLooking } from '@/lib/actions/dashboard';
 import { cn } from '@/lib/utils';
+
 import type { DashboardStats } from '@/types/dashboard';
 
 type StatusBannerProps = {

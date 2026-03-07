@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+
 import { useMyPartners } from '@/hooks/use-my-partners';
+
 import { EmptyPartnerSlot } from './empty-partner-slot';
 import { PartnerCard } from './partner-card';
 import { PartnersSkeleton } from './partners-skeleton';

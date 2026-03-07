@@ -3,6 +3,7 @@
 import { useDashboardStats } from '@/hooks/use-dashboard';
 import { useSuggestedMatches } from '@/hooks/use-matches';
 import { useRecentSessions } from '@/hooks/use-sessions';
+
 import { ActivityFeed } from './activity-timeline';
 import { DashboardSkeleton } from './dashboard-skeleton';
 import { StatCard } from './stat-card';

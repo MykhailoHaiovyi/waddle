@@ -10,6 +10,8 @@ const pageTitles: Record<string, string> = {
   '/sessions': 'Sessions',
   '/achievements': 'Achievements',
   '/profile': 'Profile',
+  '/matches/discover': 'Discover',
+  '/matches/requests': 'Requests',
 };
 
 export function Topbar() {
@@ -17,7 +19,7 @@ export function Topbar() {
   const title = pageTitles[pathname] ?? 'Waddle';
 
   return (
-    <header className="sticky top-0 z-50 h-13.5 lg:h-[4.6875rem] border-b border-border bg-[#0c0c0c] flex items-center px-4 lg:px-7 gap-3 shrink-0">
+    <header className="sticky top-0 z-50 h-13.5 lg:h-18.75 border-b border-border bg-[#0c0c0c] flex items-center px-4 lg:px-7 gap-3 shrink-0">
       {/* Logo — mobile only */}
       <div className="flex lg:hidden items-center gap-2">
         <DuckSvg className="w-5.5 h-6" />

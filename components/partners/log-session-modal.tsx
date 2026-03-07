@@ -3,44 +3,42 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { DurationSelect } from '@/components/sessions/duration-select';
+import { SessionTypeChips } from '@/components/sessions/session-type-chips';
+import { StarRating } from '@/components/sessions/star-rating';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { logSession } from '@/lib/actions/partnerships';
-import { cn } from '@/lib/utils';
+import { useInvalidate } from '@/hooks/use-invalidate';
+import { logSession } from '@/lib/actions/sessions';
 import type { SessionData } from '@/lib/validations/session';
 import { sessionSchema } from '@/lib/validations/session';
 
-const SESSION_TYPES = [
-  { value: 'CHECKIN', label: 'Check-in' },
-  { value: 'CODE_REVIEW', label: 'Code review' },
-  { value: 'LEARNING', label: 'Learning' },
-  { value: 'PAIR_PROGRAMMING', label: 'Pair programming' },
-] as const;
-
-const DURATIONS = [15, 30, 45, 60, 90] as const;
-
 type LogSessionModalProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   partnershipId: string;
   partnerName: string;
-  onClose: () => void;
 };
 
 export function LogSessionModal({
+  open,
+  onOpenChange,
   partnershipId,
   partnerName,
-  onClose,
 }: LogSessionModalProps) {
+  const invalidate = useInvalidate();
+
   const {
     register,
     handleSubmit,
     control,
     setError,
+    reset,
     formState: { isSubmitting, errors },
   } = useForm<SessionData>({
     resolver: zodResolver(sessionSchema),
@@ -52,12 +50,16 @@ export function LogSessionModal({
   });
 
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+    if (open) {
+      reset({
+        partnershipId,
+        type: 'CHECKIN',
+        durationMins: 45,
+        description: undefined,
+        rating: undefined,
+      });
     }
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [open, partnershipId, reset]);
 
   const onSubmit = async (data: SessionData) => {
     const result = await logSession(data);
@@ -65,22 +67,21 @@ export function LogSessionModal({
       setError('root', { message: result.error });
       return;
     }
-    onClose();
+    invalidate.partners();
+    invalidate.sessions();
+    invalidate.dashboard();
+    onOpenChange(false);
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-xl">
-        <h2 className="mb-5 text-sm font-bold text-foreground">
-          Logging session with{' '}
-          <span className="text-teal">{partnerName}</span>
-        </h2>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md border-border bg-surface">
+        <DialogHeader>
+          <DialogTitle className="text-sm font-bold text-foreground">
+            Logging session with{' '}
+            <span className="text-teal">{partnerName}</span>
+          </DialogTitle>
+        </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           {/* Session type */}
@@ -92,26 +93,11 @@ export function LogSessionModal({
               name="type"
               control={control}
               render={({ field }) => (
-                <div className="flex flex-wrap gap-2">
-                  {SESSION_TYPES.map((st) => {
-                    const selected = field.value === st.value;
-                    return (
-                      <button
-                        key={st.value}
-                        type="button"
-                        onClick={() => field.onChange(st.value)}
-                        className={cn(
-                          'cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                          selected
-                            ? 'border-teal bg-teal-bg text-teal'
-                            : 'border-border text-text-dim hover:border-border-hv',
-                        )}
-                      >
-                        {st.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <SessionTypeChips
+                  value={field.value}
+                  onChange={field.onChange}
+                  size="sm"
+                />
               )}
             />
           </div>
@@ -125,21 +111,7 @@ export function LogSessionModal({
               name="durationMins"
               control={control}
               render={({ field }) => (
-                <Select
-                  value={String(field.value)}
-                  onValueChange={(v) => field.onChange(Number(v))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DURATIONS.map((d) => (
-                      <SelectItem key={d} value={String(d)}>
-                        {d} minutes
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <DurationSelect value={field.value} onChange={field.onChange} />
               )}
             />
           </div>
@@ -165,25 +137,7 @@ export function LogSessionModal({
               name="rating"
               control={control}
               render={({ field }) => (
-                <div className="flex gap-1.5">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() =>
-                        field.onChange(star === field.value ? undefined : star)
-                      }
-                      className={cn(
-                        'cursor-pointer text-2xl transition-colors',
-                        star <= (field.value ?? 0)
-                          ? 'text-teal'
-                          : 'text-border',
-                      )}
-                    >
-                      ★
-                    </button>
-                  ))}
-                </div>
+                <StarRating value={field.value} onChange={field.onChange} />
               )}
             />
           </div>
@@ -202,7 +156,7 @@ export function LogSessionModal({
             </p>
           )}
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

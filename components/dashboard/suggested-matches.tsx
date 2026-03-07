@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
 import { suggestedMatchesKey } from '@/hooks/use-matches';
 import { sendPartnerRequest } from '@/lib/actions/partner-request';
-import { formatTimezone } from '@/lib/constants';
+import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import type { Match } from '@/types';
 
 type SuggestedMatchesProps = {
@@ -25,12 +25,6 @@ function initials(name: string | null): string {
     .toUpperCase()
     .slice(0, 2);
 }
-
-const experienceLabel: Record<string, string> = {
-  JUNIOR: 'Junior',
-  MID: 'Mid-level',
-  SENIOR: 'Senior',
-};
 
 export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
   const queryClient = useQueryClient();
@@ -94,7 +88,7 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
                     <p className="text-xs text-text-muted md:text-[11px]">
                       {match.city && `${match.city} · `}
                       {match.timezone && `${formatTimezone(match.timezone)} · `}
-                      {experienceLabel[match.experience] ?? match.experience}
+                      {EXPERIENCE_LABEL[match.experience] ?? match.experience}
                     </p>
                   </div>
 

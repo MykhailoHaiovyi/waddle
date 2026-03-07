@@ -7,13 +7,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useActivePartners } from '@/hooks/use-active-partners';
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
@@ -23,16 +16,10 @@ import { cn } from '@/lib/utils';
 import type { SessionData } from '@/lib/validations/session';
 import { sessionSchema } from '@/lib/validations/session';
 import type { LogSessionResult } from '@/types/sessions';
+import { DurationSelect } from './duration-select';
 import { LogSessionFormSkeleton } from './log-session-form-skeleton';
-
-const SESSION_TYPES = [
-  { value: 'CHECKIN', label: 'Check-in' },
-  { value: 'CODE_REVIEW', label: 'Code review' },
-  { value: 'LEARNING', label: 'Learning' },
-  { value: 'PAIR_PROGRAMMING', label: 'Pair programming' },
-] as const;
-
-const DURATIONS = [15, 30, 45, 60, 90] as const;
+import { SessionTypeChips } from './session-type-chips';
+import { StarRating } from './star-rating';
 
 function getInitials(name: string): string {
   return name
@@ -194,26 +181,7 @@ export function LogSessionForm() {
           name="type"
           control={control}
           render={({ field }) => (
-            <div className="flex flex-wrap gap-2">
-              {SESSION_TYPES.map((st) => {
-                const selected = field.value === st.value;
-                return (
-                  <button
-                    key={st.value}
-                    type="button"
-                    onClick={() => field.onChange(st.value)}
-                    className={cn(
-                      'cursor-pointer rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors',
-                      selected
-                        ? 'border-teal bg-teal-bg text-teal'
-                        : 'border-border text-text-dim hover:border-border-hv',
-                    )}
-                  >
-                    {st.label}
-                  </button>
-                );
-              })}
-            </div>
+            <SessionTypeChips value={field.value} onChange={field.onChange} />
           )}
         />
       </div>
@@ -227,21 +195,7 @@ export function LogSessionForm() {
           name="durationMins"
           control={control}
           render={({ field }) => (
-            <Select
-              value={String(field.value)}
-              onValueChange={(v) => field.onChange(Number(v))}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DURATIONS.map((d) => (
-                  <SelectItem key={d} value={String(d)}>
-                    {d} minutes
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <DurationSelect value={field.value} onChange={field.onChange} />
           )}
         />
       </div>
@@ -267,23 +221,11 @@ export function LogSessionForm() {
           name="rating"
           control={control}
           render={({ field }) => (
-            <div className="flex gap-1.5">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() =>
-                    field.onChange(star === field.value ? undefined : star)
-                  }
-                  className={cn(
-                    'cursor-pointer text-2xl transition-colors lg:text-lg',
-                    star <= (field.value ?? 0) ? 'text-teal' : 'text-border',
-                  )}
-                >
-                  ★
-                </button>
-              ))}
-            </div>
+            <StarRating
+              value={field.value}
+              onChange={field.onChange}
+              className="lg:text-lg"
+            />
           )}
         />
       </div>

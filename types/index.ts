@@ -77,6 +77,32 @@ export type Notification = {
   createdAt: Date;
 };
 
+// ─── My Partners page ─────────────────────────────────────────
+
+export type PartnerCardData = {
+  partnershipId: string;
+  partner: {
+    id: string;
+    name: string | null;
+    avatar: string | null;
+    timezone: string | null;
+    experience: string;
+    bio: string | null;
+    contactInfo: string | null;
+    skills: string[];
+    lastActiveAt: string | null;
+  };
+  sessionCount: number;
+  daysTogether: number;
+  streakCurrent: number;
+  matchScore: number;
+};
+
+export type MyPartnersData = {
+  partners: PartnerCardData[];
+  maxPartners: number;
+};
+
 // ─── Partnership ──────────────────────────────────────────────
 
 export type Partnership = {

@@ -1,13 +1,5 @@
 'use client';
 
-import {
-  CalendarDays,
-  LayoutDashboard,
-  type LucideIcon,
-  Search,
-  UserCircle,
-  Users,
-} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 

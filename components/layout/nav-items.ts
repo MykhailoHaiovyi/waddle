@@ -14,7 +14,7 @@ type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-}
+};
 
 export const navItems: NavItem[] = [
   {

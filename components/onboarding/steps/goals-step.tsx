@@ -1,6 +1,7 @@
 'use client';
 
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
+
 import { GOAL_TYPES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 

@@ -1,8 +1,10 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
+
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+
 import { DurationSelect } from '@/components/sessions/duration-select';
 import { SessionTypeChips } from '@/components/sessions/session-type-chips';
 import { StarRating } from '@/components/sessions/star-rating';
@@ -13,7 +15,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+
 import { useInvalidate } from '@/hooks/use-invalidate';
+
 import { logSession } from '@/lib/actions/sessions';
 import type { SessionData } from '@/lib/validations/session';
 import { sessionSchema } from '@/lib/validations/session';

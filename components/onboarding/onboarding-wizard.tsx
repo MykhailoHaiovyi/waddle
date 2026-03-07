@@ -1,7 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+
+import { useRouter } from 'next/navigation';
+
 import {
   OnboardingProvider,
   useOnboarding,
@@ -12,6 +14,7 @@ import { TimezoneStep } from '@/components/onboarding/steps/timezone-step';
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+
 import { completeOnboarding } from '@/lib/actions/onboarding';
 import type { OnboardingData } from '@/lib/validations/onboarding';
 

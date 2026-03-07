@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { getDashboardStats } from '@/lib/actions/dashboard';
 
 export const dashboardStatsKey = ['dashboardStats'] as const;

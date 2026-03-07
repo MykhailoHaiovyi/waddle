@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { getMyPartners } from '@/lib/actions/partnerships';
 
 export const myPartnersKey = ['myPartners'] as const;

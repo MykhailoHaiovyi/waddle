@@ -2,7 +2,9 @@
 
 import { MatchCardSkeleton } from '@/components/matches/match-card-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
+
 import { useMatches } from '@/hooks/use-matches';
+
 import { DiscoverBrowser } from './discover-browser';
 
 function DiscoverSkeleton() {

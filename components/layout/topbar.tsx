@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+
 import { DuckSvg } from '@/components/shared/duck-logo';
 
 const pageTitles: Record<string, string> = {

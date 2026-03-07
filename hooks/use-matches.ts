@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { getMatches } from '@/lib/actions/matches';
 
 export const matchesQueryKey = ['matches'] as const;

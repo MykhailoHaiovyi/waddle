@@ -2,8 +2,11 @@
 
 import { ArrowRight, Settings } from 'lucide-react';
 import Link from 'next/link';
+
 import { Skeleton } from '@/components/ui/skeleton';
+
 import { useProfile } from '@/hooks/use-profile';
+
 import { ProfileForm } from './profile-form';
 
 function FieldSkeleton({ width = 'w-full' }: { width?: string }) {

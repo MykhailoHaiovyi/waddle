@@ -1,8 +1,10 @@
 'use client';
 
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Check, ChevronDown } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import {
   Command,
   CommandEmpty,
@@ -16,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+
 import { cn } from '@/lib/utils';
 
 type Option = { value: string; label: string };

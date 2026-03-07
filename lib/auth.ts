@@ -1,5 +1,6 @@
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import NextAuth from 'next-auth';
+
 import { authConfig } from '@/lib/auth.config';
 import { db } from '@/lib/db';
 

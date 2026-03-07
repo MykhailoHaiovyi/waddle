@@ -16,7 +16,9 @@ import { usePathname } from 'next/navigation';
 
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
+
 import { useProfile } from '@/hooks/use-profile';
+
 import { cn, initials } from '@/lib/utils';
 
 const navItems: { href: string; label: string; icon: LucideIcon }[] = [

@@ -1,7 +1,9 @@
 'use client';
 
 import { Skeleton } from '@/components/ui/skeleton';
+
 import { useProfile } from '@/hooks/use-profile';
+
 import { ProfilePreferences } from './profile-preferences';
 
 function AccountPreferencesSkeleton() {

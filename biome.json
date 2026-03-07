@@ -12,7 +12,8 @@
           "level": "on",
           "options": {
             "groups": [
-              "react",
+              ["react"],
+              ["next", "next/**"],
               ":BLANK_LINE:",
               ":PACKAGE:",
               ":BLANK_LINE:",

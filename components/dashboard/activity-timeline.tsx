@@ -1,7 +1,8 @@
 'use client';
 
-import { DateTime } from 'luxon';
 import Link from 'next/link';
+
+import { DateTime } from 'luxon';
 
 import { Button } from '@/components/ui/button';
 

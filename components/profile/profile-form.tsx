@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import Image from 'next/image';
 import { Controller, useForm } from 'react-hook-form';
 
 import { VirtualizedSelect } from '@/components/shared/virtualized-select';

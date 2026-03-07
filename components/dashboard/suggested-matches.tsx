@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
-import Link from 'next/link';
 
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';

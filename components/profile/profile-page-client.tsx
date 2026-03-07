@@ -1,7 +1,8 @@
 'use client';
 
-import { ArrowRight, Settings } from 'lucide-react';
 import Link from 'next/link';
+
+import { ArrowRight, Settings } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 

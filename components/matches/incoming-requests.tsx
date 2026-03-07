@@ -13,21 +13,12 @@ import { matchesQueryKey } from '@/hooks/use-matches';
 import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
 import { respondToRequest } from '@/lib/actions/partner-request';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
+import { initials } from '@/lib/utils';
 import type { IncomingRequest } from '@/types';
 
 type IncomingRequestsProps = {
   requests: IncomingRequest[];
 };
-
-function initials(name: string | null): string {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 export function IncomingRequests({ requests }: IncomingRequestsProps) {
   const queryClient = useQueryClient();

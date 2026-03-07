@@ -3,7 +3,7 @@
 import { DateTime } from 'luxon';
 import { Button } from '@/components/ui/button';
 import { useSessions } from '@/hooks/use-sessions';
-import { cn } from '@/lib/utils';
+import { cn, initials } from '@/lib/utils';
 import { SessionListSkeleton } from './session-list-skeleton';
 
 const SESSION_TYPE_LABELS: Record<string, string> = {
@@ -28,15 +28,6 @@ function hashName(name: string): number {
     hash |= 0;
   }
   return Math.abs(hash);
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 function formatRelativeTime(isoDate: string): string {
@@ -83,7 +74,7 @@ export function SessionList() {
                     colorClass,
                   )}
                 >
-                  {getInitials(s.partnerName)}
+                  {initials(s.partnerName)}
                 </div>
 
                 <div className="min-w-0 flex-1">

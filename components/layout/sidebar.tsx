@@ -13,15 +13,15 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useMemo } from 'react';
+
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
 import { useProfile } from '@/hooks/use-profile';
-import { cn } from '@/lib/utils';
+import { cn, initials } from '@/lib/utils';
 
 const navItems: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/matches', label: 'Find Match', icon: Search },
+  { href: '/matches/discover', label: 'Find Match', icon: Search },
   { href: '/partner', label: 'My Partner', icon: Users },
   { href: '/sessions', label: 'Sessions', icon: CalendarDays },
   { href: '/achievements', label: 'Achievements', icon: Trophy },
@@ -47,18 +47,7 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
     email: sessionUser.email,
   };
 
-  const initials = useMemo(
-    () =>
-      user.name
-        ? user.name
-            .split(' ')
-            .map((w) => w[0])
-            .join('')
-            .slice(0, 2)
-            .toUpperCase()
-        : '?',
-    [user.name],
-  );
+  const userInitials = initials(user.name);
 
   return (
     <aside className="hidden lg:flex w-60 flex-col fixed top-0 left-0 bottom-0 bg-surface border-r border-border z-100 shrink-0">
@@ -102,7 +91,7 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
             />
           ) : (
             <div className="h-9 w-9 rounded-md bg-teal flex items-center justify-center text-[#0c0c0c] text-sm font-bold shrink-0">
-              {initials}
+              {userInitials}
             </div>
           )}
           <div className="flex-1 min-w-0">

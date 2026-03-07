@@ -12,7 +12,7 @@ import { useActivePartners } from '@/hooks/use-active-partners';
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
 import { recentSessionsKey, sessionsQueryKey } from '@/hooks/use-sessions';
 import { logSession } from '@/lib/actions/sessions';
-import { cn } from '@/lib/utils';
+import { cn, initials } from '@/lib/utils';
 import type { SessionData } from '@/lib/validations/session';
 import { sessionSchema } from '@/lib/validations/session';
 import type { LogSessionResult } from '@/types/sessions';
@@ -20,15 +20,6 @@ import { DurationSelect } from './duration-select';
 import { LogSessionFormSkeleton } from './log-session-form-skeleton';
 import { SessionTypeChips } from './session-type-chips';
 import { StarRating } from './star-rating';
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 export function LogSessionForm() {
   const queryClient = useQueryClient();
@@ -157,7 +148,7 @@ export function LogSessionForm() {
                         />
                       ) : (
                         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-duck-blue-bg text-[13px] font-bold text-duck-blue">
-                          {getInitials(p.partnerName)}
+                          {initials(p.partnerName)}
                         </div>
                       )}
                       <span className="text-sm font-medium">

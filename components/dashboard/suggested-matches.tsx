@@ -10,21 +10,12 @@ import { dashboardStatsKey } from '@/hooks/use-dashboard';
 import { suggestedMatchesKey } from '@/hooks/use-matches';
 import { sendPartnerRequest } from '@/lib/actions/partner-request';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
+import { initials } from '@/lib/utils';
 import type { Match } from '@/types';
 
 type SuggestedMatchesProps = {
   matches: Match[];
 };
-
-function initials(name: string | null): string {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
   const queryClient = useQueryClient();

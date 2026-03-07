@@ -1,15 +1,5 @@
 'use client';
 
-import {
-  CalendarDays,
-  LayoutDashboard,
-  type LucideIcon,
-  Search,
-  Settings,
-  Trophy,
-  UserCircle,
-  Users,
-} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -21,15 +11,7 @@ import { useProfile } from '@/hooks/use-profile';
 
 import { cn, initials } from '@/lib/utils';
 
-const navItems: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/matches/discover', label: 'Find Match', icon: Search },
-  { href: '/partner', label: 'My Partner', icon: Users },
-  { href: '/sessions', label: 'Sessions', icon: CalendarDays },
-  { href: '/achievements', label: 'Achievements', icon: Trophy },
-  { href: '/profile', label: 'Profile', icon: UserCircle },
-  { href: '/account-preferences', label: 'Account', icon: Settings },
-];
+import { navItems } from './nav-items';
 
 interface SidebarProps {
   user: {
@@ -63,9 +45,9 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
 
       {/* Nav */}
       <nav className="flex-1 p-2.5 flex flex-col gap-1 overflow-y-auto">
-        {navItems.map(({ href, label, icon: Icon }) => (
+        {navItems.map(({ id, href, label, icon: Icon }) => (
           <Link
-            key={href}
+            key={id}
             href={href}
             className={cn(
               'flex items-center gap-3 px-3 py-2.5 rounded-md text-sm border transition-colors',

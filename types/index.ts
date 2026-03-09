@@ -1,6 +1,7 @@
 import type {
   ExperienceLevel,
   GoalType,
+  PartnershipStatus,
   RequestStatus,
   SessionType,
 } from "@prisma/client";
@@ -109,6 +110,8 @@ export type Partnership = {
   id: string;
   user1Id: string;
   user2Id: string;
+  status: PartnershipStatus;
+  requestId: string | null;
   startedAt: Date;
   endedAt: Date | null;
 };

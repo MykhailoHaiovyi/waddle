@@ -41,6 +41,8 @@ export function PartnerCard({ data }: PartnerCardProps) {
       const result = await endPartnership(partnershipId);
       if (!('error' in result)) {
         invalidate.partners();
+        invalidate.matches();
+        invalidate.dashboard();
       }
       setShowEndDialog(false);
     });

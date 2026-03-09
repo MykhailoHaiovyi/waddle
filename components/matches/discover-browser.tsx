@@ -12,7 +12,7 @@ import { activePartnersQueryKey } from '@/hooks/use-active-partners';
 import { matchesQueryKey } from '@/hooks/use-matches';
 import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
 
-import { sendPartnerRequest } from '@/lib/actions/partner-request';
+import { sendRequest } from '@/lib/actions/matches';
 import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';
@@ -63,10 +63,10 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
     setSkippedIds((prev) => new Set(prev).add(id));
   }
 
-  function handleConnect(id: string) {
+  function handleConnect(id: string, score: number) {
     setConnectingId(id);
     startTransition(async () => {
-      await sendPartnerRequest(id);
+      await sendRequest(id, score);
       setConnectingId(null);
       queryClient.invalidateQueries({ queryKey: matchesQueryKey });
       queryClient.invalidateQueries({ queryKey: requestsQueryKey });

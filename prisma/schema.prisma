@@ -34,6 +34,13 @@ enum RequestStatus {
   PENDING
   ACCEPTED
   DECLINED
+  EXPIRED
+}
+
+enum PartnershipStatus {
+  ACTIVE
+  ENDED
+  EXPIRED
 }
 
 // ─── Core models ──────────────────────────────────────────────
@@ -148,25 +155,30 @@ model UserGoal {
 // ─── Partnerships ─────────────────────────────────────────────
 
 model PartnerRequest {
-  id         String        @id @default(cuid())
-  senderId   String
-  receiverId String
-  status     RequestStatus @default(PENDING)
-  sender     User          @relation("Sender", fields: [senderId], references: [id])
-  receiver   User          @relation("Receiver", fields: [receiverId], references: [id])
-  createdAt  DateTime      @default(now())
+  id          String        @id @default(cuid())
+  senderId    String
+  receiverId  String
+  status      RequestStatus @default(PENDING)
+  score       Int           @default(0)
+  sender      User          @relation("Sender", fields: [senderId], references: [id])
+  receiver    User          @relation("Receiver", fields: [receiverId], references: [id])
+  partnership Partnership?
+  createdAt   DateTime      @default(now())
 
   @@unique([senderId, receiverId])
 }
 
 model Partnership {
-  id        String       @id @default(cuid())
+  id        String            @id @default(cuid())
   user1Id   String
   user2Id   String
-  user1     User         @relation("User1", fields: [user1Id], references: [id])
-  user2     User         @relation("User2", fields: [user2Id], references: [id])
+  status    PartnershipStatus @default(ACTIVE)
+  requestId String?           @unique
+  user1     User              @relation("User1", fields: [user1Id], references: [id])
+  user2     User              @relation("User2", fields: [user2Id], references: [id])
+  request   PartnerRequest?   @relation(fields: [requestId], references: [id])
   sessions  PairSession[]
-  startedAt DateTime     @default(now())
+  startedAt DateTime          @default(now())
   endedAt   DateTime?
 
   @@unique([user1Id, user2Id])

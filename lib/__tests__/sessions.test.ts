@@ -8,12 +8,12 @@ import {
 } from '@/lib/sessions';
 
 describe('calculateXpEarned', () => {
-  it('returns 1 XP per minute', () => {
-    expect(calculateXpEarned(30)).toBe(30);
+  it('returns XP based on duration and type (sqrt(30) * 1.5 + 50 flat for pair_programming)', () => {
+    expect(calculateXpEarned(30, 'PAIR_PROGRAMMING')).toBe(58);
   });
 
-  it('returns 0 for 0 minutes', () => {
-    expect(calculateXpEarned(0)).toBe(0);
+  it('returns flat XP for 0 minutes', () => {
+    expect(calculateXpEarned(0, 'PAIR_PROGRAMMING')).toBe(50);
   });
 });
 
@@ -103,10 +103,11 @@ describe('computeSessionGamification', () => {
       }).toJSDate(),
       timezone: 'UTC',
       durationMins: 45,
+      type: 'PAIR_PROGRAMMING',
     });
 
-    expect(result.xpEarned).toBe(45);
-    expect(result.newXp).toBe(1025);
+    expect(result.xpEarned).toBe(60);
+    expect(result.newXp).toBe(1040);
     expect(result.newLevel).toBe(2); // crossed 1000 XP
     expect(result.newStreak).toBe(4); // consecutive day
     expect(result.leveledUp).toBe(true);
@@ -120,10 +121,11 @@ describe('computeSessionGamification', () => {
       lastActiveAt: null,
       timezone: null,
       durationMins: 10,
+      type: 'PAIR_PROGRAMMING',
     });
 
-    expect(result.xpEarned).toBe(10);
-    expect(result.newXp).toBe(110);
+    expect(result.xpEarned).toBe(55);
+    expect(result.newXp).toBe(155);
     expect(result.newLevel).toBe(1);
     expect(result.leveledUp).toBe(false);
     expect(result.newStreak).toBe(1);

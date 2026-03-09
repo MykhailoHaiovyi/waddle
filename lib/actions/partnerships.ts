@@ -4,7 +4,7 @@ import { syncIsLooking } from '@/lib/actions/partner-request';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
-import { computeStreak } from '@/lib/partnerships';
+import { activePartnershipFilter, computeStreak } from '@/lib/partnerships';
 
 import type { MyPartnersData, PartnerCardData } from '@/types';
 
@@ -20,10 +20,7 @@ export async function getMyPartners(): Promise<MyPartnersData> {
       include: { skills: true, goals: true },
     }),
     db.partnership.findMany({
-      where: {
-        OR: [{ user1Id: userId }, { user2Id: userId }],
-        endedAt: null,
-      },
+      where: activePartnershipFilter(userId),
       include: {
         user1: {
           include: { skills: { include: { skill: true } }, goals: true },
@@ -104,15 +101,134 @@ export async function endPartnership(partnershipId: string) {
     return { error: 'Partnership not found' };
   }
 
-  await db.partnership.update({
-    where: { id: partnershipId },
-    data: { endedAt: new Date() },
-  });
+  await db.$transaction([
+    db.partnership.update({
+      where: { id: partnershipId },
+      data: { status: 'ENDED', endedAt: new Date() },
+    }),
+    ...(partnership.requestId
+      ? [
+          db.partnerRequest.update({
+            where: { id: partnership.requestId, status: 'ACCEPTED' },
+            data: { status: 'EXPIRED' },
+          }),
+        ]
+      : []),
+  ]);
 
   await Promise.all([
     syncIsLooking(partnership.user1Id),
     syncIsLooking(partnership.user2Id),
   ]);
+
+  return { success: true };
+}
+
+export async function acceptRequest(requestId: string) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: 'Unauthorized' };
+
+  const userId = session.user.id;
+
+  const request = await db.partnerRequest.findUnique({
+    where: { id: requestId },
+    include: {
+      sender: { select: { maxPartners: true } },
+      receiver: { select: { maxPartners: true } },
+    },
+  });
+
+  if (!request || request.receiverId !== userId) {
+    return { error: 'Request not found' };
+  }
+
+  if (request.status !== 'PENDING') {
+    return { error: 'Request already handled' };
+  }
+
+  try {
+    let senderCount = 0;
+    let receiverCount = 0;
+
+    await db.$transaction(async (tx) => {
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+      const activeFilter = (uid: string) => ({
+        status: 'ACTIVE' as const,
+        OR: [{ user1Id: uid }, { user2Id: uid }],
+        NOT: {
+          AND: [
+            { startedAt: { lte: sevenDaysAgo } },
+            { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
+          ],
+        },
+      });
+
+      [senderCount, receiverCount] = await Promise.all([
+        tx.partnership.count({ where: activeFilter(request.senderId) }),
+        tx.partnership.count({ where: activeFilter(request.receiverId) }),
+      ]);
+
+      if (
+        senderCount >= request.sender.maxPartners ||
+        receiverCount >= request.receiver.maxPartners
+      ) {
+        throw new Error('Partnership limit reached');
+      }
+
+      await tx.partnerRequest.update({
+        where: { id: requestId },
+        data: { status: 'ACCEPTED' },
+      });
+
+      await tx.partnership.create({
+        data: {
+          user1Id: request.senderId,
+          user2Id: request.receiverId,
+          requestId,
+          status: 'ACTIVE',
+        },
+      });
+    });
+
+    await Promise.all([
+      db.user.update({
+        where: { id: request.senderId },
+        data: { isLooking: senderCount + 1 < request.sender.maxPartners },
+      }),
+      db.user.update({
+        where: { id: request.receiverId },
+        data: { isLooking: receiverCount + 1 < request.receiver.maxPartners },
+      }),
+    ]);
+
+    return { success: true };
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : 'Failed to accept request';
+    return { error: message };
+  }
+}
+
+export async function declineRequest(requestId: string) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: 'Unauthorized' };
+
+  const userId = session.user.id;
+
+  const request = await db.partnerRequest.findUnique({
+    where: { id: requestId },
+  });
+
+  if (!request || request.receiverId !== userId) {
+    return { error: 'Request not found' };
+  }
+
+  await db.partnerRequest.update({
+    where: { id: requestId },
+    data: { status: 'DECLINED' },
+  });
 
   return { success: true };
 }

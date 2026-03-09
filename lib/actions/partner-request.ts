@@ -7,16 +7,30 @@ import { computeMatchScore } from '@/lib/matching';
 import type { IncomingRequest } from '@/types';
 
 export async function syncIsLooking(userId: string): Promise<void> {
-  const user = await db.user.findUnique({
-    where: { id: userId },
-    select: {
-      maxPartners: true,
-      _count: { select: { partnerships1: true, partnerships2: true } },
-    },
-  });
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+  const [user, count] = await Promise.all([
+    db.user.findUnique({
+      where: { id: userId },
+      select: { maxPartners: true },
+    }),
+    db.partnership.count({
+      where: {
+        status: 'ACTIVE',
+        OR: [{ user1Id: userId }, { user2Id: userId }],
+        NOT: {
+          AND: [
+            { startedAt: { lte: sevenDaysAgo } },
+            { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
+          ],
+        },
+      },
+    }),
+  ]);
+
   if (!user) return;
 
-  const count = user._count.partnerships1 + user._count.partnerships2;
   await db.user.update({
     where: { id: userId },
     data: { isLooking: count < user.maxPartners },
@@ -54,6 +68,7 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
       data: {
         user1Id: reverseRequest.senderId,
         user2Id: reverseRequest.receiverId,
+        status: 'ACTIVE',
       },
     });
 
@@ -206,6 +221,8 @@ export async function respondToRequest(
         data: {
           user1Id: request.senderId,
           user2Id: request.receiverId,
+          requestId,
+          status: 'ACTIVE',
         },
       });
 

@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activePartnershipFilter } from '@/lib/partnerships';
 import { computeSessionGamification } from '@/lib/sessions';
 import { sessionSchema } from '@/lib/validations/session';
 
@@ -21,10 +22,7 @@ export async function getActivePartners(): Promise<ActivePartner[]> {
   const userId = session.user.id;
 
   const partnerships = await db.partnership.findMany({
-    where: {
-      OR: [{ user1Id: userId }, { user2Id: userId }],
-      endedAt: null,
-    },
+    where: activePartnershipFilter(userId),
     include: {
       user1: { select: { id: true, name: true, image: true } },
       user2: { select: { id: true, name: true, image: true } },
@@ -82,7 +80,10 @@ export async function logSession(
     },
   });
   if (existingSession) {
-    return { error: `You already logged this type of session today` };
+    return {
+      error:
+        'You can log each session type once per day. Try another session type or come back tomorrow.',
+    };
   }
 
   const user = await db.user.findUniqueOrThrow({
@@ -97,13 +98,16 @@ export async function logSession(
     },
   });
 
+  //TODO: we need to add  xp by type and also include rating
+  // rating for the future
   const gamification = computeSessionGamification({
+    type,
+    durationMins,
     currentXp: user.xp,
     currentLevel: user.level,
     currentStreak: user.streak,
     lastActiveAt: user.lastActiveAt,
     timezone: user.timezone,
-    durationMins,
   });
 
   const { xpEarned, newXp, newLevel, newStreak } = gamification;

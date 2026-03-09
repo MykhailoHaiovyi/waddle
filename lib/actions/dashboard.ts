@@ -28,10 +28,20 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
     }),
     db.pairSession.count({ where: { loggedById: me } }),
     db.partnership.count({
-      where: {
-        OR: [{ user1Id: me }, { user2Id: me }],
-        endedAt: null,
-      },
+      where: (() => {
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        return {
+          status: 'ACTIVE' as const,
+          OR: [{ user1Id: me }, { user2Id: me }],
+          NOT: {
+            AND: [
+              { startedAt: { lte: sevenDaysAgo } },
+              { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
+            ],
+          },
+        };
+      })(),
     }),
   ]);
 

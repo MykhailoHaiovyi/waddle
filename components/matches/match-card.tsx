@@ -17,7 +17,7 @@ import type { Match } from '@/types';
 
 type MatchCardProps = {
   match: Match;
-  onConnect: (id: string) => void;
+  onConnect: (id: string, score: number) => void;
   onSkip: (id: string) => void;
   onSimulateRequest?: (id: string) => void;
   isConnecting: boolean;
@@ -126,7 +126,7 @@ export function MatchCard({
 
             <Button
               disabled={connectDisabled}
-              onClick={() => onConnect(match.id)}
+              onClick={() => onConnect(match.id, match.matchScore)}
             >
               <UserPlus className="mr-1 h-4 w-4" />
               {connectLabel(match.requestStatus)}

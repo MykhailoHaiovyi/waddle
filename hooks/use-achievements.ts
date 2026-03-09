@@ -12,6 +12,16 @@ const STALE_TIME = 5 * 60 * 1000;
 
 export const achievementsKey = ['achievements'] as const;
 
+/**
+ * Shared prefetch config for the full achievements page.
+ * Pass to `useNavPrefetch` in any nav component that links to /achievements.
+ */
+export const achievementsPrefetchConfig = {
+  queryKey: achievementsKey,
+  queryFn: getAchievementsPageData,
+  staleTime: STALE_TIME,
+} as const;
+
 export function useAchievements() {
   return useQuery({
     queryKey: achievementsKey,

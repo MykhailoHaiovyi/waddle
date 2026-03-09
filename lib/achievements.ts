@@ -89,9 +89,7 @@ export function computeNewBadgeSlugs(
   // ── Profile ───────────────────────────────────────────────
   check(
     'complete-profile',
-    context.hasCompleteBio &&
-      context.skillCount >= 1 &&
-      context.goalCount >= 1,
+    context.hasCompleteBio && context.skillCount >= 1 && context.goalCount >= 1,
   );
 
   return toAward;

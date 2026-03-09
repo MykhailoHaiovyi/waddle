@@ -1,4 +1,5 @@
 import { BADGES } from '@/lib/constants';
+
 import type { AchievementsPageData } from '@/types';
 
 type AchievementsStatsProps = Pick<
@@ -18,9 +19,7 @@ export function AchievementsStats({
       <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface p-3.5">
         <span className="text-[22px] font-extrabold leading-none text-duck-blue">
           {earnedCount}
-          <span className="text-sm font-medium text-text-muted">
-            /{total}
-          </span>
+          <span className="text-sm font-medium text-text-muted">/{total}</span>
         </span>
         <span className="text-[11px] uppercase tracking-wider text-text-muted">
           Badges earned

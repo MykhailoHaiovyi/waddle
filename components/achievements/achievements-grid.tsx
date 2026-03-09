@@ -1,7 +1,8 @@
-import { BADGE_CATEGORY_ORDER } from '@/lib/constants';
-import type { BadgeWithEarned } from '@/types';
-
 import { BadgeItem } from '@/components/achievements/badge-item';
+
+import { BADGE_CATEGORY_ORDER } from '@/lib/constants';
+
+import type { BadgeWithEarned } from '@/types';
 
 type AchievementsGridProps = {
   badges: BadgeWithEarned[];

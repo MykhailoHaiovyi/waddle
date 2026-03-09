@@ -4,29 +4,22 @@ import Link from 'next/link';
 
 import { ChevronRight, Trophy } from 'lucide-react';
 
-import { useQueryClient } from '@tanstack/react-query';
-
 import {
-  achievementsKey,
+  achievementsPrefetchConfig,
   useAchievementsPreview,
 } from '@/hooks/use-achievements';
-import { getAchievementsPageData } from '@/lib/actions/achievements';
+import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+
 import { XP_PER_LEVEL } from '@/lib/constants';
 import { BADGES } from '@/lib/constants/achievements';
 
 const TOTAL_BADGES = BADGES.length;
 
 export function AchievementsPreview() {
-  const queryClient = useQueryClient();
+  const getPrefetchProps = useNavPrefetch({
+    achievements: achievementsPrefetchConfig,
+  });
   const { data, isLoading } = useAchievementsPreview();
-
-  const prefetch = () => {
-    queryClient.prefetchQuery({
-      queryKey: achievementsKey,
-      queryFn: getAchievementsPageData,
-      staleTime: 5 * 60 * 1000, // same as useAchievements
-    });
-  };
 
   if (isLoading) {
     return (
@@ -50,7 +43,7 @@ export function AchievementsPreview() {
   return (
     <Link
       href="/achievements"
-      onTouchStart={prefetch}
+      {...getPrefetchProps('achievements')}
       className="block rounded-lg border border-border bg-surface p-4 transition-colors hover:border-teal-border active:bg-surface2"
     >
       {/* Header row */}

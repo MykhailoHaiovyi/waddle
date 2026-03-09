@@ -7,7 +7,7 @@ import { UserPlus } from 'lucide-react';
 
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
 import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
@@ -45,9 +45,12 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
             Based on your stack and goals
           </p>
         </div>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/matches">See all</Link>
-        </Button>
+        <Link
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          href="/matches"
+        >
+          See all
+        </Link>
       </div>
 
       {matches.length === 0 ? (

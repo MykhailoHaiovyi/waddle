@@ -1,7 +1,9 @@
 'use client';
 
 import { Skeleton } from '@/components/ui/skeleton';
+
 import { useAchievements } from '@/hooks/use-achievements';
+
 import { BADGE_CATEGORY_ORDER, BADGES } from '@/lib/constants';
 
 import { AchievementsGrid } from './achievements-grid';

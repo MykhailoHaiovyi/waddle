@@ -7,6 +7,7 @@ import {
 import { auth } from '@/lib/auth';
 import { BADGES } from '@/lib/constants';
 import { db } from '@/lib/db';
+
 import type {
   AchievementsPageData,
   AchievementsPreviewData,
@@ -133,7 +134,8 @@ export async function getAchievementsPageData(): Promise<AchievementsPageData | 
   for (const p of activePartnerships) {
     const days = (now - p.startedAt.getTime()) / (1000 * 60 * 60 * 24);
     if (days >= 90 && !earnedMap.has('veteran')) lazyCheckSlugs.push('veteran');
-    if (days >= 30 && !earnedMap.has('long-haul')) lazyCheckSlugs.push('long-haul');
+    if (days >= 30 && !earnedMap.has('long-haul'))
+      lazyCheckSlugs.push('long-haul');
   }
 
   // ── Lazy-check early-bird ──────────────────────────────────

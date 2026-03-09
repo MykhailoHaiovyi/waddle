@@ -119,7 +119,11 @@ export function MatchCard({
               </Button>
             )}
 
-            <Button variant="ghost" className="hidden" onClick={() => onSkip(match.id)}>
+            <Button
+              variant="ghost"
+              className="hidden"
+              onClick={() => onSkip(match.id)}
+            >
               <X className="mr-1 h-4 w-4" />
               Skip
             </Button>

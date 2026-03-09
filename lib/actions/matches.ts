@@ -39,7 +39,10 @@ export async function getMatches(): Promise<Match[]> {
         where: activeRelationFilter(),
         select: { user1Id: true },
       },
-      sentRequests: { where: { status: 'PENDING' }, select: { receiverId: true, status: true } },
+      sentRequests: {
+        where: { status: 'PENDING' },
+        select: { receiverId: true, status: true },
+      },
     },
   });
 

@@ -188,9 +188,24 @@ export async function acceptRequest(requestId: string) {
       });
 
       await tx.partnership.upsert({
-        where: { user1Id_user2Id: { user1Id: request.senderId, user2Id: request.receiverId } },
-        update: { status: 'ACTIVE', startedAt: new Date(), endedAt: null, requestId },
-        create: { user1Id: request.senderId, user2Id: request.receiverId, requestId, status: 'ACTIVE' },
+        where: {
+          user1Id_user2Id: {
+            user1Id: request.senderId,
+            user2Id: request.receiverId,
+          },
+        },
+        update: {
+          status: 'ACTIVE',
+          startedAt: new Date(),
+          endedAt: null,
+          requestId,
+        },
+        create: {
+          user1Id: request.senderId,
+          user2Id: request.receiverId,
+          requestId,
+          status: 'ACTIVE',
+        },
       });
     });
 

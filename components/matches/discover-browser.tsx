@@ -106,7 +106,11 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
               onConnect={handleConnect}
               onSkip={handleSkip}
               isConnecting={isPending && connectingId === match.id}
-              onSimulateRequest={process.env.NODE_ENV === 'development' ? handleSimulateRequest : undefined}
+              onSimulateRequest={
+                process.env.NODE_ENV === 'development'
+                  ? handleSimulateRequest
+                  : undefined
+              }
             />
           ))}
         </div>

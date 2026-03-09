@@ -1,3 +1,13 @@
+// TODO: notify both users when a partnership is about to expire (e.g. 1 day before the 7-day inactivity threshold).
+// This requires a scheduled job (e.g. Inngest, Trigger.dev) — there is no scheduler in the codebase yet.
+// The job should query ACTIVE partnerships where the last session was 6 days ago and no session exists today,
+// then create notifications for both users:
+// db.notification.createMany({ data: [
+//   { userId: partnership.user1Id, type: 'PARTNERSHIP_EXPIRING', message: 'Your partnership is about to expire! Log a session to keep it alive.' },
+//   { userId: partnership.user2Id, type: 'PARTNERSHIP_EXPIRING', message: 'Your partnership is about to expire! Log a session to keep it alive.' },
+// ]});
+// Note: 'PARTNERSHIP_EXPIRING' must be added to NotificationType in types/index.ts and prisma/schema.prisma
+
 /**
  * Returns a Prisma `where` fragment that matches ACTIVE partnerships for
  * a given user while lazily excluding stale ones (no session in 7 days).

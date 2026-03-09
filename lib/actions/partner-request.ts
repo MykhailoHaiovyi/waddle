@@ -74,6 +74,12 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
 
     await Promise.all([syncIsLooking(senderId), syncIsLooking(receiverId)]);
 
+    // TODO: create notifications for both users (auto-match counts as accepted)
+    // db.notification.createMany({ data: [
+    //   { userId: senderId, type: 'REQUEST_ACCEPTED', message: 'Your partner request was automatically matched!' },
+    //   { userId: receiverId, type: 'REQUEST_ACCEPTED', message: 'You were automatically matched with a new partner!' },
+    // ]});
+
     return { success: true, autoMatched: true };
   }
 
@@ -84,6 +90,10 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     update: { status: 'PENDING', createdAt: new Date() },
     create: { senderId, receiverId, status: 'PENDING' },
   });
+
+  // TODO: notify the receiver that they have a new partner request
+  // db.notification.create({ data: { userId: receiverId, type: 'REQUEST_RECEIVED', message: 'You have a new partner request!' } });
+  // Note: 'REQUEST_RECEIVED' must be added to NotificationType in types/index.ts and prisma/schema.prisma
 
   return { success: true };
 }

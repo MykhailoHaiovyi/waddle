@@ -116,6 +116,11 @@ export async function endPartnership(partnershipId: string) {
       : []),
   ]);
 
+  // TODO: notify the other party that the partnership was ended
+  // const otherUserId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+  // db.notification.create({ data: { userId: otherUserId, type: 'PARTNERSHIP_ENDED', message: '...' } });
+  // Note: 'PARTNERSHIP_ENDED' must be added to NotificationType in types/index.ts and prisma/schema.prisma
+
   await Promise.all([
     syncIsLooking(partnership.user1Id),
     syncIsLooking(partnership.user2Id),
@@ -199,6 +204,12 @@ export async function acceptRequest(requestId: string) {
         data: { isLooking: receiverCount + 1 < request.receiver.maxPartners },
       }),
     ]);
+
+    // TODO: create notifications for both users
+    // db.notification.createMany({ data: [
+    //   { userId: request.senderId, type: 'REQUEST_ACCEPTED', message: 'Your partner request was accepted!' },
+    //   { userId: request.receiverId, type: 'REQUEST_ACCEPTED', message: 'You accepted a new partner request.' },
+    // ]});
 
     return { success: true };
   } catch (err) {

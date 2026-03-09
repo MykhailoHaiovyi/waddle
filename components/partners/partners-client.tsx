@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 
+import { Search } from 'lucide-react';
+
 import { useMyPartners } from '@/hooks/use-my-partners';
 
 import { EmptyPartnerSlot } from './empty-partner-slot';
@@ -29,12 +31,15 @@ export function PartnersClient() {
             <span className="text-text-muted">/ {maxPartners}</span>
           </p>
         </div>
-        <Link
-          href="/matches"
-          className="rounded-lg border border-border px-3 py-1.5 text-sm text-text-dim transition-colors hover:border-teal hover:text-teal"
-        >
-          ⟳ Find more
-        </Link>
+        {emptySlots > 0 && (
+          <Link
+            href="/matches"
+            className="rounded-lg border border-border px-3 py-1.5 text-sm text-text-dim transition-colors hover:border-teal hover:text-teal"
+          >
+            <Search className="mr-1.5 inline h-3.5 w-3.5" />
+            Find more
+          </Link>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

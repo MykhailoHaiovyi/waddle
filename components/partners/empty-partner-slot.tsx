@@ -9,7 +9,7 @@ export function EmptyPartnerSlot() {
       <span className="text-[30px] text-teal opacity-50">◈</span>
       <div>
         <p className="text-[13px] font-semibold text-text-dim">
-          Add a second partner
+          Add a partner
         </p>
         <p className="mt-0.5 text-[11px] text-text-muted">
           Accept a request or browse matches

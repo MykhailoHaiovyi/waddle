@@ -182,13 +182,10 @@ export async function acceptRequest(requestId: string) {
         data: { status: 'ACCEPTED' },
       });
 
-      await tx.partnership.create({
-        data: {
-          user1Id: request.senderId,
-          user2Id: request.receiverId,
-          requestId,
-          status: 'ACTIVE',
-        },
+      await tx.partnership.upsert({
+        where: { user1Id_user2Id: { user1Id: request.senderId, user2Id: request.receiverId } },
+        update: { status: 'ACTIVE', startedAt: new Date(), endedAt: null, requestId },
+        create: { user1Id: request.senderId, user2Id: request.receiverId, requestId, status: 'ACTIVE' },
       });
     });
 

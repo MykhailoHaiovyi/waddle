@@ -13,6 +13,7 @@ import { matchesQueryKey } from '@/hooks/use-matches';
 import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
 
 import { sendRequest } from '@/lib/actions/matches';
+import { simulateIncomingRequest } from '@/lib/actions/partner-request';
 import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';
@@ -63,6 +64,16 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
     setSkippedIds((prev) => new Set(prev).add(id));
   }
 
+  function handleSimulateRequest(senderId: string) {
+    startTransition(async () => {
+      await simulateIncomingRequest(senderId);
+      queryClient.invalidateQueries({ queryKey: requestsQueryKey });
+      queryClient.invalidateQueries({ queryKey: requestCountQueryKey });
+      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
+      queryClient.invalidateQueries({ queryKey: activePartnersQueryKey });
+    });
+  }
+
   function handleConnect(id: string, score: number) {
     setConnectingId(id);
     startTransition(async () => {
@@ -95,6 +106,7 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
               onConnect={handleConnect}
               onSkip={handleSkip}
               isConnecting={isPending && connectingId === match.id}
+              onSimulateRequest={process.env.NODE_ENV === 'development' ? handleSimulateRequest : undefined}
             />
           ))}
         </div>

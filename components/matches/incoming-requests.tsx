@@ -33,13 +33,13 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
   function handleRespond(requestId: string, action: 'ACCEPTED' | 'DECLINED') {
     setRespondingId(requestId);
     startTransition(async () => {
-      if (action === 'ACCEPTED') {
-        await acceptRequest(requestId);
-      } else {
-        await declineRequest(requestId);
-      }
-      setVisibleRequests((prev) => prev.filter((r) => r.id !== requestId));
+      const result =
+        action === 'ACCEPTED'
+          ? await acceptRequest(requestId)
+          : await declineRequest(requestId);
       setRespondingId(null);
+      if ('error' in result) return;
+      setVisibleRequests((prev) => prev.filter((r) => r.id !== requestId));
       invalidate.requests();
       invalidate.matches();
       if (action === 'ACCEPTED') {

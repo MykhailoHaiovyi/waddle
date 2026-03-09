@@ -1,5 +1,6 @@
 'use server';
 
+import { awardBadgesForUser } from '@/lib/actions/achievements';
 import { syncIsLooking } from '@/lib/actions/partner-request';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -86,6 +87,23 @@ export async function updateProfile(data: ProfileData) {
         data: { userId: session.user.id, goal },
       });
     }
+  });
+
+  // ── Award complete-profile badge if applicable ─────────────
+  void awardBadgesForUser(session.user.id, ['complete-profile'], {
+    totalSessions: 0,
+    sessionsByType: {},
+    newStreak: 0,
+    newLevel: 0,
+    firstSessionCreatedAt: null,
+    firstPartnershipStartedAt: null,
+    activePartnershipCount: 0,
+    hasCompleteBio:
+      Boolean(bio?.trim()) &&
+      Boolean(timezone?.trim()) &&
+      Boolean(contactInfo?.trim()),
+    skillCount: skills.length,
+    goalCount: goals.length,
   });
 
   return { success: true };

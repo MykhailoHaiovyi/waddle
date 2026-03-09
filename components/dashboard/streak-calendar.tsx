@@ -45,8 +45,8 @@ export function StreakWidget({ calendar, xp }: StreakWidgetProps) {
         ))}
       </div>
 
-      {/* XP progress */}
-      <div className="flex items-center gap-3">
+      {/* XP progress — hidden on mobile (shown in AchievementsPreview card instead) */}
+      <div className="hidden lg:flex items-center gap-3">
         <div className="flex-1">
           <div className="mb-1.5 flex justify-between text-xs text-text-muted md:text-[11px]">
             <span>XP Progress</span>

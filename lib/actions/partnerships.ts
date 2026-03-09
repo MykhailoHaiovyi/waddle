@@ -1,5 +1,6 @@
 'use server';
 
+import { awardBadgesForUser } from '@/lib/actions/achievements';
 import { syncIsLooking } from '@/lib/actions/partner-request';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -225,6 +226,31 @@ export async function acceptRequest(requestId: string) {
     //   { userId: request.senderId, type: 'REQUEST_ACCEPTED', message: 'Your partner request was accepted!' },
     //   { userId: request.receiverId, type: 'REQUEST_ACCEPTED', message: 'You accepted a new partner request.' },
     // ]});
+
+    // ── Award partnership badges for both users ────────────
+    const partnershipCheckList = ['first-match', 'duo'];
+    const basePartnershipContext = {
+      totalSessions: 0,
+      sessionsByType: {},
+      newStreak: 0,
+      newLevel: 0,
+      firstSessionCreatedAt: null,
+      firstPartnershipStartedAt: null,
+      hasCompleteBio: false,
+      skillCount: 0,
+      goalCount: 0,
+    };
+
+    void Promise.all([
+      awardBadgesForUser(request.senderId, partnershipCheckList, {
+        ...basePartnershipContext,
+        activePartnershipCount: senderCount + 1,
+      }),
+      awardBadgesForUser(request.receiverId, partnershipCheckList, {
+        ...basePartnershipContext,
+        activePartnershipCount: receiverCount + 1,
+      }),
+    ]);
 
     return { success: true };
   } catch (err) {

@@ -4,10 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
 
+import { achievementsKey } from '@/hooks/use-achievements';
 import { useProfile } from '@/hooks/use-profile';
+import { getAchievementsPageData } from '@/lib/actions/achievements';
 
 import { cn, initials } from '@/lib/utils';
 
@@ -23,6 +27,7 @@ interface SidebarProps {
 
 export function Sidebar({ user: sessionUser }: SidebarProps) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const { data: profile } = useProfile();
 
   const user = {
@@ -55,6 +60,17 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
                 ? 'text-teal bg-teal-bg border-teal-border'
                 : 'text-text-muted border-transparent hover:text-[#e4e4e8] hover:bg-surface2',
             )}
+            onMouseEnter={
+              id === 'achievements'
+                ? () => {
+                    queryClient.prefetchQuery({
+                      queryKey: achievementsKey,
+                      queryFn: getAchievementsPageData,
+                      staleTime: 5 * 60 * 1000,
+                    });
+                  }
+                : undefined
+            }
           >
             <Icon className="w-4.5 h-4.5 shrink-0" />
             {label}

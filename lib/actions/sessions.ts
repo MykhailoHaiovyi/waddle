@@ -1,7 +1,9 @@
 'use server';
 
+import type { SessionType } from '@prisma/client';
 import { DateTime } from 'luxon';
 
+import { awardBadgesForUser } from '@/lib/actions/achievements';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activePartnershipFilter } from '@/lib/partnerships';
@@ -138,6 +140,67 @@ export async function logSession(
 
     return pairSession;
   });
+
+  // ── Award badges (fire-and-forget, non-blocking) ───────────
+  void (async () => {
+    const [totalSessions, typeCounts, firstSession, firstPartnership] =
+      await Promise.all([
+        db.pairSession.count({ where: { loggedById: userId } }),
+        db.pairSession.groupBy({
+          by: ['type'],
+          where: { loggedById: userId },
+          _count: { type: true },
+        }),
+        db.pairSession.findFirst({
+          where: { loggedById: userId },
+          orderBy: { createdAt: 'asc' },
+          select: { createdAt: true },
+        }),
+        db.partnership.findFirst({
+          where: {
+            OR: [{ user1Id: userId }, { user2Id: userId }],
+          },
+          orderBy: { startedAt: 'asc' },
+          select: { startedAt: true },
+        }),
+      ]);
+
+    const sessionsByType = Object.fromEntries(
+      typeCounts.map((r) => [r.type, r._count.type]),
+    ) as Partial<Record<SessionType, number>>;
+
+    await awardBadgesForUser(
+      userId,
+      [
+        'first-session',
+        'fast-start',
+        'connected',
+        'dedicated',
+        'centurion',
+        'reviewer',
+        'teacher',
+        'pair-pro',
+        'on-fire',
+        'committed',
+        'unstoppable',
+        'level-5',
+        'level-10',
+        'level-20',
+      ],
+      {
+        totalSessions,
+        sessionsByType,
+        newStreak,
+        newLevel,
+        firstSessionCreatedAt: firstSession?.createdAt ?? null,
+        firstPartnershipStartedAt: firstPartnership?.startedAt ?? null,
+        activePartnershipCount: 0,
+        hasCompleteBio: false,
+        skillCount: 0,
+        goalCount: 0,
+      },
+    );
+  })();
 
   const partner =
     partnership.user1Id === userId ? partnership.user2 : partnership.user1;

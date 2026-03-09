@@ -153,6 +153,33 @@ export type UserBadge = {
   earnedAt: Date;
 };
 
+// ─── Achievements ─────────────────────────────────────────────
+
+export type BadgeWithEarned = {
+  slug: string;
+  name: string;
+  emoji: string;
+  description: string;
+  category: string;
+  earnedAt: string | null; // ISO string, null = not yet earned
+};
+
+export type AchievementsPageData = {
+  badges: BadgeWithEarned[];
+  xp: number;
+  level: number;
+  streak: number;
+  longestStreak: number;
+  totalSessions: number;
+  earnedCount: number;
+};
+
+export type AchievementsPreviewData = {
+  xp: number;
+  level: number;
+  earnedCount: number;
+};
+
 // ─── Profile (shared by server action, hook, and form) ───────
 
 export type ProfileUser = {

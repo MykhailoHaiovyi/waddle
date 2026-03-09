@@ -2,6 +2,10 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 
+import {
+  achievementsKey,
+  achievementsPreviewKey,
+} from '@/hooks/use-achievements';
 import { activePartnersQueryKey } from '@/hooks/use-active-partners';
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
 import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
@@ -17,6 +21,8 @@ export function useInvalidate() {
     queryClient.invalidateQueries({ queryKey: key });
 
   return {
+    achievements: () =>
+      Promise.all([inv(achievementsKey), inv(achievementsPreviewKey)]),
     dashboard: () => inv(dashboardStatsKey),
     sessions: () =>
       Promise.all([inv(sessionsQueryKey), inv(recentSessionsKey)]),

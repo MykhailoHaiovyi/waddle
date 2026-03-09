@@ -5,6 +5,7 @@ import { useSuggestedMatches } from '@/hooks/use-matches';
 import { useRecentSessions } from '@/hooks/use-sessions';
 
 import { ActivityFeed } from './activity-timeline';
+import { AchievementsPreview } from './achievements-preview';
 import { DashboardSkeleton } from './dashboard-skeleton';
 import { StatCard } from './stat-card';
 import { StatusBanner } from './status-banner';
@@ -49,6 +50,11 @@ export function DashboardClient() {
           subtext="Since joining"
           color="text-coral"
         />
+      </div>
+
+      {/* Achievements quick-access — mobile only (sidebar handles desktop) */}
+      <div className="lg:hidden">
+        <AchievementsPreview />
       </div>
 
       {/* Two-column grid: streak+activity (left), matches (right) */}

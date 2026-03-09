@@ -74,6 +74,7 @@ export function LogSessionModal({
     invalidate.partners();
     invalidate.sessions();
     invalidate.dashboard();
+    invalidate.achievements();
     onOpenChange(false);
   };
 

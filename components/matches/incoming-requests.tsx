@@ -44,6 +44,7 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
       invalidate.matches();
       if (action === 'ACCEPTED') {
         invalidate.partners();
+        invalidate.achievements();
       }
     });
   }

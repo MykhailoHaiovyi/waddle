@@ -3,7 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+
 import { cn } from '@/lib/utils';
+
+import { routeQueries } from '@/routes/route-queries';
 
 import { navItems } from './nav-items';
 
@@ -13,6 +17,7 @@ const tabs = navItems.filter(
 
 export function BottomNav() {
   const pathname = usePathname();
+  const getPrefetchProps = useNavPrefetch(routeQueries);
 
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex z-100 pb-[env(safe-area-inset-bottom,0)]">
@@ -26,6 +31,7 @@ export function BottomNav() {
               ? 'text-teal'
               : 'text-text-muted',
           )}
+          {...getPrefetchProps(id)}
         >
           <Icon className="w-5 h-5" />
           <span>{label}</span>

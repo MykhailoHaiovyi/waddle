@@ -7,13 +7,24 @@ import { useQueryClient } from '@tanstack/react-query';
 
 const HOVER_DEBOUNCE_MS = 80;
 
-type PrefetchConfig = {
-  queryKey: readonly unknown[];
-  queryFn: () => Promise<unknown>;
-  staleTime: number;
-};
+export type PrefetchConfig =
+  | {
+      type?: 'query';
+      queryKey: readonly unknown[];
+      queryFn: () => Promise<unknown>;
+      staleTime: number;
+    }
+  | {
+      type: 'infiniteQuery';
+      queryKey: readonly unknown[];
+      queryFn: (ctx: { pageParam: unknown }) => Promise<unknown>;
+      staleTime: number;
+      initialPageParam: unknown;
+    };
 
-export function useNavPrefetch(configs: Record<string, PrefetchConfig>) {
+export function useNavPrefetch(
+  configs: Record<string, PrefetchConfig | PrefetchConfig[]>,
+) {
   const queryClient = useQueryClient();
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
@@ -24,8 +35,10 @@ export function useNavPrefetch(configs: Record<string, PrefetchConfig>) {
   }, []);
 
   return (id: string) => {
-    const config = configs[id];
-    if (!config) return {};
+    const raw = configs[id];
+    if (!raw) return {};
+
+    const configList = Array.isArray(raw) ? raw : [raw];
 
     const clear = () => {
       const t = timers.current[id];
@@ -35,26 +48,32 @@ export function useNavPrefetch(configs: Record<string, PrefetchConfig>) {
       delete timers.current[id];
     };
 
-    const shouldPrefetch = () => {
-      const state = queryClient.getQueryState(config.queryKey);
-
-      if (!state) return true;
-
-      if (state.fetchStatus === 'fetching') return false;
-
-      const age = Date.now() - state.dataUpdatedAt;
-
-      return age > config.staleTime;
-    };
-
     const doPrefetch = () => {
-      if (!shouldPrefetch()) return;
+      for (const cfg of configList) {
+        const state = queryClient.getQueryState(cfg.queryKey);
 
-      void queryClient.prefetchQuery({
-        queryKey: config.queryKey,
-        queryFn: config.queryFn,
-        staleTime: config.staleTime,
-      });
+        if (state?.fetchStatus === 'fetching') continue;
+
+        const age = state
+          ? Date.now() - state.dataUpdatedAt
+          : Number.POSITIVE_INFINITY;
+        if (age <= cfg.staleTime) continue;
+
+        if (cfg.type === 'infiniteQuery') {
+          void queryClient.prefetchInfiniteQuery({
+            queryKey: cfg.queryKey,
+            queryFn: cfg.queryFn,
+            staleTime: cfg.staleTime,
+            initialPageParam: cfg.initialPageParam,
+          });
+        } else {
+          void queryClient.prefetchQuery({
+            queryKey: cfg.queryKey,
+            queryFn: cfg.queryFn,
+            staleTime: cfg.staleTime,
+          });
+        }
+      }
     };
 
     const handlePointerEnter = () => {

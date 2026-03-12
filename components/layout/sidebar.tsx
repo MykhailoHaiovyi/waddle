@@ -7,11 +7,12 @@ import { usePathname } from 'next/navigation';
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
 
-import { achievementsPrefetchConfig } from '@/hooks/use-achievements';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { useProfile } from '@/hooks/use-profile';
 
 import { cn, initials } from '@/lib/utils';
+
+import { routeQueries } from '@/routes/route-queries';
 
 import { navItems } from './nav-items';
 
@@ -25,9 +26,7 @@ interface SidebarProps {
 
 export function Sidebar({ user: sessionUser }: SidebarProps) {
   const pathname = usePathname();
-  const getPrefetchProps = useNavPrefetch({
-    achievements: achievementsPrefetchConfig,
-  });
+  const getPrefetchProps = useNavPrefetch(routeQueries);
   const { data: profile } = useProfile();
 
   const user = {

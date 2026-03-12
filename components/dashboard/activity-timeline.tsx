@@ -6,6 +6,9 @@ import { DateTime } from 'luxon';
 
 import { buttonVariants } from '@/components/ui/button';
 
+import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+import { sessionsPrefetchConfig } from '@/hooks/use-sessions';
+
 import type { SessionRow } from '@/types/sessions';
 
 const SESSION_TYPE_LABELS: Record<string, string> = {
@@ -25,6 +28,10 @@ function formatRelativeTime(isoDate: string): string {
 }
 
 export function ActivityFeed({ sessions }: ActivityFeedProps) {
+  const getPrefetchProps = useNavPrefetch({
+    sessions: sessionsPrefetchConfig,
+  });
+
   return (
     <div>
       <div className="mb-3.5 flex items-center justify-between">
@@ -32,6 +39,7 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
         <Link
           className={buttonVariants({ variant: 'outline', size: 'sm' })}
           href="/sessions"
+          {...getPrefetchProps('sessions')}
         >
           See all
         </Link>

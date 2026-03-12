@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { userAchievementsPrefetchConfig } from '@/hooks/use-user-achievements';
 
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+
 type Props = {
   targetUserId: string;
   targetUserName: string;
@@ -25,18 +27,27 @@ export function AchievementsButton({ targetUserId, targetUserName }: Props) {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-8 cursor-pointer text-text-muted hover:text-background"
-        onPointerEnter={handlers.onPointerEnter}
-        onPointerLeave={handlers.onPointerLeave as React.PointerEventHandler}
-        onPointerDown={handlers.onPointerDown}
-        onClick={() => setOpen(true)}
-        aria-label={`View ${targetUserName}'s achievements`}
-      >
-        <Trophy className="size-4" />
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-8 cursor-pointer text-text-muted hover:text-background"
+            onPointerEnter={handlers.onPointerEnter}
+            onPointerLeave={
+              handlers.onPointerLeave as React.PointerEventHandler
+            }
+            onPointerDown={handlers.onPointerDown}
+            onClick={() => setOpen(true)}
+            aria-label={`View ${targetUserName}'s achievements`}
+          >
+            <Trophy className="size-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>Show achievements</p>
+        </TooltipContent>
+      </Tooltip>
 
       {open && (
         <AchievementsModal

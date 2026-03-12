@@ -6,6 +6,7 @@ import { Trophy } from 'lucide-react';
 
 import { AchievementsModal } from '@/components/achievements/achievements-modal';
 import { Button } from '@/components/ui/button';
+
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { userAchievementsPrefetchConfig } from '@/hooks/use-user-achievements';
 

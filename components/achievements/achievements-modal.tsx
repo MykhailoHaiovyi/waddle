@@ -107,13 +107,17 @@ export function AchievementsModal({
             </div>
 
             {/* Divider — stretches to full content height via min-h-full on parent */}
-            {compare && <div className="hidden w-px shrink-0 bg-border sm:block" />}
+            {compare && (
+              <div className="hidden w-px shrink-0 bg-border sm:block" />
+            )}
 
             {/* Right column — current user (desktop only; mobile uses tab) */}
             {compare && (
               <div
                 className={cn(
-                  activeTab === 'mine' ? 'block flex-1 sm:block' : 'hidden sm:block',
+                  activeTab === 'mine'
+                    ? 'block flex-1 sm:block'
+                    : 'hidden sm:block',
                   'flex-1',
                 )}
               >

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 
 import { VirtualizedSelect } from '@/components/shared/virtualized-select';
@@ -21,8 +20,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
-import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
-import { profileQueryKey } from '@/hooks/use-profile';
+import { useInvalidate } from '@/hooks/use-invalidate';
 
 import { updateProfile } from '@/lib/actions/profile';
 import {
@@ -40,7 +38,7 @@ import { profileSchema } from '@/lib/validations/profile';
 import type { ProfileUser } from '@/types';
 
 export function ProfileForm({ user }: { user: ProfileUser }) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidate();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{
     type: 'success' | 'error';
@@ -94,9 +92,9 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       });
     } else {
       setMessage({ type: 'success', text: 'Profile saved!' });
-      queryClient.invalidateQueries({ queryKey: profileQueryKey });
-      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
-      queryClient.invalidateQueries({ queryKey: suggestedMatchesKey });
+      invalidate.profile();
+      invalidate.matches();
+      invalidate.achievements();
     }
   };
 

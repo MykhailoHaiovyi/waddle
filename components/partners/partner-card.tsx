@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 
+import { AchievementsButton } from '@/components/achievements/achievements-button';
 import { OnlineDot } from '@/components/shared/online-dot';
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -41,6 +42,8 @@ export function PartnerCard({ data }: PartnerCardProps) {
       const result = await endPartnership(partnershipId);
       if (!('error' in result)) {
         invalidate.partners();
+        invalidate.matches();
+        invalidate.dashboard();
       }
       setShowEndDialog(false);
     });
@@ -71,9 +74,15 @@ export function PartnerCard({ data }: PartnerCardProps) {
               </p>
             </div>
           </div>
-          <span className="text-[17px] font-bold text-teal shrink-0">
-            {matchScore}%
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <AchievementsButton
+              targetUserId={partner.id}
+              targetUserName={partner.name ?? 'Partner'}
+            />
+            <span className="text-[17px] font-bold text-teal">
+              {matchScore}%
+            </span>
+          </div>
         </div>
 
         {/* Online status */}

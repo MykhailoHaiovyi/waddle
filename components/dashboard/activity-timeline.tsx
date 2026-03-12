@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { DateTime } from 'luxon';
 
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 
 import type { SessionRow } from '@/types/sessions';
 
@@ -29,9 +29,12 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
     <div>
       <div className="mb-3.5 flex items-center justify-between">
         <h3 className="font-bold md:text-sm">Recent Activity</h3>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/sessions">See all</Link>
-        </Button>
+        <Link
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          href="/sessions"
+        >
+          See all
+        </Link>
       </div>
 
       <div className="rounded-lg border border-border bg-surface p-4">

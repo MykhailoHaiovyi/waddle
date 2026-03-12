@@ -6,6 +6,20 @@ import { computeMatchScore } from '@/lib/matching';
 
 import type { Match } from '@/types';
 
+function activeRelationFilter() {
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  return {
+    status: 'ACTIVE' as const,
+    NOT: {
+      AND: [
+        { startedAt: { lte: sevenDaysAgo } },
+        { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
+      ],
+    },
+  };
+}
+
 export async function getMatches(): Promise<Match[]> {
   const session = await auth();
   if (!session?.user?.id) return [];
@@ -17,9 +31,18 @@ export async function getMatches(): Promise<Match[]> {
     include: {
       skills: true,
       goals: true,
-      partnerships1: { where: { endedAt: null }, select: { user2Id: true } },
-      partnerships2: { where: { endedAt: null }, select: { user1Id: true } },
-      sentRequests: { select: { receiverId: true, status: true } },
+      partnerships1: {
+        where: activeRelationFilter(),
+        select: { user2Id: true },
+      },
+      partnerships2: {
+        where: activeRelationFilter(),
+        select: { user1Id: true },
+      },
+      sentRequests: {
+        where: { status: 'PENDING' },
+        select: { receiverId: true, status: true },
+      },
     },
   });
 
@@ -74,4 +97,43 @@ export async function getMatches(): Promise<Match[]> {
 
   // Serialize dates for client component
   return JSON.parse(JSON.stringify(matches)) as Match[];
+}
+
+export async function sendRequest(receiverId: string, score: number) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: 'Unauthorized' };
+
+  const senderId = session.user.id;
+
+  if (senderId === receiverId) {
+    return { error: 'Cannot send a request to yourself' };
+  }
+
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+  const receiverActiveCount = await db.partnership.count({
+    where: {
+      status: 'ACTIVE',
+      OR: [{ user1Id: receiverId }, { user2Id: receiverId }],
+      NOT: {
+        AND: [
+          { startedAt: { lte: sevenDaysAgo } },
+          { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
+        ],
+      },
+    },
+  });
+
+  if (receiverActiveCount >= 2) {
+    return { error: 'This user already has 2 active partners' };
+  }
+
+  await db.partnerRequest.upsert({
+    where: { senderId_receiverId: { senderId, receiverId } },
+    update: { status: 'PENDING', score, createdAt: new Date() },
+    create: { senderId, receiverId, score, status: 'PENDING' },
+  });
+
+  return { success: true };
 }

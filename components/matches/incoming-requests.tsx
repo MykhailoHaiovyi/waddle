@@ -2,20 +2,18 @@
 
 import { useState, useTransition } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
 import { Check, X } from 'lucide-react';
 
+import { AchievementsButton } from '@/components/achievements/achievements-button';
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
-import { activePartnersQueryKey } from '@/hooks/use-active-partners';
-import { matchesQueryKey } from '@/hooks/use-matches';
-import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
+import { useInvalidate } from '@/hooks/use-invalidate';
 
-import { respondToRequest } from '@/lib/actions/partner-request';
+import { acceptRequest, declineRequest } from '@/lib/actions/partnerships';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import { initials } from '@/lib/utils';
 
@@ -26,7 +24,7 @@ type IncomingRequestsProps = {
 };
 
 export function IncomingRequests({ requests }: IncomingRequestsProps) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidate();
   const [visibleRequests, setVisibleRequests] = useState(requests);
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -36,14 +34,18 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
   function handleRespond(requestId: string, action: 'ACCEPTED' | 'DECLINED') {
     setRespondingId(requestId);
     startTransition(async () => {
-      await respondToRequest(requestId, action);
-      setVisibleRequests((prev) => prev.filter((r) => r.id !== requestId));
+      const result =
+        action === 'ACCEPTED'
+          ? await acceptRequest(requestId)
+          : await declineRequest(requestId);
       setRespondingId(null);
-      queryClient.invalidateQueries({ queryKey: requestsQueryKey });
-      queryClient.invalidateQueries({ queryKey: requestCountQueryKey });
-      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
+      if ('error' in result) return;
+      setVisibleRequests((prev) => prev.filter((r) => r.id !== requestId));
+      invalidate.requests();
+      invalidate.matches();
       if (action === 'ACCEPTED') {
-        queryClient.invalidateQueries({ queryKey: activePartnersQueryKey });
+        invalidate.partners();
+        invalidate.achievements();
       }
     });
   }
@@ -85,9 +87,15 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
                   </div>
                 </div>
 
-                <span className="text-2xl font-bold text-teal">
-                  {req.matchScore}%
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <AchievementsButton
+                    targetUserId={sender.id}
+                    targetUserName={sender.name ?? 'User'}
+                  />
+                  <span className="text-2xl font-bold text-teal">
+                    {req.matchScore}%
+                  </span>
+                </div>
               </div>
 
               {/* Skills */}

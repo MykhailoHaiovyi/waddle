@@ -1,6 +1,7 @@
+import type { SessionType } from '@prisma/client';
 import { DateTime } from 'luxon';
 
-import { xpToLevel } from '@/lib/constants';
+import { XP_PER_MINUTE, XP_VALUES, xpToLevel } from '@/lib/constants';
 
 export type GamificationInput = {
   currentXp: number;
@@ -9,6 +10,7 @@ export type GamificationInput = {
   lastActiveAt: Date | null;
   timezone: string | null;
   durationMins: number;
+  type: SessionType;
 };
 
 export type GamificationResult = {
@@ -21,10 +23,17 @@ export type GamificationResult = {
 
 /**
  * Calculate XP earned from a session.
- * 1 XP per minute of session duration.
+ * time * XP_PER_MINUTE + flat XP bonus for the session type.
+ * Future: we can also factor in the rating here for extra XP!
  */
-export function calculateXpEarned(durationMins: number): number {
-  return durationMins;
+export function calculateXpEarned(
+  durationMins: number,
+  type: SessionType,
+): number {
+  const timeXp = Math.sqrt(durationMins) * XP_PER_MINUTE[type];
+  const typeXp = XP_VALUES[type] ?? 0;
+
+  return Math.round(typeXp + timeXp);
 }
 
 /**
@@ -56,7 +65,7 @@ export function calculateStreak(
 export function computeSessionGamification(
   input: GamificationInput,
 ): GamificationResult {
-  const xpEarned = calculateXpEarned(input.durationMins);
+  const xpEarned = calculateXpEarned(input.durationMins, input.type);
   const newXp = input.currentXp + xpEarned;
   const newLevel = xpToLevel(newXp);
   const newStreak = calculateStreak(

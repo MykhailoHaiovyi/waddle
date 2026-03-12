@@ -1,6 +1,7 @@
 import type {
   ExperienceLevel,
   GoalType,
+  PartnershipStatus,
   RequestStatus,
   SessionType,
 } from "@prisma/client";
@@ -109,6 +110,8 @@ export type Partnership = {
   id: string;
   user1Id: string;
   user2Id: string;
+  status: PartnershipStatus;
+  requestId: string | null;
   startedAt: Date;
   endedAt: Date | null;
 };
@@ -148,6 +151,33 @@ export type Badge = {
 export type UserBadge = {
   badge: Badge;
   earnedAt: Date;
+};
+
+// ─── Achievements ─────────────────────────────────────────────
+
+export type BadgeWithEarned = {
+  slug: string;
+  name: string;
+  emoji: string;
+  description: string;
+  category: string;
+  earnedAt: string | null; // ISO string, null = not yet earned
+};
+
+export type AchievementsPageData = {
+  badges: BadgeWithEarned[];
+  xp: number;
+  level: number;
+  streak: number;
+  longestStreak: number;
+  totalSessions: number;
+  earnedCount: number;
+};
+
+export type AchievementsPreviewData = {
+  xp: number;
+  level: number;
+  earnedCount: number;
 };
 
 // ─── Profile (shared by server action, hook, and form) ───────

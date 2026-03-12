@@ -7,16 +7,30 @@ import { computeMatchScore } from '@/lib/matching';
 import type { IncomingRequest } from '@/types';
 
 export async function syncIsLooking(userId: string): Promise<void> {
-  const user = await db.user.findUnique({
-    where: { id: userId },
-    select: {
-      maxPartners: true,
-      _count: { select: { partnerships1: true, partnerships2: true } },
-    },
-  });
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+  const [user, count] = await Promise.all([
+    db.user.findUnique({
+      where: { id: userId },
+      select: { maxPartners: true },
+    }),
+    db.partnership.count({
+      where: {
+        status: 'ACTIVE',
+        OR: [{ user1Id: userId }, { user2Id: userId }],
+        NOT: {
+          AND: [
+            { startedAt: { lte: sevenDaysAgo } },
+            { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
+          ],
+        },
+      },
+    }),
+  ]);
+
   if (!user) return;
 
-  const count = user._count.partnerships1 + user._count.partnerships2;
   await db.user.update({
     where: { id: userId },
     data: { isLooking: count < user.maxPartners },
@@ -54,10 +68,17 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
       data: {
         user1Id: reverseRequest.senderId,
         user2Id: reverseRequest.receiverId,
+        status: 'ACTIVE',
       },
     });
 
     await Promise.all([syncIsLooking(senderId), syncIsLooking(receiverId)]);
+
+    // TODO: create notifications for both users (auto-match counts as accepted)
+    // db.notification.createMany({ data: [
+    //   { userId: senderId, type: 'REQUEST_ACCEPTED', message: 'Your partner request was automatically matched!' },
+    //   { userId: receiverId, type: 'REQUEST_ACCEPTED', message: 'You were automatically matched with a new partner!' },
+    // ]});
 
     return { success: true, autoMatched: true };
   }
@@ -69,6 +90,10 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     update: { status: 'PENDING', createdAt: new Date() },
     create: { senderId, receiverId, status: 'PENDING' },
   });
+
+  // TODO: notify the receiver that they have a new partner request
+  // db.notification.create({ data: { userId: receiverId, type: 'REQUEST_RECEIVED', message: 'You have a new partner request!' } });
+  // Note: 'REQUEST_RECEIVED' must be added to NotificationType in types/index.ts and prisma/schema.prisma
 
   return { success: true };
 }
@@ -206,6 +231,8 @@ export async function respondToRequest(
         data: {
           user1Id: request.senderId,
           user2Id: request.receiverId,
+          requestId,
+          status: 'ACTIVE',
         },
       });
 

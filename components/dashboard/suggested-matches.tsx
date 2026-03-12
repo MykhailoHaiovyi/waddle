@@ -7,12 +7,12 @@ import { UserPlus } from 'lucide-react';
 
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { suggestedMatchesKey } from '@/hooks/use-matches';
+import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
 
-import { sendPartnerRequest } from '@/lib/actions/partner-request';
+import { sendRequest } from '@/lib/actions/matches';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import { initials } from '@/lib/utils';
 
@@ -26,10 +26,12 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
   const queryClient = useQueryClient();
 
   const connectMutation = useMutation({
-    mutationFn: sendPartnerRequest,
+    mutationFn: ({ id, score }: { id: string; score: number }) =>
+      sendRequest(id, score),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: suggestedMatchesKey });
       queryClient.invalidateQueries({ queryKey: dashboardStatsKey });
+      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
     },
   });
 
@@ -43,9 +45,12 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
             Based on your stack and goals
           </p>
         </div>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/matches">See all</Link>
-        </Button>
+        <Link
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          href="/matches"
+        >
+          See all
+        </Link>
       </div>
 
       {matches.length === 0 ? (
@@ -116,7 +121,10 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
                     }
                     onClick={(e) => {
                       e.stopPropagation();
-                      connectMutation.mutate(match.id);
+                      connectMutation.mutate({
+                        id: match.id,
+                        score: match.matchScore,
+                      });
                     }}
                   >
                     <UserPlus className="mr-1 h-3.5 w-3.5" />

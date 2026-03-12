@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 
 import { Check, X } from 'lucide-react';
 
+import { AchievementsButton } from '@/components/achievements/achievements-button';
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -86,9 +87,15 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
                   </div>
                 </div>
 
-                <span className="text-2xl font-bold text-teal">
-                  {req.matchScore}%
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <AchievementsButton
+                    targetUserId={sender.id}
+                    targetUserName={sender.name ?? 'User'}
+                  />
+                  <span className="text-2xl font-bold text-teal">
+                    {req.matchScore}%
+                  </span>
+                </div>
               </div>
 
               {/* Skills */}

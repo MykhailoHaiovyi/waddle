@@ -12,6 +12,7 @@ import {
 type NavItem = {
   id: string;
   href: string;
+  activePrefix?: string;
   label: string;
   icon: LucideIcon;
 };
@@ -26,6 +27,7 @@ export const navItems: NavItem[] = [
   {
     id: 'discover',
     href: '/matches/discover',
+    activePrefix: '/matches',
     label: 'Find Match',
     icon: Search,
   },

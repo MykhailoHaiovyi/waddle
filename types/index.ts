@@ -63,11 +63,13 @@ export type PairSessionWithUser = PairSession & {
 // ─── Notification ─────────────────────────────────────────────
 
 export type NotificationType =
-  | "NEW_MATCH"
+  | "REQUEST_SENT"
   | "REQUEST_ACCEPTED"
   | "REQUEST_DECLINED"
-  | "STREAK"
-  | "BADGE";
+  | "PARTNERSHIP_ENDED"
+  | "SESSION_LOGGED"
+  | "BADGE_EARNED"
+  | "STREAK_NUDGE";
 
 export type Notification = {
   id: string;
@@ -75,7 +77,8 @@ export type Notification = {
   type: NotificationType;
   message: string;
   read: boolean;
-  createdAt: Date;
+  relatedId: string | null;
+  createdAt: string;
 };
 
 // ─── My Partners page ─────────────────────────────────────────

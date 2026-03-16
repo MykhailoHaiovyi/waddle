@@ -3,6 +3,7 @@
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
+import { createNotification } from '@/lib/notifications';
 
 import type { IncomingRequest } from '@/types';
 
@@ -42,6 +43,13 @@ export async function syncIsLooking(userId: string): Promise<void> {
  * If a reverse pending request exists, auto-matches both users.
  */
 async function createPartnerRequest(senderId: string, receiverId: string) {
+  const [senderUser, receiverUser] = await Promise.all([
+    db.user.findUnique({ where: { id: senderId }, select: { name: true } }),
+    db.user.findUnique({ where: { id: receiverId }, select: { name: true } }),
+  ]);
+  const senderName = senderUser?.name ?? 'Someone';
+  const receiverName = receiverUser?.name ?? 'Someone';
+
   // Check if the receiver already sent a pending request → auto-match
   const reverseRequest = await db.partnerRequest.findUnique({
     where: {
@@ -64,7 +72,7 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
       create: { senderId, receiverId, status: 'ACCEPTED' },
     });
 
-    await db.partnership.create({
+    const newPartnership = await db.partnership.create({
       data: {
         user1Id: reverseRequest.senderId,
         user2Id: reverseRequest.receiverId,
@@ -73,17 +81,25 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     });
 
     await Promise.all([syncIsLooking(senderId), syncIsLooking(receiverId)]);
-
-    // TODO: create notifications for both users (auto-match counts as accepted)
-    // db.notification.createMany({ data: [
-    //   { userId: senderId, type: 'REQUEST_ACCEPTED', message: 'Your partner request was automatically matched!' },
-    //   { userId: receiverId, type: 'REQUEST_ACCEPTED', message: 'You were automatically matched with a new partner!' },
-    // ]});
+    await Promise.all([
+      createNotification(
+        senderId,
+        'REQUEST_ACCEPTED',
+        `You were automatically matched with ${receiverName}!`,
+        newPartnership.id,
+      ),
+      createNotification(
+        receiverId,
+        'REQUEST_ACCEPTED',
+        `You were automatically matched with ${senderName}!`,
+        newPartnership.id,
+      ),
+    ]);
 
     return { success: true, autoMatched: true };
   }
 
-  await db.partnerRequest.upsert({
+  const newRequest = await db.partnerRequest.upsert({
     where: {
       senderId_receiverId: { senderId, receiverId },
     },
@@ -91,9 +107,12 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     create: { senderId, receiverId, status: 'PENDING' },
   });
 
-  // TODO: notify the receiver that they have a new partner request
-  // db.notification.create({ data: { userId: receiverId, type: 'REQUEST_RECEIVED', message: 'You have a new partner request!' } });
-  // Note: 'REQUEST_RECEIVED' must be added to NotificationType in types/index.ts and prisma/schema.prisma
+  await createNotification(
+    receiverId,
+    'REQUEST_SENT',
+    `${senderName} wants to pair with you`,
+    newRequest?.id,
+  );
 
   return { success: true };
 }
@@ -227,19 +246,46 @@ export async function respondToRequest(
     });
 
     if (action === 'ACCEPTED') {
-      await db.partnership.create({
-        data: {
-          user1Id: request.senderId,
-          user2Id: request.receiverId,
-          requestId,
-          status: 'ACTIVE',
-        },
-      });
+      const [newPartnership, , acceptorUser] = await Promise.all([
+        db.partnership.create({
+          data: {
+            user1Id: request.senderId,
+            user2Id: request.receiverId,
+            requestId,
+            status: 'ACTIVE',
+          },
+        }),
+        db.user.findUnique({
+          where: { id: request.senderId },
+          select: { name: true },
+        }),
+        db.user.findUnique({
+          where: { id: request.receiverId },
+          select: { name: true },
+        }),
+      ]);
 
       await Promise.all([
         syncIsLooking(request.senderId),
         syncIsLooking(request.receiverId),
       ]);
+
+      await createNotification(
+        request.senderId,
+        'REQUEST_ACCEPTED',
+        `${acceptorUser?.name ?? 'Someone'} accepted your partner request!`,
+        newPartnership.id,
+      );
+    } else {
+      const receiverUser = await db.user.findUnique({
+        where: { id: request.receiverId },
+        select: { name: true },
+      });
+      await createNotification(
+        request.senderId,
+        'REQUEST_DECLINED',
+        `${receiverUser?.name ?? 'Someone'} declined your partner request.`,
+      );
     }
 
     return { success: true };

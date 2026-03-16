@@ -223,12 +223,23 @@ model UserBadge {
 
 // ─── Notifications ────────────────────────────────────────────
 
+enum NotificationType {
+  REQUEST_SENT
+  REQUEST_ACCEPTED
+  REQUEST_DECLINED
+  PARTNERSHIP_ENDED
+  SESSION_LOGGED
+  BADGE_EARNED
+  STREAK_NUDGE
+}
+
 model Notification {
-  id        String   @id @default(cuid())
+  id        String           @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String   // "NEW_MATCH" | "REQUEST_ACCEPTED" | "STREAK" | "BADGE"
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
   message   String
-  read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  read      Boolean          @default(false)
+  relatedId String?          // partnershipId, requestId, or badgeId depending on type
+  createdAt DateTime         @default(now())
 }

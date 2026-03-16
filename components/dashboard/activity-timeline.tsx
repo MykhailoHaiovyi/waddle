@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 
-import { DateTime } from 'luxon';
-
 import { buttonVariants } from '@/components/ui/button';
 
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { sessionsPrefetchConfig } from '@/hooks/use-sessions';
+
+import { formatRelativeTime } from '@/lib/utils';
 
 import type { SessionRow } from '@/types/sessions';
 
@@ -21,11 +21,6 @@ const SESSION_TYPE_LABELS: Record<string, string> = {
 type ActivityFeedProps = {
   sessions: SessionRow[];
 };
-
-function formatRelativeTime(isoDate: string): string {
-  const dt = DateTime.fromISO(isoDate);
-  return dt.toRelative() ?? dt.toFormat('MMM d');
-}
 
 export function ActivityFeed({ sessions }: ActivityFeedProps) {
   const getPrefetchProps = useNavPrefetch({

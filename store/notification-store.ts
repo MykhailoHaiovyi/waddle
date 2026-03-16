@@ -13,7 +13,7 @@ let subscribedUserId: string | null = null;
 interface NotificationStore {
   optimisticAllRead: boolean;
   setOptimisticAllRead: (v: boolean) => void;
-  subscribeRealtime: (userId: string, onInsert: (n: Notification) => void) => void;
+  subscribeRealtime: (userId: string, accessToken: string | undefined, onInsert: (n: Notification) => void) => Promise<void>;
   unsubscribeRealtime: () => void;
 }
 
@@ -21,22 +21,33 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
   optimisticAllRead: false,
   setOptimisticAllRead: (v) => set({ optimisticAllRead: v }),
 
-  subscribeRealtime: (userId, onInsert) => {
-    if (subscribedUserId === userId) return;
+  subscribeRealtime: (userId, accessToken, onInsert) => {
+    if (subscribedUserId === userId) return Promise.resolve();
+    subscribedUserId = userId;
 
     if (activeChannel) {
       supabase.removeChannel(activeChannel);
+      activeChannel = null;
+    }
+
+    // setAuth stores the token synchronously — do not await, otherwise the
+    // WebSocket reconnects before the channel is created and causes a mismatch error
+    if (accessToken) {
+      supabase.realtime.setAuth(accessToken);
     }
 
     activeChannel = supabase
       .channel(`notifications:${userId}`)
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'Notification' },
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'Notification',
+          filter: `userId=eq.${userId}`,
+        },
         (payload) => {
-          const n = payload.new as Notification;
-          if (n.userId !== userId) return;
-          onInsert(n);
+          onInsert(payload.new as Notification);
         },
       )
       .subscribe((status, err) => {
@@ -45,7 +56,7 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
         }
       });
 
-    subscribedUserId = userId;
+    return Promise.resolve();
   },
 
   unsubscribeRealtime: () => {

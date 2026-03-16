@@ -39,7 +39,7 @@ export function useNotifications() {
       return;
     }
 
-    subscribeRealtime(session.user.id, (notification) => {
+    subscribeRealtime(session.user.id, session.user.supabaseAccessToken, (notification) => {
       queryClient.setQueryData(
         notificationsQueryKey,
         (old: Notification[] = []) => [notification, ...old],

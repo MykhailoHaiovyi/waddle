@@ -5,6 +5,7 @@ declare module 'next-auth' {
     user: {
       id: string;
       onboardingCompleted: boolean;
+      supabaseAccessToken?: string;
     } & DefaultSession['user'];
   }
 }

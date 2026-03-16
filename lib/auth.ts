@@ -1,8 +1,20 @@
+import { createHmac } from 'node:crypto';
+
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import NextAuth from 'next-auth';
 
 import { authConfig } from '@/lib/auth.config';
 import { db } from '@/lib/db';
+
+function makeSupabaseJWT(userId: string, secret: string): string {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(
+    JSON.stringify({ sub: userId, role: 'authenticated', iat: now, exp: now + 3600 }),
+  ).toString('base64url');
+  const sig = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${sig}`;
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -18,6 +30,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // biome-ignore lint/suspicious/noExplicitAny: user type from Auth.js omits custom fields
       session.user.onboardingCompleted =
         (user as any).onboardingCompleted ?? false;
+
+      const secret = process.env.SUPABASE_JWT_SECRET;
+      if (secret) {
+        session.user.supabaseAccessToken = makeSupabaseJWT(user.id, secret);
+      }
+
       return session;
     },
   },

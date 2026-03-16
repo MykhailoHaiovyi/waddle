@@ -18,7 +18,7 @@ export async function completeOnboarding(data: OnboardingData) {
     return { error: parsed.error.issues[0]?.message ?? 'Invalid data' };
   }
 
-  const { skills, goals, timezone } = parsed.data;
+  const { skills, goals, experience, timezone, contactInfo } = parsed.data;
 
   await db.$transaction(async (tx) => {
     // Upsert skills and link to user
@@ -47,10 +47,10 @@ export async function completeOnboarding(data: OnboardingData) {
       });
     }
 
-    // Update timezone and mark onboarding complete
+    // Update user fields and mark onboarding complete
     await tx.user.update({
       where: { id: session.user.id },
-      data: { timezone, onboardingCompleted: true },
+      data: { experience, timezone, contactInfo, onboardingCompleted: true },
     });
   });
 

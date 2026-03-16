@@ -195,6 +195,8 @@ export type ProfileUser = {
   contactInfo: string | null;
   isLooking: boolean;
   xp: number;
+  maxPartners: number;
+  activePartnersCount: number;
   skills: Array<{ skill: { name: string } }>;
   goals: Array<{ goal: string }>;
   accounts: Array<{ provider: string; providerAccountId: string }>;

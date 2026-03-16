@@ -24,6 +24,7 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
         lastActiveAt: true,
         isLooking: true,
         timezone: true,
+        maxPartners: true,
       },
     }),
     db.pairSession.count({ where: { loggedById: me } }),
@@ -88,6 +89,7 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
     xpToNextLevel: 1000 - (user.xp % 1000),
     totalSessions: sessionCount,
     activePartners: partnerCount,
+    maxPartners: user.maxPartners,
     calendar,
   };
 }

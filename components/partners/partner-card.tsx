@@ -6,6 +6,7 @@ import { AchievementsButton } from '@/components/achievements/achievements-butto
 import { OnlineDot } from '@/components/shared/online-dot';
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 import { useInvalidate } from '@/hooks/use-invalidate';
@@ -156,22 +157,18 @@ export function PartnerCard({ data }: PartnerCardProps) {
         <Separator />
 
         {/* Footer actions */}
-        <div className="flex gap-2 p-4">
-          <button
-            type="button"
-            onClick={() => setShowModal(true)}
-            className="flex-1 cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-          >
+        <div className="flex gap-2 p-4 items-center">
+          <Button onClick={() => setShowModal(true)} className="flex-1">
             Log Session
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => setShowEndDialog(true)}
             disabled={isPending}
-            className="cursor-pointer rounded-lg border border-danger/40 bg-danger-bg px-4 py-2 text-sm font-semibold text-danger transition-opacity hover:border-danger/70 disabled:opacity-50"
+            className="border-danger/40 bg-danger-bg text-danger hover:border-danger/70 hover:bg-danger-bg hover:text-danger"
           >
             {isPending ? '...' : 'End'}
-          </button>
+          </Button>
         </div>
       </div>
 

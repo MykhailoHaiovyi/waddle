@@ -13,9 +13,16 @@ import type { DashboardStats } from '@/types/dashboard';
 
 type StatusBannerProps = {
   isLooking: boolean;
+  activePartners: number;
+  maxPartners: number;
 };
 
-export function StatusBanner({ isLooking }: StatusBannerProps) {
+export function StatusBanner({
+  isLooking,
+  activePartners,
+  maxPartners,
+}: StatusBannerProps) {
+  const atLimit = activePartners >= maxPartners;
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
@@ -60,17 +67,24 @@ export function StatusBanner({ isLooking }: StatusBannerProps) {
         <p className="text-sm font-semibold">
           {isLooking ? 'Actively looking for a partner' : 'Not looking'}
         </p>
-        {isLooking && (
-          <p className="mt-0.5 text-xs text-text-muted">
-            Potential matches found this week
-          </p>
-        )}
+        <p className="mt-0.5 text-xs text-text-muted">
+          {isLooking
+            ? 'Potential matches found this week'
+            : atLimit
+              ? `Partner limit reached (${maxPartners}/${maxPartners})`
+              : null}
+        </p>
       </div>
 
       <Switch
         checked={isLooking}
         onCheckedChange={() => mutation.mutate()}
-        disabled={mutation.isPending}
+        disabled={mutation.isPending || (!isLooking && atLimit)}
+        aria-label={
+          isLooking
+            ? 'Stop looking for a partner'
+            : 'Start looking for a partner'
+        }
       />
     </div>
   );

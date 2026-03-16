@@ -1,18 +1,27 @@
-import { createHmac } from 'node:crypto';
-
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import NextAuth from 'next-auth';
 
 import { authConfig } from '@/lib/auth.config';
 import { db } from '@/lib/db';
 
+import { createHmac } from 'node:crypto';
+
 function makeSupabaseJWT(userId: string, secret: string): string {
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const header = Buffer.from(
+    JSON.stringify({ alg: 'HS256', typ: 'JWT' }),
+  ).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const payload = Buffer.from(
-    JSON.stringify({ sub: userId, role: 'authenticated', iat: now, exp: now + 3600 }),
+    JSON.stringify({
+      sub: userId,
+      role: 'authenticated',
+      iat: now,
+      exp: now + 3600,
+    }),
   ).toString('base64url');
-  const sig = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  const sig = createHmac('sha256', secret)
+    .update(`${header}.${payload}`)
+    .digest('base64url');
   return `${header}.${payload}.${sig}`;
 }
 

@@ -38,7 +38,7 @@ export function NotificationPanelDesktop() {
           <button
             type="button"
             onClick={handleMarkAllRead}
-            className="text-[11px] text-text-muted hover:text-[#e4e4e8] transition-colors"
+            className="text-[14px] text-text-muted hover:text-[#e4e4e8] transition-colors"
           >
             Mark all read
           </button>

@@ -20,7 +20,7 @@ export function NotificationRow({ notification, onRead }: Props) {
         if (!notification.read) onRead(notification.id);
       }}
       className={cn(
-        'flex gap-2.5 items-start px-4 py-2.5 border-b border-border cursor-default transition-colors last:border-b-0',
+        'flex gap-3 items-start px-4 py-3 border-b border-border cursor-default transition-colors last:border-b-0',
         'hover:bg-surface2',
         !notification.read && 'bg-[rgba(110,206,200,0.04)]',
       )}
@@ -30,10 +30,10 @@ export function NotificationRow({ notification, onRead }: Props) {
       </span>
 
       <div className="min-w-0">
-        <p className="text-[11px] leading-normal text-text-dim">
+        <p className="text-[15px] sm:text-[13px] leading-normal text-text-dim">
           {notification.message}
         </p>
-        <p className="text-[10px] text-text-muted mt-0.5">
+        <p className="text-[14px] sm:text-[12px] text-text-muted mt-0.5">
           {formatRelativeTime(notification.createdAt)}
         </p>
       </div>

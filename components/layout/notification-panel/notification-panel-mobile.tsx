@@ -40,7 +40,7 @@ export function NotificationPanelMobile({ onClose }: Props) {
         <button
           type="button"
           onClick={handleMarkAllRead}
-          className="text-[11px] text-text-muted hover:text-[#e4e4e8] transition-colors mr-3"
+          className="text-[14px] text-text-muted hover:text-[#e4e4e8] transition-colors mr-3"
         >
           Mark all read
         </button>

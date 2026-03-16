@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -54,6 +55,9 @@ export function AchievementsModal({
       >
         <DialogHeader className="shrink-0 border-b border-border px-6 py-4">
           <DialogTitle>{targetUserName}&apos;s Achievements</DialogTitle>
+          <DialogDescription>
+            Badges and milestones earned by {targetUserName}
+          </DialogDescription>
         </DialogHeader>
 
         {/* Mobile tab strip — only visible when compare is on */}

@@ -10,7 +10,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
+import {
+  matchesPrefetchConfig,
+  matchesQueryKey,
+  suggestedMatchesKey,
+} from '@/hooks/use-matches';
+import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 
 import { sendRequest } from '@/lib/actions/matches';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
@@ -35,6 +40,10 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
     },
   });
 
+  const getPrefetchProps = useNavPrefetch({
+    matches: matchesPrefetchConfig,
+  });
+
   return (
     <div>
       {/* Section header */}
@@ -48,6 +57,7 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
         <Link
           className={buttonVariants({ variant: 'outline', size: 'sm' })}
           href="/matches"
+          {...getPrefetchProps('matches')}
         >
           See all
         </Link>

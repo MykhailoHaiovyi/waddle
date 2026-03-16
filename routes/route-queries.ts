@@ -14,16 +14,15 @@ import { getDashboardStats } from '@/lib/actions/dashboard';
 import { getMatches } from '@/lib/actions/matches';
 import { getMyPartners } from '@/lib/actions/partnerships';
 import { getProfile } from '@/lib/actions/profile';
-import { getSessions, getActivePartners } from '@/lib/actions/sessions';
-import { getAchievementsPageData, getAchievementsPreviewData } from '@/lib/actions/achievements';
+import { getSessions } from '@/lib/actions/sessions';
+import { getAchievementsPreviewData } from '@/lib/actions/achievements';
 
-import { achievementsKey, achievementsPreviewKey } from '@/hooks/use-achievements';
+import { achievementsPrefetchConfig, achievementsPreviewKey } from '@/hooks/use-achievements';
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
+import { matchesPrefetchConfig, suggestedMatchesKey } from '@/hooks/use-matches';
 import { myPartnersKey } from '@/hooks/use-my-partners';
 import { profileQueryKey } from '@/hooks/use-profile';
-import { sessionsQueryKey, recentSessionsKey } from '@/hooks/use-sessions';
-import { activePartnersQueryKey } from '@/hooks/use-active-partners';
+import { recentSessionsKey, sessionsPrefetchConfig } from '@/hooks/use-sessions';
 
 import type { PrefetchConfig } from '@/hooks/use-nav-prefetch';
 
@@ -55,11 +54,7 @@ export const routeQueries: Record<string, PrefetchConfig | PrefetchConfig[]> = {
   ],
 
   // nav-items id is "discover" (href: /matches/discover)
-  discover: {
-    queryKey: matchesQueryKey,
-    queryFn: getMatches,
-    staleTime: 5 * 60 * 1000,
-  },
+  discover: matchesPrefetchConfig,
 
   partner: {
     queryKey: myPartnersKey,
@@ -67,26 +62,9 @@ export const routeQueries: Record<string, PrefetchConfig | PrefetchConfig[]> = {
     staleTime: 30 * 1000,
   },
 
-  sessions: [
-    {
-      type: 'infiniteQuery',
-      queryKey: sessionsQueryKey,
-      queryFn: ({ pageParam }) => getSessions(20, pageParam as number),
-      staleTime: 30 * 1000,
-      initialPageParam: 0,
-    },
-    {
-      queryKey: activePartnersQueryKey,
-      queryFn: getActivePartners,
-      staleTime: 2 * 60 * 1000,
-    },
-  ],
+  sessions: sessionsPrefetchConfig,
 
-  achievements: {
-    queryKey: achievementsKey,
-    queryFn: getAchievementsPageData,
-    staleTime: 5 * 60 * 1000,
-  },
+  achievements: achievementsPrefetchConfig,
 
   profile: {
     queryKey: profileQueryKey,

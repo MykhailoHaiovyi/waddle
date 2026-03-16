@@ -5,6 +5,7 @@ import { syncIsLooking } from '@/lib/actions/partner-request';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
+import { createNotification } from '@/lib/notifications';
 import { activePartnershipFilter, computeStreak } from '@/lib/partnerships';
 
 import type { MyPartnersData, PartnerCardData } from '@/types';
@@ -117,10 +118,18 @@ export async function endPartnership(partnershipId: string) {
       : []),
   ]);
 
-  // TODO: notify the other party that the partnership was ended
-  // const otherUserId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
-  // db.notification.create({ data: { userId: otherUserId, type: 'PARTNERSHIP_ENDED', message: '...' } });
-  // Note: 'PARTNERSHIP_ENDED' must be added to NotificationType in types/index.ts and prisma/schema.prisma
+  const otherUserId =
+    partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+  const actor = await db.user.findUnique({
+    where: { id: userId },
+    select: { name: true },
+  });
+  await createNotification(
+    otherUserId,
+    'PARTNERSHIP_ENDED',
+    `${actor?.name ?? 'Someone'} ended your partnership`,
+    partnershipId,
+  );
 
   await Promise.all([
     syncIsLooking(partnership.user1Id),
@@ -221,11 +230,17 @@ export async function acceptRequest(requestId: string) {
       }),
     ]);
 
-    // TODO: create notifications for both users
-    // db.notification.createMany({ data: [
-    //   { userId: request.senderId, type: 'REQUEST_ACCEPTED', message: 'Your partner request was accepted!' },
-    //   { userId: request.receiverId, type: 'REQUEST_ACCEPTED', message: 'You accepted a new partner request.' },
-    // ]});
+    // Notify the sender — they don't know their request was accepted yet
+    const receiver = await db.user.findUnique({
+      where: { id: request.receiverId },
+      select: { name: true },
+    });
+    await createNotification(
+      request.senderId,
+      'REQUEST_ACCEPTED',
+      `${receiver?.name ?? 'Someone'} accepted your partner request`,
+      requestId,
+    );
 
     // ── Award partnership badges for both users ────────────
     const partnershipCheckList = ['first-match', 'duo'];
@@ -278,6 +293,17 @@ export async function declineRequest(requestId: string) {
     where: { id: requestId },
     data: { status: 'DECLINED' },
   });
+
+  const decliner = await db.user.findUnique({
+    where: { id: userId },
+    select: { name: true },
+  });
+  await createNotification(
+    request.senderId,
+    'REQUEST_DECLINED',
+    `${decliner?.name ?? 'Someone'} declined your partner request`,
+    requestId,
+  );
 
   return { success: true };
 }

@@ -45,15 +45,24 @@ export async function awardBadgesForUser(
   if (badges.length === 0) return [];
 
   await db.$transaction(async (tx) => {
+    const alreadyEarned = await tx.userBadge.findMany({
+      where: { userId, badgeId: { in: badges.map((b) => b.id) } },
+      select: { badgeId: true },
+    });
+    const alreadyEarnedIds = new Set(alreadyEarned.map((ub) => ub.badgeId));
+    const newBadges = badges.filter((b) => !alreadyEarnedIds.has(b.id));
+    if (newBadges.length === 0) return;
+
     await tx.userBadge.createMany({
-      data: badges.map((b) => ({ userId, badgeId: b.id })),
+      data: newBadges.map((b) => ({ userId, badgeId: b.id })),
       skipDuplicates: true,
     });
     await tx.notification.createMany({
-      data: badges.map((b) => ({
+      data: newBadges.map((b) => ({
         userId,
-        type: 'BADGE',
+        type: 'BADGE_EARNED' as const,
         message: `You earned the "${b.name}" ${b.emoji} badge!`,
+        relatedId: b.id,
       })),
     });
   });
@@ -166,8 +175,9 @@ export async function getAchievementsPageData(): Promise<AchievementsPageData | 
         await tx.notification.createMany({
           data: lazyBadges.map((b) => ({
             userId,
-            type: 'BADGE',
+            type: 'BADGE_EARNED' as const,
             message: `You earned the "${b.name}" ${b.emoji} badge!`,
+            relatedId: b.id,
           })),
         });
       });

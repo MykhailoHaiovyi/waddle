@@ -6,6 +6,7 @@ import { DateTime } from 'luxon';
 import { awardBadgesForUser } from '@/lib/actions/achievements';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { createNotification } from '@/lib/notifications';
 import { activePartnershipFilter } from '@/lib/partnerships';
 import { computeSessionGamification } from '@/lib/sessions';
 import { sessionSchema } from '@/lib/validations/session';
@@ -204,6 +205,15 @@ export async function logSession(
 
   const partner =
     partnership.user1Id === userId ? partnership.user2 : partnership.user1;
+  const actor =
+    partnership.user1Id === userId ? partnership.user1 : partnership.user2;
+  const sessionTypeLabel = type.toLowerCase().replace('_', ' ');
+  await createNotification(
+    partner.id,
+    'SESSION_LOGGED',
+    `${actor.name ?? 'Someone'} logged a ${sessionTypeLabel} session with you`,
+    partnershipId,
+  );
 
   return {
     pairSession: {

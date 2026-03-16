@@ -1,8 +1,14 @@
 import { type ClassValue, clsx } from 'clsx';
+import { DateTime } from 'luxon';
 import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+export function formatRelativeTime(iso: string): string {
+  const dt = DateTime.fromISO(iso);
+  return dt.toRelative() ?? dt.toFormat('MMM d');
 }
 
 export function initials(name: string | null | undefined): string {

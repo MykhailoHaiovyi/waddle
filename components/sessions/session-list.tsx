@@ -1,12 +1,10 @@
 'use client';
 
-import { DateTime } from 'luxon';
-
 import { Button } from '@/components/ui/button';
 
 import { useSessions } from '@/hooks/use-sessions';
 
-import { cn, initials } from '@/lib/utils';
+import { cn, formatRelativeTime, initials } from '@/lib/utils';
 
 import { SessionListSkeleton } from './session-list-skeleton';
 
@@ -32,11 +30,6 @@ function hashName(name: string): number {
     hash |= 0;
   }
   return Math.abs(hash);
-}
-
-function formatRelativeTime(isoDate: string): string {
-  const dt = DateTime.fromISO(isoDate);
-  return dt.toRelative() ?? dt.toFormat('MMM d');
 }
 
 export function SessionList() {

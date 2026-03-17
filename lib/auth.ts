@@ -32,6 +32,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(db as any),
   session: { strategy: 'database' },
   callbacks: {
+    async signIn({ user, account, profile }) {
+      if (account?.provider === 'github' && profile?.id && user.id) {
+        await db.user.update({
+          where: { id: user.id },
+          data: { githubId: String(profile.id) },
+        });
+      }
+      return true;
+    },
     session({ session, user }) {
       session.user.id = user.id;
       // PrismaAdapter fetches the full user row (include: { user: true }) so

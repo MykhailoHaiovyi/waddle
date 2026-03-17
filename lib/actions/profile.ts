@@ -82,26 +82,31 @@ export async function updateProfile(data: ProfileData) {
     // Delete existing skills and re-create
     await tx.userSkill.deleteMany({ where: { userId: session.user.id } });
 
-    for (const skillName of skills) {
-      const skill = await tx.skill.upsert({
-        where: { name: skillName },
-        create: { name: skillName },
-        update: {},
-      });
-
-      await tx.userSkill.create({
-        data: { userId: session.user.id, skillId: skill.id },
+    const existingSkills = await tx.skill.findMany({
+      where: { name: { in: skills } },
+    });
+    const existingNames = new Set(existingSkills.map((s) => s.name));
+    const missingNames = skills.filter((n) => !existingNames.has(n));
+    if (missingNames.length > 0) {
+      await tx.skill.createMany({
+        data: missingNames.map((name) => ({ name })),
+        skipDuplicates: true,
       });
     }
+    const allSkills = await tx.skill.findMany({
+      where: { name: { in: skills } },
+    });
+    await tx.userSkill.createMany({
+      data: allSkills.map((s) => ({ userId: session.user.id, skillId: s.id })),
+      skipDuplicates: true,
+    });
 
     // Delete existing goals and re-create
     await tx.userGoal.deleteMany({ where: { userId: session.user.id } });
 
-    for (const goal of goals) {
-      await tx.userGoal.create({
-        data: { userId: session.user.id, goal },
-      });
-    }
+    await tx.userGoal.createMany({
+      data: goals.map((goal) => ({ userId: session.user.id, goal })),
+    });
   });
 
   // ── Award complete-profile badge if applicable ─────────────

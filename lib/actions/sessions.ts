@@ -58,14 +58,27 @@ export async function logSession(
   const { partnershipId, type, durationMins, description, rating } =
     parsed.data;
 
-  // Verify partnership membership
-  const partnership = await db.partnership.findUnique({
-    where: { id: partnershipId },
-    include: {
-      user1: { select: { id: true, name: true, image: true } },
-      user2: { select: { id: true, name: true, image: true } },
-    },
-  });
+  // Verify partnership membership and fetch user in parallel
+  const [partnership, user] = await Promise.all([
+    db.partnership.findUnique({
+      where: { id: partnershipId },
+      include: {
+        user1: { select: { id: true, name: true, image: true } },
+        user2: { select: { id: true, name: true, image: true } },
+      },
+    }),
+    db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: {
+        xp: true,
+        level: true,
+        streak: true,
+        longestStreak: true,
+        lastActiveAt: true,
+        timezone: true,
+      },
+    }),
+  ]);
 
   if (
     !partnership ||
@@ -74,7 +87,8 @@ export async function logSession(
     return { error: 'Unauthorized' };
   }
 
-  const todayStart = DateTime.utc().startOf('day').toJSDate();
+  const tz = user.timezone ?? 'UTC';
+  const todayStart = DateTime.now().setZone(tz).startOf('day').toJSDate();
   const existingSession = await db.pairSession.findFirst({
     where: {
       partnershipId,
@@ -88,18 +102,6 @@ export async function logSession(
         'You can log each session type once per day. Try another session type or come back tomorrow.',
     };
   }
-
-  const user = await db.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: {
-      xp: true,
-      level: true,
-      streak: true,
-      longestStreak: true,
-      lastActiveAt: true,
-      timezone: true,
-    },
-  });
 
   //TODO: we need to add  xp by type and also include rating
   // rating for the future

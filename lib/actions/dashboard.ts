@@ -13,6 +13,20 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
 
   const me = session.user.id;
 
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+  const activePartnerWhere = {
+    status: 'ACTIVE' as const,
+    OR: [{ user1Id: me }, { user2Id: me }],
+    NOT: {
+      AND: [
+        { startedAt: { lte: sevenDaysAgo } },
+        { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
+      ],
+    },
+  };
+
   const [user, sessionCount, partnerCount] = await Promise.all([
     db.user.findUnique({
       where: { id: me },
@@ -28,22 +42,7 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
       },
     }),
     db.pairSession.count({ where: { loggedById: me } }),
-    db.partnership.count({
-      where: (() => {
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-        return {
-          status: 'ACTIVE' as const,
-          OR: [{ user1Id: me }, { user2Id: me }],
-          NOT: {
-            AND: [
-              { startedAt: { lte: sevenDaysAgo } },
-              { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
-            ],
-          },
-        };
-      })(),
-    }),
+    db.partnership.count({ where: activePartnerWhere }),
   ]);
 
   if (!user) return null;
@@ -100,17 +99,14 @@ export async function toggleLooking(): Promise<{ isLooking: boolean } | null> {
 
   const me = session.user.id;
 
-  const user = await db.user.findUnique({
-    where: { id: me },
-    select: { isLooking: true },
-  });
+  const result = await db.$queryRaw<{ isLooking: boolean }[]>`
+    UPDATE "User"
+    SET "isLooking" = NOT "isLooking"
+    WHERE id = ${me}
+    RETURNING "isLooking"
+  `;
 
-  if (!user) return null;
+  if (!result[0]) return null;
 
-  await db.user.update({
-    where: { id: me },
-    data: { isLooking: !user.isLooking },
-  });
-
-  return { isLooking: !user.isLooking };
+  return { isLooking: result[0].isLooking };
 }

@@ -51,7 +51,7 @@ export function DashboardClient() {
         <StatCard
           label="Partners"
           value={s.activePartners}
-          subtext="Since joining"
+          subtext="Active now"
           color="text-coral"
         />
       </div>

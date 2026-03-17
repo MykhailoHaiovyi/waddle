@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button';
 
 import { useInvalidate } from '@/hooks/use-invalidate';
 
-import { sendPartnerRequest, simulateIncomingRequest } from '@/lib/actions/partner-request';
+import {
+  sendPartnerRequest,
+  simulateIncomingRequest,
+} from '@/lib/actions/partner-request';
 import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';

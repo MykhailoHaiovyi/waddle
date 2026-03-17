@@ -55,7 +55,7 @@ export function NotificationPanelMobile({ onClose }: Props) {
         </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal [&::-webkit-scrollbar-track]:bg-surface2 [&::-webkit-scrollbar]:w-1.5">
         {notifications.length === 0 ? (
           <p className="px-4 py-6 text-center text-[12px] text-text-muted">
             No notifications yet

@@ -15,7 +15,6 @@ import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 
 import { sendPartnerRequest } from '@/lib/actions/partner-request';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
-
 import { initials } from '@/lib/utils';
 
 import type { Match } from '@/types';

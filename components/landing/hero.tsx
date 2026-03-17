@@ -15,8 +15,8 @@ export function Hero() {
       </h1>
 
       <p className="mb-9 max-w-90 text-[0.8125rem] leading-[1.7] text-text-dim">
-        PairWaddle matches you with a developer who shares your stack and goals — so
-        you can stay accountable, grow faster, and ship more consistently.
+        PairWaddle matches you with a developer who shares your stack and goals
+        — so you can stay accountable, grow faster, and ship more consistently.
       </p>
     </div>
   );

@@ -248,7 +248,6 @@ export async function getIncomingRequestCount(): Promise<number> {
   });
 }
 
-
 export async function removePartner(partnerId: string) {
   const session = await auth();
 

@@ -15,7 +15,7 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
-  title: "Waddle",
+  title: "PairWaddle",
   description: "Find your accountability partner",
   other: {
     "theme-color": "#0c0c0c",

@@ -43,7 +43,7 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
       <div className="flex items-center gap-3 px-4 py-5 border-b border-border shrink-0">
         <DuckSvg className="w-8 h-8.5" />
         <span className="font-dm-mono font-bold text-base tracking-tight text-[#e4e4e8]">
-          Wad<span className="text-teal">dle</span>
+          Pair<span className="text-teal">Waddle</span>
         </span>
       </div>
 

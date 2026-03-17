@@ -132,7 +132,7 @@ function WizardInner() {
       <div className="mb-8 flex flex-col items-center gap-3">
         <DuckSvg className="h-12 w-12" />
         <h1 className="font-syne text-2xl font-bold text-foreground">
-          Welcome to Waddle
+          Welcome to PairWaddle
         </h1>
         <p className="text-sm text-text-dim">
           Step {step + 1} of {STEP_KEYS.length} &mdash; {currentKey}

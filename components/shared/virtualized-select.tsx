@@ -125,7 +125,7 @@ export function VirtualizedSelect({
             placeholder="Search..."
           />
 
-          <CommandList className="max-h-none overflow-visible">
+          <CommandList className="max-h-none overflow-hidden">
             {filtered.length === 0 && (
               <CommandEmpty>No results found.</CommandEmpty>
             )}

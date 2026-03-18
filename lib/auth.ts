@@ -34,10 +34,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async signIn({ user, account, profile }) {
       if (account?.provider === 'github' && profile?.id && user.id) {
-        await db.user.update({
-          where: { id: user.id },
-          data: { githubId: String(profile.id) },
-        });
+        try {
+          await db.user.update({
+            where: { id: user.id },
+            data: { githubId: String(profile.id) },
+          });
+        } catch (err) {
+          console.error('[signIn] githubId update failed:', err);
+          // Non-fatal — don't block sign-in
+        }
       }
       return true;
     },

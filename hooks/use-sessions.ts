@@ -1,12 +1,17 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
-import { getActivePartners, getSessions } from '@/lib/actions/sessions';
+import {
+  getActivePartners,
+  getPendingConfirmations,
+  getSessions,
+} from '@/lib/actions/sessions';
 
 import { activePartnersQueryKey } from './use-active-partners';
 import type { PrefetchConfig } from './use-nav-prefetch';
 
 export const sessionsQueryKey = ['sessions'] as const;
 export const recentSessionsKey = ['sessions', 'recent'] as const;
+export const pendingConfirmationsKey = ['sessions', 'pending-confirmations'] as const;
 
 const PAGE_SIZE = 20;
 const STALE_TIME = 30 * 1000;
@@ -27,10 +32,10 @@ export const sessionsPrefetchConfig: PrefetchConfig[] = [
   },
 ];
 
-export function useSessions() {
+export function useSessions(status?: 'PENDING' | 'CONFIRMED' | 'REJECTED') {
   return useInfiniteQuery({
-    queryKey: sessionsQueryKey,
-    queryFn: ({ pageParam }) => getSessions(PAGE_SIZE, pageParam),
+    queryKey: status ? [...sessionsQueryKey, status] : sessionsQueryKey,
+    queryFn: ({ pageParam }) => getSessions(PAGE_SIZE, pageParam, status),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((n, p) => n + p.sessions.length, 0);
@@ -45,5 +50,13 @@ export function useRecentSessions() {
     queryKey: recentSessionsKey,
     queryFn: () => getSessions(3, 0),
     staleTime: INFINITE_QUERY_STALE_TIME,
+  });
+}
+
+export function usePendingConfirmations() {
+  return useQuery({
+    queryKey: pendingConfirmationsKey,
+    queryFn: getPendingConfirmations,
+    staleTime: STALE_TIME,
   });
 }

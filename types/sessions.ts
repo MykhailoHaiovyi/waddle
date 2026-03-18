@@ -14,9 +14,12 @@ export type SessionRow = {
   description: string | null;
   rating: number | null;
   xpEarned: number;
+  status: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+  confirmedAt: string | null;
   createdAt: string; // ISO string for client serialization
   partnerName: string;
   partnerAvatar: string | null;
+  loggedByMe: boolean;
 };
 
 export type SessionFormData = {
@@ -29,9 +32,20 @@ export type SessionFormData = {
 
 export type LogSessionResult = {
   pairSession: SessionRow;
-  xpEarned: number;
-  newXp: number;
-  newLevel: number;
-  newStreak: number;
-  leveledUp: boolean;
+  previewXpEarned: number;
 };
+
+export type PendingConfirmation = {
+  id: string;
+  type: SessionType;
+  durationMins: number;
+  description: string | null;
+  partnerName: string;
+  partnerAvatar: string | null;
+  previewXpEarned: number;
+  createdAt: string;
+};
+
+export type ConfirmSessionResult =
+  | { ok: true; xpEarned: number; newLevel: number; leveledUp: boolean }
+  | { error: string };

@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 
+import { Check, Clock, X } from 'lucide-react';
+
 import { buttonVariants } from '@/components/ui/button';
 
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { sessionsPrefetchConfig } from '@/hooks/use-sessions';
 
-import { formatRelativeTime } from '@/lib/utils';
+import { cn, formatRelativeTime } from '@/lib/utils';
 
 import type { SessionRow } from '@/types/sessions';
 
@@ -47,36 +49,59 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
           </p>
         ) : (
           <div className="flex flex-col">
-            {sessions.map((s, i) => (
-              <div key={s.id} className="relative flex gap-3 pb-4 last:pb-0">
-                {/* Connecting line */}
-                {i < sessions.length - 1 && (
-                  <div className="absolute left-3.5 top-8 bottom-0 w-px bg-border md:left-3 md:top-7" />
-                )}
+            {sessions.map((s, i) => {
+              const isPending = s.status === 'PENDING';
+              const isRejected = s.status === 'REJECTED';
 
-                {/* Timeline dot */}
-                <div className="z-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-teal-border bg-teal-bg text-xs text-teal md:h-6.5 md:w-6.5 md:text-[11px]">
-                  ✓
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 pt-1">
-                  <p className="text-sm font-semibold md:text-[13px]">
-                    {SESSION_TYPE_LABELS[s.type] ?? s.type} with {s.partnerName}
-                  </p>
-
-                  {s.description && (
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-text-muted md:text-xs">
-                      {s.description}
-                    </p>
+              return (
+                <div key={s.id} className="relative flex gap-3 pb-4 last:pb-0">
+                  {/* Connecting line */}
+                  {i < sessions.length - 1 && (
+                    <div className="absolute left-3.5 top-8 bottom-0 w-px bg-border md:left-3 md:top-7" />
                   )}
 
-                  <p className="mt-1 text-xs text-text-muted md:text-[10px]">
-                    {formatRelativeTime(s.createdAt)} · {s.durationMins} min
-                  </p>
+                  {/* Timeline dot */}
+                  <div
+                    className={cn(
+                      'z-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs md:h-6.5 md:w-6.5',
+                      isPending && 'border-warning/30 bg-warning/10 text-warning',
+                      isRejected && 'border-coral/30 bg-coral/10 text-coral',
+                      !isPending && !isRejected && 'border-teal-border bg-teal-bg text-teal',
+                    )}
+                  >
+                    {isPending && <Clock size={12} />}
+                    {isRejected && <X size={12} />}
+                    {!isPending && !isRejected && <Check size={12} />}
+                  </div>
+
+                  {/* Content */}
+                  <div className="flex-1 pt-1">
+                    <p className="text-sm font-semibold md:text-[13px]">
+                      {SESSION_TYPE_LABELS[s.type] ?? s.type} with {s.partnerName}
+                    </p>
+
+                    {s.description && (
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-text-muted md:text-xs">
+                        {s.description}
+                      </p>
+                    )}
+
+                    <p className="mt-1 text-xs text-text-muted md:text-[10px]">
+                      {s.loggedByMe ? 'You' : s.partnerName} · {formatRelativeTime(s.createdAt)} · {s.durationMins} min
+                      {s.status === 'CONFIRMED' && (
+                        <span className="ml-1.5 text-teal">+{s.xpEarned} XP</span>
+                      )}
+                    </p>
+                    {s.status === 'PENDING' && (
+                      <p className="text-[10px] text-warning">awaiting confirmation</p>
+                    )}
+                    {s.status === 'REJECTED' && (
+                      <p className="text-[10px] text-coral">rejected</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

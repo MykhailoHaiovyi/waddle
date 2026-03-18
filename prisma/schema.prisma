@@ -37,6 +37,12 @@ enum RequestStatus {
   EXPIRED
 }
 
+enum SessionStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
 enum PartnershipStatus {
   ACTIVE
   ENDED
@@ -187,17 +193,19 @@ model Partnership {
 // ─── Pair Sessions (renamed from Session) ─────────────────────
 
 model PairSession {
-  id            String      @id @default(cuid())
+  id            String        @id @default(cuid())
   partnershipId String
-  partnership   Partnership @relation(fields: [partnershipId], references: [id])
+  partnership   Partnership   @relation(fields: [partnershipId], references: [id])
   loggedById    String
-  loggedBy      User        @relation(fields: [loggedById], references: [id])
+  loggedBy      User          @relation(fields: [loggedById], references: [id])
   type          SessionType
   durationMins  Int
   description   String?
-  rating        Int?        // 1–5
+  rating        Int?          // 1–5
   xpEarned      Int
-  createdAt     DateTime    @default(now())
+  status        SessionStatus @default(PENDING)
+  confirmedAt   DateTime?
+  createdAt     DateTime      @default(now())
 }
 
 // ─── Gamification ─────────────────────────────────────────────
@@ -230,6 +238,9 @@ enum NotificationType {
   REQUEST_DECLINED
   PARTNERSHIP_ENDED
   SESSION_LOGGED
+  SESSION_CONFIRMATION_REQUEST
+  SESSION_CONFIRMED
+  SESSION_REJECTED
   BADGE_EARNED
   STREAK_NUDGE
 }

@@ -155,7 +155,6 @@ export async function confirmSession(
   });
 
   if (!pairSession) return { error: 'Session not found' };
-  if (pairSession.status !== 'PENDING') return { error: 'Session is not pending' };
   if (pairSession.loggedById === userId) return { error: 'Cannot confirm your own session' };
 
   const { partnership } = pairSession;
@@ -201,12 +200,17 @@ export async function confirmSession(
 
   const now = new Date();
 
-  await db.$transaction([
-    db.pairSession.update({
-      where: { id: sessionId },
+  // Atomic: updateMany guards against concurrent confirms — if count === 0, a
+  // parallel request already handled this session and we must not award XP again.
+  const confirmed = await db.$transaction(async (tx) => {
+    const { count } = await tx.pairSession.updateMany({
+      where: { id: sessionId, status: 'PENDING' },
       data: { status: 'CONFIRMED', confirmedAt: now },
-    }),
-    db.user.update({
+    });
+
+    if (count === 0) return false;
+
+    await tx.user.update({
       where: { id: logger.id },
       data: {
         xp: loggerGamification.newXp,
@@ -215,8 +219,9 @@ export async function confirmSession(
         longestStreak: Math.max(logger.longestStreak, loggerGamification.newStreak),
         lastActiveAt: now,
       },
-    }),
-    db.user.update({
+    });
+
+    await tx.user.update({
       where: { id: userId },
       data: {
         xp: confirmerGamification.newXp,
@@ -225,8 +230,12 @@ export async function confirmSession(
         longestStreak: Math.max(confirmer.longestStreak, confirmerGamification.newStreak),
         lastActiveAt: now,
       },
-    }),
-  ]);
+    });
+
+    return true;
+  });
+
+  if (!confirmed) return { error: 'Session is not pending' };
 
   // Award badges for both users (awaited so they complete before response)
   await Promise.all([
@@ -334,7 +343,6 @@ export async function rejectSession(
   });
 
   if (!pairSession) return { error: 'Session not found' };
-  if (pairSession.status !== 'PENDING') return { error: 'Session is not pending' };
   if (pairSession.loggedById === userId) return { error: 'Cannot reject your own session' };
 
   const { partnership } = pairSession;
@@ -342,10 +350,13 @@ export async function rejectSession(
     return { error: 'Unauthorized' };
   }
 
-  await db.pairSession.update({
-    where: { id: sessionId },
+  // Atomic: guards against concurrent reject/confirm on the same session.
+  const { count } = await db.pairSession.updateMany({
+    where: { id: sessionId, status: 'PENDING' },
     data: { status: 'REJECTED' },
   });
+
+  if (count === 0) return { error: 'Session is not pending' };
 
   const sessionTypeLabel = pairSession.type.toLowerCase().replace('_', ' ');
   await createNotification(
@@ -483,32 +494,34 @@ export async function getSessionStats() {
   };
 }
 
+const userGamificationSelect = {
+  id: true,
+  xp: true,
+  level: true,
+  streak: true,
+  longestStreak: true,
+  lastActiveAt: true,
+  timezone: true,
+} as const;
+
 async function autoConfirmOverdueSessions(userId: string): Promise<void> {
   const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000);
 
+  // Only fetch the IDs needed to identify sessions — user gamification fields
+  // are read inside each transaction to avoid stale values (Issue 9).
   const overdue = await db.pairSession.findMany({
     where: {
       status: 'PENDING',
       createdAt: { lt: cutoff },
       partnership: { OR: [{ user1Id: userId }, { user2Id: userId }] },
     },
-    include: {
-      loggedBy: {
-        select: {
-          id: true,
-          xp: true,
-          level: true,
-          streak: true,
-          longestStreak: true,
-          lastActiveAt: true,
-          timezone: true,
-        },
-      },
+    select: {
+      id: true,
+      type: true,
+      durationMins: true,
+      loggedById: true,
       partnership: {
-        include: {
-          user1: { select: { id: true, xp: true, level: true, streak: true, longestStreak: true, lastActiveAt: true, timezone: true } },
-          user2: { select: { id: true, xp: true, level: true, streak: true, longestStreak: true, lastActiveAt: true, timezone: true } },
-        },
+        select: { user1Id: true, user2Id: true },
       },
     },
   });
@@ -517,58 +530,74 @@ async function autoConfirmOverdueSessions(userId: string): Promise<void> {
 
   const now = new Date();
 
-  for (const ps of overdue) {
-    const logger = ps.loggedBy;
-    const partner =
-      ps.partnership.user1Id === logger.id
-        ? ps.partnership.user2
-        : ps.partnership.user1;
+  // Run all transactions in parallel. Each uses updateMany with a status guard
+  // so concurrent calls (e.g. from getSessions + getPendingConfirmations firing
+  // simultaneously) cannot double-award XP — only the first writer wins.
+  await Promise.all(
+    overdue.map(async (ps) => {
+      const partnerId =
+        ps.partnership.user1Id === ps.loggedById
+          ? ps.partnership.user2Id
+          : ps.partnership.user1Id;
 
-    const loggerGamification = computeSessionGamification({
-      type: ps.type,
-      durationMins: ps.durationMins,
-      currentXp: logger.xp,
-      currentLevel: logger.level,
-      currentStreak: logger.streak,
-      lastActiveAt: logger.lastActiveAt,
-      timezone: logger.timezone,
-    });
+      await db.$transaction(async (tx) => {
+        const { count } = await tx.pairSession.updateMany({
+          where: { id: ps.id, status: 'PENDING' },
+          data: { status: 'CONFIRMED', confirmedAt: now },
+        });
 
-    const partnerGamification = computeSessionGamification({
-      type: ps.type,
-      durationMins: ps.durationMins,
-      currentXp: partner.xp,
-      currentLevel: partner.level,
-      currentStreak: partner.streak,
-      lastActiveAt: partner.lastActiveAt,
-      timezone: partner.timezone,
-    });
+        // Another concurrent request already confirmed this session — skip.
+        if (count === 0) return;
 
-    await db.$transaction([
-      db.pairSession.update({
-        where: { id: ps.id },
-        data: { status: 'CONFIRMED', confirmedAt: now },
-      }),
-      db.user.update({
-        where: { id: logger.id },
-        data: {
-          xp: loggerGamification.newXp,
-          level: loggerGamification.newLevel,
-          streak: loggerGamification.newStreak,
-          longestStreak: Math.max(logger.longestStreak, loggerGamification.newStreak),
-          lastActiveAt: now,
-        },
-      }),
-      db.user.update({
-        where: { id: partner.id },
-        data: {
-          xp: partnerGamification.newXp,
-          level: partnerGamification.newLevel,
-          streak: partnerGamification.newStreak,
-          longestStreak: Math.max(partner.longestStreak, partnerGamification.newStreak),
-          lastActiveAt: now,
-        },
-      }),
-    ]);
-  }
+        // Fetch current user state inside the transaction so gamification is
+        // computed from live values, not the snapshot taken before the loop.
+        const [logger, partner] = await Promise.all([
+          tx.user.findUniqueOrThrow({ where: { id: ps.loggedById }, select: userGamificationSelect }),
+          tx.user.findUniqueOrThrow({ where: { id: partnerId }, select: userGamificationSelect }),
+        ]);
+
+        const loggerGamification = computeSessionGamification({
+          type: ps.type,
+          durationMins: ps.durationMins,
+          currentXp: logger.xp,
+          currentLevel: logger.level,
+          currentStreak: logger.streak,
+          lastActiveAt: logger.lastActiveAt,
+          timezone: logger.timezone,
+        });
+
+        const partnerGamification = computeSessionGamification({
+          type: ps.type,
+          durationMins: ps.durationMins,
+          currentXp: partner.xp,
+          currentLevel: partner.level,
+          currentStreak: partner.streak,
+          lastActiveAt: partner.lastActiveAt,
+          timezone: partner.timezone,
+        });
+
+        await tx.user.update({
+          where: { id: logger.id },
+          data: {
+            xp: loggerGamification.newXp,
+            level: loggerGamification.newLevel,
+            streak: loggerGamification.newStreak,
+            longestStreak: Math.max(logger.longestStreak, loggerGamification.newStreak),
+            lastActiveAt: now,
+          },
+        });
+
+        await tx.user.update({
+          where: { id: partner.id },
+          data: {
+            xp: partnerGamification.newXp,
+            level: partnerGamification.newLevel,
+            streak: partnerGamification.newStreak,
+            longestStreak: Math.max(partner.longestStreak, partnerGamification.newStreak),
+            lastActiveAt: now,
+          },
+        });
+      });
+    }),
+  );
 }

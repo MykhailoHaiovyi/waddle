@@ -1,19 +1,27 @@
 import type { Metadata } from 'next';
 
-import { SimulatePartnerSessionButton } from '@/components/dev/simulate-partner-session-button';
 import { LogSessionForm } from '@/components/sessions/log-session-form';
 import { SessionList } from '@/components/sessions/session-list';
 
 export const metadata: Metadata = { title: 'Sessions' };
 
-export default function SessionsPage() {
+export default async function SessionsPage() {
+  // Dynamic import keeps the dev module (and its server action) out of the
+  // production bundle entirely — a static import would register the action
+  // endpoint even when the JSX branch is dead code.
+  const DevButton =
+    process.env.NODE_ENV === 'development'
+      ? (await import('@/components/dev/simulate-partner-session-button'))
+          .SimulatePartnerSessionButton
+      : null;
+
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
       <div className="flex-1">
         <LogSessionForm />
-        {process.env.NODE_ENV === 'development' && (
+        {DevButton && (
           <div className="mt-3">
-            <SimulatePartnerSessionButton />
+            <DevButton />
           </div>
         )}
       </div>

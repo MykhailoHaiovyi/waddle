@@ -9,8 +9,6 @@ import { pendingConfirmationsKey } from '@/hooks/use-sessions';
 import { simulatePartnerSession } from '@/lib/actions/dev';
 
 export function SimulatePartnerSessionButton() {
-  if (process.env.NODE_ENV !== 'development') return null;
-
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);

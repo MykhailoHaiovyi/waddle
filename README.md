@@ -100,9 +100,14 @@ Open [http://localhost:3000](http://localhost:3000).
 | `pnpm build`       | Production build                              |
 | `pnpm start`       | Start production server                       |
 | `pnpm lint`        | Run Biome linting                             |
+| `pnpm lint:fix`    | Biome auto-fix                                |
+| `pnpm format`      | Biome format --write                          |
+| `pnpm test`        | Run tests (Vitest)                            |
+| `pnpm test:watch`  | Run tests in watch mode                       |
 | `pnpm db:generate` | Regenerate Prisma client after schema changes |
 | `pnpm db:migrate`  | Run pending migrations (`prisma migrate dev`) |
 | `pnpm db:seed`     | Seed the database with dev data               |
+| `pnpm db:setup`    | Run Supabase setup SQL                        |
 
 ---
 
@@ -110,31 +115,94 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 app/
-  (auth)/           # Public routes (login)
-  (app)/            # Authenticated routes (dashboard, matches, sessions…)
-  api/              # Route handlers
+  (app)/                    # Authenticated routes (auth gate in layout.tsx)
+    layout.tsx              # Auth guard + app shell (Sidebar, Topbar, BottomNav)
+    dashboard/
+    matches/
+    partner/
+    sessions/
+    achievements/
+    profile/
+    account-preferences/
+    onboarding/
+  api/                      # Route handlers (data mutations use Server Actions instead)
+    auth/[...nextauth]/     # Auth.js handler
+    dev/notify/             # Dev-only notification trigger
+  layout.tsx                # Root layout — fonts, globals.css
+  page.tsx                  # Landing page (public) — redirects to /dashboard if authed
+  globals.css               # Tailwind v4 base + design tokens (@theme inline)
 components/
-  ui/               # shadcn/ui primitives
-  layout/           # Sidebar, topbar, bottom nav
-  dashboard/        # Stat cards, XP bar, streak calendar
-  matches/          # Match cards and filters
-  sessions/         # Session form and list
-  achievements/     # Badge grid and level progress
-  shared/           # Avatar, tech tags, online dot
+  ui/                       # shadcn/ui primitives — DO NOT EDIT
+  layout/                   # Sidebar, Topbar, BottomNav
+  dashboard/                # StatCard, XpBar, StreakCalendar, ActivityTimeline
+  matches/                  # MatchCard, MatchFilters
+  sessions/                 # SessionForm, SessionRow
+  achievements/             # BadgeItem, LevelProgress
+  onboarding/               # Onboarding flow components
+  partners/                 # Partner-related components
+  profile/                  # Profile page components
+  providers/                # React context providers
+  landing/                  # Hero, FeatureList, LoginButton
+  shared/                   # DuckLogo, Avatar, TechTag, OnlineDot
 lib/
-  auth.ts           # Auth.js config
-  db.ts             # Prisma client singleton
-  constants.ts      # TECH_SKILLS, GOAL_TYPES, XP_VALUES
-  matching.ts       # Match score algorithm
-  utils.ts          # cn() helper
-  validations/      # Zod schemas
-hooks/              # TanStack Query + Zustand hooks
-types/              # Shared TypeScript types
+  auth.ts                   # Auth.js config (PrismaAdapter, GitHub OAuth)
+  auth.config.ts            # GitHub provider + pages.signIn
+  db.ts                     # Prisma client singleton
+  matching.ts               # computeMatchScore() — server-side only
+  utils.ts                  # cn() helper
+  achievements.ts           # Achievement logic
+  notifications.ts          # Notification helpers
+  partnerships.ts           # Partnership helpers
+  sessions.ts               # Session helpers
+  actions/                  # Server Actions for all mutations
+    achievements.ts
+    dashboard.ts
+    matches.ts
+    notifications.ts
+    onboarding.ts
+    partner-request.ts
+    partnerships.ts
+    profile.ts
+    sessions.ts
+    user-achievements.ts
+  constants/                # App-wide constants
+    achievements.ts
+    experience-levels.ts
+    goal-types.ts
+    index.ts
+    pair-sessions.ts
+    tech-skills.ts
+    timezones.ts
+    xp.ts
+  validations/              # Zod schemas
+    filters.ts
+    onboarding.ts
+    profile.ts
+    session.ts
+hooks/
+  use-achievements.ts
+  use-active-partners.ts
+  use-current-user.ts
+  use-dashboard.ts
+  use-invalidate.ts
+  use-matches.ts
+  use-my-partners.ts
+  use-nav-prefetch.ts
+  use-notifications.ts
+  use-profile.ts
+  use-requests.ts
+  use-sessions.ts
+  use-user-achievements.ts
+types/
+  index.ts                  # User, Match, PairSession, etc.
+  dashboard.ts
+  sessions.ts
+  next-auth.d.ts            # Augments Session with user.id
 prisma/
-  schema.prisma     # Database schema
-  seed.ts           # Dev seed data
+  schema.prisma             # Database schema (source of truth)
+  seed.ts                   # Dev seed data
 generated/
-  prisma/           # Auto-generated Prisma client (git-ignored)
+  prisma/                   # Auto-generated Prisma client (git-ignored)
 ```
 
 ---

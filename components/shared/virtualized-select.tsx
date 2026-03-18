@@ -123,6 +123,7 @@ export function VirtualizedSelect({
             value={search}
             onValueChange={setSearch}
             placeholder="Search..."
+            autoFocus={false}
           />
 
           <CommandList className="max-h-none overflow-hidden">

@@ -213,6 +213,16 @@ export function LogSessionForm() {
           rows={3}
           placeholder="Briefly describe what you covered in this session..."
         />
+        <div className="mt-1 flex justify-between">
+          {errors.description ? (
+            <p className="text-xs text-coral">{errors.description.message}</p>
+          ) : (
+            <span />
+          )}
+          <span className="text-xs text-text-muted">
+            {(watch('description') ?? '').length}/500
+          </span>
+        </div>
       </div>
 
       {/* Rating */}

@@ -168,7 +168,7 @@ export function SessionList() {
               <div
                 key={s.id}
                 className={cn(
-                  'flex items-center gap-3 px-4.5 py-3',
+                  'flex items-center gap-3 overflow-hidden px-4.5 py-3',
                   i < sessions.length - 1 && 'border-b border-border',
                 )}
               >
@@ -181,8 +181,8 @@ export function SessionList() {
                   {initials(s.partnerName)}
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium">
+                <div className="min-w-0 flex-1 overflow-hidden">
+                  <p className="truncate text-[13px] font-medium" title={s.description || SESSION_TYPE_LABELS[s.type]}>
                     {s.description || SESSION_TYPE_LABELS[s.type]}
                   </p>
                   <p className="text-[11px] text-text-muted">

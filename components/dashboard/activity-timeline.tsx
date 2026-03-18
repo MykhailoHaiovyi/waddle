@@ -75,13 +75,13 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
                   </div>
 
                   {/* Content */}
-                  <div className="flex-1 pt-1">
-                    <p className="text-sm font-semibold md:text-[13px]">
+                  <div className="min-w-0 flex-1 pt-1">
+                    <p className="truncate text-sm font-semibold md:text-[13px]">
                       {SESSION_TYPE_LABELS[s.type] ?? s.type} with {s.partnerName}
                     </p>
 
                     {s.description && (
-                      <p className="mt-0.5 text-[13px] leading-relaxed text-text-muted md:text-xs">
+                      <p className="mt-0.5 truncate text-[13px] leading-relaxed text-text-muted md:text-xs" title={s.description}>
                         {s.description}
                       </p>
                     )}

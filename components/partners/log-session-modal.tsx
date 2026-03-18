@@ -45,6 +45,7 @@ export function LogSessionModal({
     control,
     setError,
     reset,
+    watch,
     formState: { isSubmitting, errors },
   } = useForm<SessionData>({
     resolver: zodResolver(sessionSchema),
@@ -133,6 +134,18 @@ export function LogSessionModal({
               rows={3}
               placeholder="What did you work on?"
             />
+            <div className="mt-1 flex justify-between">
+              {errors.description ? (
+                <p className="text-xs text-coral">
+                  {errors.description.message}
+                </p>
+              ) : (
+                <span />
+              )}
+              <span className="text-xs text-text-muted">
+                {(watch('description') ?? '').length}/500
+              </span>
+            </div>
           </div>
 
           {/* Rating */}

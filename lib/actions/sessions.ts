@@ -7,10 +7,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { createNotification } from '@/lib/notifications';
 import { activePartnershipFilter } from '@/lib/partnerships';
-import {
-  calculateXpEarned,
-  computeSessionGamification,
-} from '@/lib/sessions';
+import { calculateXpEarned, computeSessionGamification } from '@/lib/sessions';
 import { sessionSchema } from '@/lib/validations/session';
 
 import type {
@@ -155,7 +152,8 @@ export async function confirmSession(
   });
 
   if (!pairSession) return { error: 'Session not found' };
-  if (pairSession.loggedById === userId) return { error: 'Cannot confirm your own session' };
+  if (pairSession.loggedById === userId)
+    return { error: 'Cannot confirm your own session' };
 
   const { partnership } = pairSession;
   if (partnership.user1Id !== userId && partnership.user2Id !== userId) {
@@ -216,7 +214,10 @@ export async function confirmSession(
         xp: loggerGamification.newXp,
         level: loggerGamification.newLevel,
         streak: loggerGamification.newStreak,
-        longestStreak: Math.max(logger.longestStreak, loggerGamification.newStreak),
+        longestStreak: Math.max(
+          logger.longestStreak,
+          loggerGamification.newStreak,
+        ),
         lastActiveAt: now,
       },
     });
@@ -227,7 +228,10 @@ export async function confirmSession(
         xp: confirmerGamification.newXp,
         level: confirmerGamification.newLevel,
         streak: confirmerGamification.newStreak,
-        longestStreak: Math.max(confirmer.longestStreak, confirmerGamification.newStreak),
+        longestStreak: Math.max(
+          confirmer.longestStreak,
+          confirmerGamification.newStreak,
+        ),
         lastActiveAt: now,
       },
     });
@@ -239,8 +243,16 @@ export async function confirmSession(
 
   // Award badges for both users (awaited so they complete before response)
   await Promise.all([
-    awardBadgesForUserAfterConfirm(logger.id, loggerGamification.newStreak, loggerGamification.newLevel),
-    awardBadgesForUserAfterConfirm(userId, confirmerGamification.newStreak, confirmerGamification.newLevel),
+    awardBadgesForUserAfterConfirm(
+      logger.id,
+      loggerGamification.newStreak,
+      loggerGamification.newLevel,
+    ),
+    awardBadgesForUserAfterConfirm(
+      userId,
+      confirmerGamification.newStreak,
+      confirmerGamification.newLevel,
+    ),
   ]);
 
   await createNotification(
@@ -343,7 +355,8 @@ export async function rejectSession(
   });
 
   if (!pairSession) return { error: 'Session not found' };
-  if (pairSession.loggedById === userId) return { error: 'Cannot reject your own session' };
+  if (pairSession.loggedById === userId)
+    return { error: 'Cannot reject your own session' };
 
   const { partnership } = pairSession;
   if (partnership.user1Id !== userId && partnership.user2Id !== userId) {
@@ -369,7 +382,9 @@ export async function rejectSession(
   return { ok: true };
 }
 
-export async function getPendingConfirmations(): Promise<PendingConfirmation[]> {
+export async function getPendingConfirmations(): Promise<
+  PendingConfirmation[]
+> {
   const session = await auth();
   if (!session?.user?.id) return [];
 
@@ -552,8 +567,14 @@ async function autoConfirmOverdueSessions(userId: string): Promise<void> {
         // Fetch current user state inside the transaction so gamification is
         // computed from live values, not the snapshot taken before the loop.
         const [logger, partner] = await Promise.all([
-          tx.user.findUniqueOrThrow({ where: { id: ps.loggedById }, select: userGamificationSelect }),
-          tx.user.findUniqueOrThrow({ where: { id: partnerId }, select: userGamificationSelect }),
+          tx.user.findUniqueOrThrow({
+            where: { id: ps.loggedById },
+            select: userGamificationSelect,
+          }),
+          tx.user.findUniqueOrThrow({
+            where: { id: partnerId },
+            select: userGamificationSelect,
+          }),
         ]);
 
         const loggerGamification = computeSessionGamification({
@@ -582,7 +603,10 @@ async function autoConfirmOverdueSessions(userId: string): Promise<void> {
             xp: loggerGamification.newXp,
             level: loggerGamification.newLevel,
             streak: loggerGamification.newStreak,
-            longestStreak: Math.max(logger.longestStreak, loggerGamification.newStreak),
+            longestStreak: Math.max(
+              logger.longestStreak,
+              loggerGamification.newStreak,
+            ),
             lastActiveAt: now,
           },
         });
@@ -593,7 +617,10 @@ async function autoConfirmOverdueSessions(userId: string): Promise<void> {
             xp: partnerGamification.newXp,
             level: partnerGamification.newLevel,
             streak: partnerGamification.newStreak,
-            longestStreak: Math.max(partner.longestStreak, partnerGamification.newStreak),
+            longestStreak: Math.max(
+              partner.longestStreak,
+              partnerGamification.newStreak,
+            ),
             lastActiveAt: now,
           },
         });

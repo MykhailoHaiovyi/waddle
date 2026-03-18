@@ -64,9 +64,12 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
                   <div
                     className={cn(
                       'z-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs md:h-6.5 md:w-6.5',
-                      isPending && 'border-warning/30 bg-warning/10 text-warning',
+                      isPending &&
+                        'border-warning/30 bg-warning/10 text-warning',
                       isRejected && 'border-coral/30 bg-coral/10 text-coral',
-                      !isPending && !isRejected && 'border-teal-border bg-teal-bg text-teal',
+                      !isPending &&
+                        !isRejected &&
+                        'border-teal-border bg-teal-bg text-teal',
                     )}
                   >
                     {isPending && <Clock size={12} />}
@@ -77,23 +80,32 @@ export function ActivityFeed({ sessions }: ActivityFeedProps) {
                   {/* Content */}
                   <div className="min-w-0 flex-1 pt-1">
                     <p className="truncate text-sm font-semibold md:text-[13px]">
-                      {SESSION_TYPE_LABELS[s.type] ?? s.type} with {s.partnerName}
+                      {SESSION_TYPE_LABELS[s.type] ?? s.type} with{' '}
+                      {s.partnerName}
                     </p>
 
                     {s.description && (
-                      <p className="mt-0.5 truncate text-[13px] leading-relaxed text-text-muted md:text-xs" title={s.description}>
+                      <p
+                        className="mt-0.5 truncate text-[13px] leading-relaxed text-text-muted md:text-xs"
+                        title={s.description}
+                      >
                         {s.description}
                       </p>
                     )}
 
                     <p className="mt-1 text-xs text-text-muted md:text-[10px]">
-                      {s.loggedByMe ? 'You' : s.partnerName} · {formatRelativeTime(s.createdAt)} · {s.durationMins} min
+                      {s.loggedByMe ? 'You' : s.partnerName} ·{' '}
+                      {formatRelativeTime(s.createdAt)} · {s.durationMins} min
                       {s.status === 'CONFIRMED' && (
-                        <span className="ml-1.5 text-teal">+{s.xpEarned} XP</span>
+                        <span className="ml-1.5 text-teal">
+                          +{s.xpEarned} XP
+                        </span>
                       )}
                     </p>
                     {s.status === 'PENDING' && (
-                      <p className="text-[10px] text-warning">awaiting confirmation</p>
+                      <p className="text-[10px] text-warning">
+                        awaiting confirmation
+                      </p>
                     )}
                     {s.status === 'REJECTED' && (
                       <p className="text-[10px] text-coral">rejected</p>

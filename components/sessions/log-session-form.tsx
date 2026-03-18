@@ -6,9 +6,8 @@ import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Controller, useForm } from 'react-hook-form';
-
 import { Clock } from 'lucide-react';
+import { Controller, useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -110,7 +109,8 @@ export function LogSessionForm() {
 
       <p className="mb-4 flex items-center gap-1.5 text-xs text-text-dim">
         <Clock size={12} className="shrink-0" />
-        Your partner will receive a confirmation request. XP is awarded once they confirm.
+        Your partner will receive a confirmation request. XP is awarded once
+        they confirm.
       </p>
 
       {/* Partner selector */}
@@ -249,7 +249,9 @@ export function LogSessionForm() {
         disabled={isSubmitting || !partnershipId || partners.length === 0}
         className="w-full cursor-pointer"
       >
-        {isSubmitting ? 'Submitting...' : 'Submit session — partner will confirm'}
+        {isSubmitting
+          ? 'Submitting...'
+          : 'Submit session — partner will confirm'}
       </Button>
 
       {/* Message */}

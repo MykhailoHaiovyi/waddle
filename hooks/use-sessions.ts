@@ -11,7 +11,10 @@ import type { PrefetchConfig } from './use-nav-prefetch';
 
 export const sessionsQueryKey = ['sessions'] as const;
 export const recentSessionsKey = ['sessions', 'recent'] as const;
-export const pendingConfirmationsKey = ['sessions', 'pending-confirmations'] as const;
+export const pendingConfirmationsKey = [
+  'sessions',
+  'pending-confirmations',
+] as const;
 
 const PAGE_SIZE = 20;
 const STALE_TIME = 30 * 1000;

@@ -116,7 +116,9 @@ export function SessionList() {
   const { data: pending = [] } = usePendingConfirmations();
 
   const statusParam =
-    filter === 'all' ? undefined : (filter.toUpperCase() as 'PENDING' | 'CONFIRMED');
+    filter === 'all'
+      ? undefined
+      : (filter.toUpperCase() as 'PENDING' | 'CONFIRMED');
 
   const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useSessions(statusParam);
@@ -182,7 +184,10 @@ export function SessionList() {
                 </div>
 
                 <div className="min-w-0 flex-1 overflow-hidden">
-                  <p className="truncate text-[13px] font-medium" title={s.description || SESSION_TYPE_LABELS[s.type]}>
+                  <p
+                    className="truncate text-[13px] font-medium"
+                    title={s.description || SESSION_TYPE_LABELS[s.type]}
+                  >
                     {s.description || SESSION_TYPE_LABELS[s.type]}
                   </p>
                   <p className="text-[11px] text-text-muted">

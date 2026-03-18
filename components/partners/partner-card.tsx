@@ -17,6 +17,8 @@ import { cn, initials } from '@/lib/utils';
 
 import type { PartnerCardData } from '@/types';
 
+import { usePresenceStore } from '@/store/presence-store';
+
 import { EndPartnershipDialog } from './end-partnership-dialog';
 import { LogSessionModal } from './log-session-modal';
 
@@ -33,6 +35,7 @@ export function PartnerCard({ data }: PartnerCardProps) {
     streakCurrent,
     matchScore,
   } = data;
+  const onlineUserIds = usePresenceStore((s) => s.onlineUserIds);
   const [showModal, setShowModal] = useState(false);
   const [showEndDialog, setShowEndDialog] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -88,7 +91,10 @@ export function PartnerCard({ data }: PartnerCardProps) {
 
         {/* Online status */}
         <div className="px-4 pb-3">
-          <OnlineDot lastActiveAt={partner.lastActiveAt} />
+          <OnlineDot
+            lastActiveAt={partner.lastActiveAt}
+            isOnline={onlineUserIds.has(partner.id)}
+          />
         </div>
 
         {/* Skills */}

@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
+
+import { useSession } from 'next-auth/react';
 
 import { MatchCard } from '@/components/matches/match-card';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
@@ -16,6 +18,8 @@ import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';
 
+import { usePresenceStore } from '@/store/presence-store';
+
 type DiscoverBrowserProps = {
   matches: Match[];
 };
@@ -23,6 +27,16 @@ type DiscoverBrowserProps = {
 const PAGE_SIZE = 5;
 
 export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
+  const { data: session } = useSession();
+  const { joinRoom, leaveRoom } = usePresenceStore();
+
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    joinRoom('matching', userId);
+    return () => leaveRoom('matching');
+  }, [session?.user?.id, joinRoom, leaveRoom]);
+
   const invalidate = useInvalidate();
   const [filters, setFilters] = useState<MatchFilters>({
     experience: 'ALL',

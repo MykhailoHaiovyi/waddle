@@ -1,10 +1,8 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
-import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { supabaseBrowser as supabase } from '@/lib/supabase/browser-client';
 import type { Notification } from '@/types';
-
-const supabase = createSupabaseBrowserClient();
 
 // Channel state lives outside Zustand — no need to expose internals
 let activeChannel: RealtimeChannel | null = null;

@@ -7,7 +7,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatRelativeTime(iso: string): string {
-  const dt = DateTime.fromISO(iso);
+  // Supabase realtime payloads omit timezone — assume UTC if no offset present
+  const normalized = /[Z+]/.test(iso) ? iso : `${iso}Z`;
+  const dt = DateTime.fromISO(normalized);
   return dt.toRelative({ locale: 'en' }) ?? dt.toFormat('MMM d');
 }
 

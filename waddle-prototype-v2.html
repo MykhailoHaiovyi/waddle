@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waddle — Find Your Accountability Partner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   DESIGN TOKENS — Duck-matched palette
+   Duck body  → #7dd4ce  (light cyan-teal)
+   Duck head  → #4a9ab2  (deep blue-teal)
+   Duck beak  → #d94e48  (coral-red)
+   ============================================================ */
+:root {
+  /* Backgrounds — pure neutral, no color cast */
+  --bg:        #0c0c0c;
+  --surface:   #171717;
+  --surface2:  #222222;
+  --border:    #2e2e2e;
+  --border-hv: #3d3d3d;
+
+  /* Primary accent — duck body teal */
+  --accent:        #6ecec8;
+  --accent-bg:     rgba(110, 206, 200, 0.07);
+  --accent-border: rgba(110, 206, 200, 0.18);
+
+  /* Secondary accent — duck head blue */
+  --accent2:        #4a9ab2;
+  --accent2-bg:     rgba(74, 154, 178, 0.07);
+  --accent2-border: rgba(74, 154, 178, 0.18);
+
+  /* Tertiary accent — duck beak coral (badges, notification dots, alerts) */
+  --accent3:        #d94e48;
+
+  /* Text */
+  --text:       #e4e4e8;
+  --text-muted: #66666e;
+  --text-dim:   #9898a4;
+
+  /* Semantic */
+  --danger:        #c47878;
+  --danger-bg:     rgba(196, 120, 120, 0.07);
+  --danger-border: rgba(196, 120, 120, 0.16);
+  --warning:       #c4a23b;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   SIDEBAR — desktop only (≥1024px)
+   ============================================================ */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: none;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .sidebar { display: flex; }
+}
+
+.logo {
+  padding: 18px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 28px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-icon svg { width: 100%; height: 100%; }
+
+.logo-text {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.logo-text span { color: var(--accent); }
+
+.nav {
+  flex: 1;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+  font-size: 13px;
+  border: 1px solid transparent;
+  user-select: none;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.nav-icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent3);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 9px;
+  font-family: 'DM Mono', monospace;
+  line-height: 1.6;
+}
+
+.user-section {
+  padding: 10px 8px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface2);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: border-color 0.12s;
+}
+.user-card:hover { border-color: var(--border-hv); }
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main {
+  flex: 1;
+  min-height: 100vh;
+  /* Space for bottom nav on mobile */
+  padding-bottom: 68px;
+}
+@media (min-width: 1024px) {
+  .main {
+    margin-left: 220px;
+    padding-bottom: 0;
+  }
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar {
+  height: 54px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+@media (min-width: 1024px) {
+  .topbar { padding: 0 28px; }
+}
+
+/* Logo shown in topbar on mobile, hidden on desktop */
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 1024px) {
+  .topbar-logo { display: none; }
+}
+
+/* Page title hidden on mobile (bottom nav labels context), shown on desktop */
+.page-title {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 16px;
+  flex: 1;
+  display: none;
+}
+@media (min-width: 1024px) {
+  .page-title { display: block; }
+}
+
+.topbar-spacer { flex: 1; }
+
+.notif-btn {
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.12s, background 0.12s;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.notif-btn:hover { border-color: var(--border-hv); background: var(--surface2); }
+
+.notif-dot {
+  position: absolute;
+  top: 5px; right: 5px;
+  width: 7px; height: 7px;
+  background: var(--accent3);
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+}
+
+/* ============================================================
+   BOTTOM NAV — mobile only
+   ============================================================ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+@media (min-width: 1024px) {
+  .bottom-nav { display: none; }
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 4px 7px;
+  gap: 3px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 9px;
+  position: relative;
+  transition: color 0.12s;
+  user-select: none;
+}
+.bottom-nav-item.active { color: var(--accent); }
+.bottom-nav-item .bnav-icon { font-size: 18px; line-height: 1; }
+
+.bottom-nav-badge {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 6px);
+  background: var(--accent3);
+  color: var(--bg);
+  font-size: 8px;
+  font-weight: 700;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+.page { display: none; padding: 18px 16px; animation: fadeIn 0.15s ease; }
+.page.active { display: block; }
+@media (min-width: 768px) {
+  .page { padding: 24px 20px; }
+}
+@media (min-width: 1024px) {
+  .page { padding: 28px; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+}
+@media (min-width: 768px) {
+  .card { padding: 22px; }
+}
+.card-hover { transition: border-color 0.12s; }
+.card-hover:hover { border-color: var(--border-hv); }
+
+/* ============================================================
+   RESPONSIVE GRIDS — mobile-first
+   ============================================================ */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { gap: 16px; }
+}
+@media (min-width: 1024px) {
+  .grid-2 { gap: 20px; }
+  .grid-3 { gap: 20px; }
+}
+
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
+.stat { display: flex; flex-direction: column; gap: 5px; }
+.stat-value {
+  font-family: 'DM Mono', monospace;
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+}
+@media (min-width: 768px) {
+  .stat-value { font-size: 34px; }
+}
+.stat-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; }
+.stat-change { font-size: 11px; }
+.stat-change.up { color: var(--accent); }
+
+/* ============================================================
+   SECTION HEADERS
+   ============================================================ */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 14px;
+}
+.section-sub { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+
+/* ============================================================
+   TECH TAGS — muted, desaturated per-tech colors
+   ============================================================ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid;
+}
+/* Tech tags — desaturated, tuned to sit well on duck-teal accent */
+.tag-react    { background: rgba(110,206,200,0.07); color: #6ecec8; border-color: rgba(110,206,200,0.16); }
+.tag-next     { background: rgba(200,200,205,0.04); color: #a8a8b0; border-color: rgba(200,200,205,0.10); }
+.tag-ts       { background: rgba(74,154,178,0.09);  color: #4a9ab2; border-color: rgba(74,154,178,0.18); }
+.tag-node     { background: rgba(95,165,95,0.09);   color: #62a462; border-color: rgba(95,165,95,0.18); }
+.tag-python   { background: rgba(196,175,70,0.07);  color: #c4b048; border-color: rgba(196,175,70,0.15); }
+.tag-postgres { background: rgba(74,154,178,0.07);  color: #4a82a0; border-color: rgba(74,154,178,0.15); }
+.tag-vue      { background: rgba(65,178,130,0.07);  color: #52a87e; border-color: rgba(65,178,130,0.15); }
+.tag-rust     { background: rgba(175,145,118,0.07); color: #af9070; border-color: rgba(175,145,118,0.15); }
+.tag-go       { background: rgba(74,154,178,0.07);  color: #4a9ec0; border-color: rgba(74,154,178,0.15); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* ============================================================
+   BUTTONS — Shadcn-inspired, flat
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  border: 1px solid transparent;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #7ed8d2; border-color: #7ed8d2; }
+.btn-outline {
+  background: transparent;
+  color: var(--text-dim);
+  border-color: var(--border);
+}
+.btn-outline:hover { border-color: var(--border-hv); color: var(--text); background: var(--surface2); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: transparent;
+}
+.btn-ghost:hover { color: var(--text); background: var(--surface2); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.btn-danger:hover { background: rgba(196,120,120,0.13); }
+
+/* ============================================================
+   AVATARS — square with rounded corners (shadcn style)
+   ============================================================ */
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--bg);
+  flex-shrink: 0;
+}
+.avatar.sm { width: 24px; height: 24px; font-size: 9px; border-radius: 5px; }
+.avatar.lg { width: 48px; height: 48px; font-size: 16px; border-radius: 8px; }
+.avatar.xl { width: 60px; height: 60px; font-size: 20px; border-radius: 10px; }
+
+/* Avatar colors drawn from the duck palette */
+.av-1 { background: #5ab8b4; }           /* duck body teal */
+.av-2 { background: #4a9ab2; }           /* duck head blue */
+.av-3 { background: #a09060; }           /* warm amber — contrast */
+.av-4 { background: #4a8a80; }           /* darker teal */
+.av-5 { background: #7070a8; color: #e8e8f0; } /* muted indigo — contrast */
+
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-family: 'DM Mono', monospace; font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { color: var(--text-muted); font-size: 10px; }
+
+/* ============================================================
+   MATCH CARDS
+   ============================================================ */
+.match-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+.match-card:hover { border-color: var(--border-hv); }
+
+.match-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.match-name { font-family: 'DM Mono', monospace; font-weight: 700; font-size: 14px; }
+.match-meta { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+.match-score { margin-left: auto; font-family: 'DM Mono', monospace; font-weight: 800; font-size: 17px; color: var(--accent); }
+.match-score-label { font-size: 10px; color: var(--text-muted); text-align: right; }
+.match-bio { color: var(--text-dim); font-size: 12px; line-height: 1.65; margin-bottom: 10px; }
+.match-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   STATUS INDICATORS — no glow
+   ============================================================ */
+.online-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.online-dot.away { background: var(--warning); }
+
+/* Pulse: opacity-based, no box-shadow */
+.pulse {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ============================================================
+   STATUS BANNER
+   ============================================================ */
+.status-banner {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.status-banner.inactive {
+  background: transparent;
+  border-color: var(--border);
+}
+
+/* ============================================================
+   STREAK CALENDAR
+   ============================================================ */
+.streak-bar { display: flex; gap: 4px; align-items: center; }
+.streak-day {
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+.streak-day.done { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+.streak-day.today { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+
+/* ============================================================
+   XP / PROGRESS BARS — no gradient
+   ============================================================ */
+.xp-section { display: flex; align-items: center; gap: 12px; }
+.xp-info { flex: 1; }
+.xp-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+.xp-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.xp-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 68%; }
+
+.level-badge {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--accent2-bg);
+  border: 1px solid var(--accent2-border);
+  color: var(--accent2);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   NOTIFICATION PANEL — no large shadow
+   ============================================================ */
+.notif-panel {
+  position: fixed;
+  top: 62px; right: 16px;
+  width: calc(100vw - 32px);
+  max-width: 310px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  z-index: 200;
+  display: none;
+  animation: slideDown 0.15s ease;
+}
+.notif-panel.open { display: block; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+.notif-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.notif-title { font-family: 'DM Mono', monospace; font-weight: 700; font-size: 13px; }
+.notif-item { padding: 11px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start; cursor: pointer; transition: background 0.1s; }
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: var(--surface2); }
+.notif-item.unread { background: rgba(122, 173, 158, 0.04); }
+.notif-icon { font-size: 15px; flex-shrink: 0; }
+.notif-text { font-size: 12px; line-height: 1.5; color: var(--text-dim); }
+.notif-text strong { color: var(--text); font-weight: 600; }
+.notif-time { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+
+/* ============================================================
+   FORM ELEMENTS — Shadcn-inspired
+   ============================================================ */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  transition: border-color 0.15s;
+  outline: none;
+  resize: vertical;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text-muted); }
+
+.form-select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 28px 9px 12px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2366666e'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: border-color 0.15s;
+}
+.form-select:focus { border-color: var(--accent); }
+
+.toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.toggle-chip {
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  font-family: 'DM Mono', monospace;
+  user-select: none;
+}
+.toggle-chip:hover { border-color: var(--border-hv); color: var(--text-dim); }
+.toggle-chip.selected { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+
+/* ============================================================
+   SWITCH — flat, no shadow
+   ============================================================ */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.switch-label { font-size: 13px; margin-bottom: 2px; }
+.switch-desc { font-size: 11px; color: var(--text-muted); }
+
+.switch {
+  width: 38px; height: 21px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.18s, border-color 0.18s;
+  flex-shrink: 0;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 13px; height: 13px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  transition: left 0.18s, background 0.18s;
+}
+.switch.on { background: var(--accent-bg); border-color: var(--accent-border); }
+.switch.on::after { left: 20px; background: var(--accent); }
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.timeline { display: flex; flex-direction: column; }
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.timeline-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 12px; top: 28px; bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-dot {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+  z-index: 1;
+  color: var(--text-muted);
+}
+.timeline-dot.done { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+.timeline-content { flex: 1; padding-top: 3px; }
+.timeline-title { font-family: 'DM Mono', monospace; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+.timeline-desc { color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.timeline-time { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+/* ============================================================
+   BADGE GRID — achievements
+   ============================================================ */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (min-width: 480px) {
+  .badge-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+}
+@media (min-width: 1024px) {
+  .badge-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+}
+
+.badge-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 10px;
+  text-align: center;
+  transition: border-color 0.12s;
+}
+.badge-item.earned { border-color: var(--accent-border); background: var(--accent-bg); }
+.badge-item.earned:hover { border-color: rgba(122, 173, 158, 0.3); }
+.badge-emoji { font-size: 22px; margin-bottom: 6px; }
+.badge-name { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+.badge-desc { font-size: 10px; color: var(--text-muted); line-height: 1.4; }
+.badge-item:not(.earned) { opacity: 0.32; filter: grayscale(1); }
+
+/* ============================================================
+   SESSION ROWS
+   ============================================================ */
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.session-row:last-child { border-bottom: none; }
+
+/* Session status badges */
+.session-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.session-status.confirmed {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+.session-status.pending {
+  background: rgba(196,162,59,0.07);
+  border: 1px solid rgba(196,162,59,0.2);
+  color: var(--warning);
+}
+.session-status.rejected {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+/* Session confirmation banner */
+.session-confirm-banner {
+  background: rgba(196,162,59,0.06);
+  border: 1px solid rgba(196,162,59,0.18);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.session-confirm-banner-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.session-confirm-banner-text { flex: 1; font-size: 12px; color: var(--text-dim); line-height: 1.55; }
+.session-confirm-banner-text strong { color: var(--text); font-weight: 600; }
+.session-confirm-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+/* Form hint */
+.form-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 22px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 22px; }
+.text-muted { color: var(--text-muted); }
+.text-accent { color: var(--accent); }
+.text-sm { font-size: 11px; }
+.font-syne { font-family: 'DM Mono', monospace; }
+.font-bold { font-weight: 700; }
+.w-full { width: 100%; }
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ============================================================
+   TAB BAR — segmented control within a page
+   ============================================================ */
+.tab-bar {
+  display: flex;
+  gap: 2px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 20px;
+}
+.tab-bar .tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  user-select: none;
+  border: 1px solid transparent;
+}
+.tab-bar .tab.active {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.tab-bar .tab .tab-badge {
+  background: var(--accent3);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-family: 'DM Mono', monospace;
+  line-height: 1.6;
+  min-width: 16px;
+  text-align: center;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.12s ease; }
+
+/* ============================================================
+   PARTNER CARDS — multi-partner grid
+   ============================================================ */
+.partner-card {
+  display: flex;
+  flex-direction: column;
+}
+.partner-slot-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  background: transparent;
+}
+.partner-slot-empty:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+/* ============================================================
+   PARTNER PICK — session form partner selector
+   ============================================================ */
+.partner-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  user-select: none;
+  font-size: 12px;
+  color: var(--text-dim);
+  min-width: 80px;
+}
+.partner-pick:hover { border-color: var(--border-hv); }
+.partner-pick.active {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* ============================================================
+   MODAL OVERLAY
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 400;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.15s ease;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+}
+.modal-title {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.modal-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+.modal-partner-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: var(--surface2);
+}
+
+/* ============================================================
+   LANDING PAGE — unauthenticated state
+   ============================================================ */
+.landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 24px 48px;
+  text-align: center;
+}
+
+.landing-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 36px;
+  justify-content: center;
+}
+
+.landing-logo-icon {
+  width: 48px; height: 54px;
+}
+.landing-logo-icon svg { width: 100%; height: 100%; }
+
+.landing-logo-text {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.landing-logo-text span { color: var(--accent); }
+
+.landing-headline {
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--text);
+  max-width: 340px;
+  margin-bottom: 14px;
+}
+@media (min-width: 480px) {
+  .landing-headline { font-size: 26px; max-width: 420px; }
+}
+
+.landing-desc {
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 360px;
+  margin-bottom: 36px;
+}
+
+.landing-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 40px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.landing-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.landing-feature-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  width: 22px;
+  text-align: center;
+}
+
+.landing-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 28px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  font-family: 'DM Mono', monospace;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  width: 100%;
+  max-width: 320px;
+  justify-content: center;
+}
+.landing-login-btn:hover { background: #7ed8d2; }
+.landing-login-btn:active { transform: scale(0.98); }
+
+.landing-login-btn svg {
+  width: 18px; height: 18px;
+  flex-shrink: 0;
+}
+
+.landing-footer-note {
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+</style>
+</head>
+<body>
+
+<!-- ===================== LANDING PAGE (logged out) ===================== -->
+<div class="landing" id="landing">
+
+  <div class="landing-logo">
+    <div class="landing-logo-icon">
+      <svg viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="14" cy="24" rx="12.5" ry="8.5" fill="#7dd4ce"/>
+        <circle cx="14" cy="13" r="11" fill="#4a9ab2"/>
+        <ellipse cx="14" cy="20.5" rx="12" ry="5" fill="#5bbcc4"/>
+        <ellipse cx="14" cy="15.5" rx="5.5" ry="3.2" fill="#d94e48"/>
+        <ellipse cx="14" cy="17" rx="4" ry="1.6" fill="#b83c36" opacity="0.45"/>
+        <circle cx="8.8" cy="10.2" r="2.3" fill="#0d1c24"/>
+        <circle cx="19.2" cy="10.2" r="2.3" fill="#0d1c24"/>
+        <circle cx="9.7" cy="9.3" r="0.75" fill="rgba(255,255,255,0.62)"/>
+        <circle cx="20.1" cy="9.3" r="0.75" fill="rgba(255,255,255,0.62)"/>
+      </svg>
+    </div>
+    <div class="landing-logo-text">Wad<span>dle</span></div>
+  </div>
+
+  <div class="landing-headline">Find your dev accountability partner</div>
+  <div class="landing-desc">
+    Waddle matches you with a developer who shares your stack and goals —
+    so you can stay accountable, grow faster, and ship more consistently.
+  </div>
+
+  <div class="landing-features">
+    <div class="landing-feature">
+      <span class="landing-feature-icon">🎯</span>
+      Smart matching by stack, goals &amp; timezone
+    </div>
+    <div class="landing-feature">
+      <span class="landing-feature-icon">🔥</span>
+      Streak tracking to keep momentum going
+    </div>
+    <div class="landing-feature">
+      <span class="landing-feature-icon">▦</span>
+      Log sessions: pair programming, code review &amp; more
+    </div>
+  </div>
+
+  <button class="landing-login-btn" onclick="enterApp()">
+    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+    </svg>
+    Continue with GitHub
+  </button>
+
+  <div class="landing-footer-note">Free to start · No credit card required</div>
+
+</div>
+
+<div class="app" id="app" style="display:none;">
+
+  <!-- ===================== SIDEBAR (desktop) ===================== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <!-- Duck SVG logo -->
+      <div class="logo-icon">
+        <svg viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Body — light cyan-teal (duck body) -->
+          <ellipse cx="14" cy="24" rx="12.5" ry="8.5" fill="#7dd4ce"/>
+          <!-- Head — deeper blue-teal (duck head) -->
+          <circle cx="14" cy="13" r="11" fill="#4a9ab2"/>
+          <!-- Subtle body-to-head blend so the join looks smooth -->
+          <ellipse cx="14" cy="20.5" rx="12" ry="5" fill="#5bbcc4"/>
+          <!-- Beak — coral, oval face-on (duck bill) -->
+          <ellipse cx="14" cy="15.5" rx="5.5" ry="3.2" fill="#d94e48"/>
+          <!-- Beak lower shadow for depth -->
+          <ellipse cx="14" cy="17" rx="4" ry="1.6" fill="#b83c36" opacity="0.45"/>
+          <!-- Left eye -->
+          <circle cx="8.8" cy="10.2" r="2.3" fill="#0d1c24"/>
+          <!-- Right eye -->
+          <circle cx="19.2" cy="10.2" r="2.3" fill="#0d1c24"/>
+          <!-- Eye specular highlights (glossy look) -->
+          <circle cx="9.7" cy="9.3" r="0.75" fill="rgba(255,255,255,0.62)"/>
+          <circle cx="20.1" cy="9.3" r="0.75" fill="rgba(255,255,255,0.62)"/>
+        </svg>
+      </div>
+      <div class="logo-text">Wad<span>dle</span></div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <span class="nav-icon">⌂</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="navigate('matches')">
+        <span class="nav-icon">⟳</span> Find Match
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="navigate('my-partner')">
+        <span class="nav-icon">◈</span> My Partners
+      </div>
+      <div class="nav-item" onclick="navigate('sessions')">
+        <span class="nav-icon">▦</span> Sessions
+      </div>
+      <div class="nav-item" onclick="navigate('achievements')">
+        <span class="nav-icon">✦</span> Achievements
+      </div>
+      <div class="nav-item" onclick="navigate('profile')">
+        <span class="nav-icon">◉</span> Profile
+      </div>
+    </nav>
+
+    <div class="user-section">
+      <div class="user-card">
+        <div class="avatar av-1">VK</div>
+        <div class="user-info">
+          <div class="user-name">Vasyl K.</div>
+          <div class="user-role">Frontend Dev</div>
+        </div>
+      </div>
+      <div class="nav-item" onclick="logOut()" style="margin-top:6px;color:var(--text-muted);">
+        <span class="nav-icon">⎋</span> Log out
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== NOTIFICATION PANEL ===================== -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-header">
+      <div class="notif-title">Notifications</div>
+      <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon">⏳</div>
+      <div>
+        <div class="notif-text"><strong>Dmytro S.</strong> logged a session with you — confirm it to earn XP.</div>
+        <div class="notif-time">Just now</div>
+      </div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon">🎯</div>
+      <div>
+        <div class="notif-text"><strong>New match found!</strong> Dmytro S. matches 94% of your criteria.</div>
+        <div class="notif-time">2 minutes ago</div>
+      </div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon">✅</div>
+      <div>
+        <div class="notif-text"><strong>Olena M.</strong> confirmed your weekly check-in for Friday.</div>
+        <div class="notif-time">1 hour ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon">🔥</div>
+      <div>
+        <div class="notif-text">You're on a <strong>7-day streak!</strong> Keep it going.</div>
+        <div class="notif-time">Yesterday</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon">⭐</div>
+      <div>
+        <div class="notif-text">You earned the <strong>"First Match"</strong> badge.</div>
+        <div class="notif-time">3 days ago</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-logo">
+        <!-- Smaller duck for mobile topbar -->
+        <div class="logo-icon" style="width:22px;height:24px;">
+          <svg viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="14" cy="24" rx="12.5" ry="8.5" fill="#7dd4ce"/>
+            <circle cx="14" cy="13" r="11" fill="#4a9ab2"/>
+            <ellipse cx="14" cy="20.5" rx="12" ry="5" fill="#5bbcc4"/>
+            <ellipse cx="14" cy="15.5" rx="5.5" ry="3.2" fill="#d94e48"/>
+            <ellipse cx="14" cy="17" rx="4" ry="1.6" fill="#b83c36" opacity="0.45"/>
+            <circle cx="8.8" cy="10.2" r="2.3" fill="#0d1c24"/>
+            <circle cx="19.2" cy="10.2" r="2.3" fill="#0d1c24"/>
+            <circle cx="9.7" cy="9.3" r="0.75" fill="rgba(255,255,255,0.62)"/>
+            <circle cx="20.1" cy="9.3" r="0.75" fill="rgba(255,255,255,0.62)"/>
+          </svg>
+        </div>
+        <div class="logo-text" style="font-size:13px;">Wad<span>dle</span></div>
+      </div>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-spacer"></div>
+      <div class="notif-btn" onclick="toggleNotif()" id="notifBtn">
+        🔔
+        <div class="notif-dot" id="notifDot"></div>
+      </div>
+    </div>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <div class="page active" id="page-dashboard">
+
+      <div class="status-banner" id="statusBanner">
+        <div class="pulse" id="statusPulse"></div>
+        <div style="flex:1">
+          <div style="font-family:'DM Mono',monospace;font-weight:600;font-size:13px;">Actively looking for a partner</div>
+          <div style="color:var(--text-muted);font-size:11px;margin-top:2px;">3 potential matches found this week</div>
+        </div>
+        <div class="switch on" id="lookingSwitch" onclick="toggleLooking()"></div>
+      </div>
+
+      <div class="grid-3 mb-4">
+        <div class="card stat">
+          <div class="stat-value text-accent">7</div>
+          <div class="stat-label">Streak 🔥</div>
+          <div class="stat-change up mt-1">↑ Best: 12</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-value" style="color:var(--accent2)">23</div>
+          <div class="stat-label">Sessions</div>
+          <div class="stat-change up mt-1">↑ 3 this week</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-value" style="color:var(--accent3)">4</div>
+          <div class="stat-label">Partners</div>
+          <div class="stat-change mt-1 text-muted">Since joining</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left column -->
+        <div>
+          <div class="section-header">
+            <div>
+              <div class="section-title">Weekly Streak</div>
+              <div class="section-sub">Log a session each day</div>
+            </div>
+          </div>
+          <div class="card mb-4">
+            <div class="streak-bar" style="gap:5px;margin-bottom:14px;">
+              <div style="text-align:center"><div class="streak-day done">✓</div><div style="font-size:9px;color:var(--text-muted);margin-top:3px;">M</div></div>
+              <div style="text-align:center"><div class="streak-day done">✓</div><div style="font-size:9px;color:var(--text-muted);margin-top:3px;">T</div></div>
+              <div style="text-align:center"><div class="streak-day done">✓</div><div style="font-size:9px;color:var(--text-muted);margin-top:3px;">W</div></div>
+              <div style="text-align:center"><div class="streak-day done">✓</div><div style="font-size:9px;color:var(--text-muted);margin-top:3px;">T</div></div>
+              <div style="text-align:center"><div class="streak-day today">▶</div><div style="font-size:9px;color:var(--accent);margin-top:3px;">F</div></div>
+              <div style="text-align:center"><div class="streak-day"></div><div style="font-size:9px;color:var(--text-muted);margin-top:3px;">S</div></div>
+              <div style="text-align:center"><div class="streak-day"></div><div style="font-size:9px;color:var(--text-muted);margin-top:3px;">S</div></div>
+            </div>
+            <div class="xp-section">
+              <div class="xp-info">
+                <div class="xp-label"><span>XP Progress</span><span>680 / 1000 XP</span></div>
+                <div class="xp-bar"><div class="xp-fill"></div></div>
+              </div>
+              <div class="level-badge">LVL 4</div>
+            </div>
+          </div>
+
+          <div class="section-header mt-6">
+            <div class="section-title">Recent Activity</div>
+          </div>
+          <div class="card">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot done">✓</div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Session with Olena M.</div>
+                  <div class="timeline-desc">Reviewed Next.js App Router patterns. Partner shared resources on Server Components.</div>
+                  <div class="timeline-time">Today, 10:00 AM · 45 min</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot done">✓</div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Match accepted</div>
+                  <div class="timeline-desc">You connected with Dmytro S. on Discord.</div>
+                  <div class="timeline-time">Yesterday, 3:12 PM</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot" style="font-size:13px;">🎯</div>
+                <div class="timeline-content">
+                  <div class="timeline-title">New match suggested</div>
+                  <div class="timeline-desc">Andrii V. — 91% match. React + TypeScript.</div>
+                  <div class="timeline-time">2 days ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div>
+          <div class="section-header">
+            <div>
+              <div class="section-title">Suggested Matches</div>
+              <div class="section-sub">Based on your stack and goals</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="navigate('matches')">See all</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="match-card" onclick="navigate('matches')">
+              <div class="match-header">
+                <div class="avatar av-2">DS</div>
+                <div>
+                  <div class="match-name">Dmytro S.</div>
+                  <div class="match-meta">Kyiv · UTC+2 · 3 yrs</div>
+                </div>
+                <div style="margin-left:auto;text-align:right">
+                  <div class="match-score">94%</div>
+                  <div class="match-score-label">match</div>
+                </div>
+              </div>
+              <div class="tags mb-3">
+                <span class="tag tag-react">React</span>
+                <span class="tag tag-next">Next.js</span>
+                <span class="tag tag-ts">TypeScript</span>
+                <span class="tag tag-node">Node.js</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm">Connect</button>
+                <button class="btn btn-outline btn-sm">View profile</button>
+              </div>
+            </div>
+
+            <div class="match-card" onclick="navigate('matches')">
+              <div class="match-header">
+                <div class="avatar av-3">OM</div>
+                <div>
+                  <div class="match-name">Olena M.</div>
+                  <div class="match-meta">Lviv · UTC+2 · 5 yrs</div>
+                </div>
+                <div style="margin-left:auto;text-align:right">
+                  <div class="match-score">88%</div>
+                  <div class="match-score-label">match</div>
+                </div>
+              </div>
+              <div class="tags mb-3">
+                <span class="tag tag-react">React</span>
+                <span class="tag tag-ts">TypeScript</span>
+                <span class="tag tag-vue">Vue</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-outline btn-sm">View profile</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== FIND MATCH ===================== -->
+    <div class="page" id="page-matches">
+
+      <!-- TAB BAR -->
+      <div class="tab-bar">
+        <div class="tab active" id="tab-discover" onclick="switchMatchTab('discover')">Discover</div>
+        <div class="tab" id="tab-requests" onclick="switchMatchTab('requests')">Requests <span class="tab-badge" id="requests-badge">2</span></div>
+      </div>
+
+      <!-- ── DISCOVER TAB ── -->
+      <div class="tab-panel active" id="tabpanel-discover">
+
+        <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+          <select class="form-select" style="width:auto;min-width:140px;flex:1;">
+            <option>All experience levels</option>
+            <option>Junior (0-2 yrs)</option>
+            <option selected>Mid (2-5 yrs)</option>
+            <option>Senior (5+ yrs)</option>
+          </select>
+          <select class="form-select" style="width:auto;min-width:140px;flex:1;">
+            <option>Any timezone</option>
+            <option selected>UTC+2 (Kyiv)</option>
+            <option>UTC+0 to UTC+3</option>
+          </select>
+          <select class="form-select" style="width:auto;min-width:140px;flex:1;">
+            <option>Any goal</option>
+            <option selected>Learning together</option>
+            <option>Accountability</option>
+            <option>Pair programming</option>
+          </select>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+
+          <div class="match-card">
+            <div class="match-header">
+              <div class="avatar av-2">DS</div>
+              <div>
+                <div class="match-name">Dmytro S.</div>
+                <div class="match-meta">Kyiv · UTC+2 · Mid-level · 3 yrs</div>
+              </div>
+              <div style="margin-left:auto;text-align:right">
+                <div class="match-score">94%</div>
+                <div class="match-score-label">match score</div>
+              </div>
+            </div>
+            <div class="match-bio">"Currently learning Next.js App Router and building a SaaS side project. Looking for someone to do weekly accountability check-ins and share resources."</div>
+            <div class="tags mb-3">
+              <span class="tag tag-react">React</span>
+              <span class="tag tag-next">Next.js</span>
+              <span class="tag tag-ts">TypeScript</span>
+              <span class="tag tag-node">Node.js</span>
+              <span class="tag tag-postgres">PostgreSQL</span>
+            </div>
+            <div class="match-footer">
+              <div class="online-dot"></div>
+              <div class="text-sm text-muted">Online now</div>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm">✓ Connect</button>
+                <button class="btn btn-outline btn-sm">View profile</button>
+                <button class="btn btn-ghost btn-sm">✕ Skip</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-header">
+              <div class="avatar av-5">AV</div>
+              <div>
+                <div class="match-name">Andrii V.</div>
+                <div class="match-meta">Dnipro · UTC+2 · Mid-level · 4 yrs</div>
+              </div>
+              <div style="margin-left:auto;text-align:right">
+                <div class="match-score">91%</div>
+                <div class="match-score-label">match score</div>
+              </div>
+            </div>
+            <div class="match-bio">"React dev trying to get into fullstack. Building with Next.js and Supabase. Want an accountability partner who logs their progress consistently."</div>
+            <div class="tags mb-3">
+              <span class="tag tag-react">React</span>
+              <span class="tag tag-next">Next.js</span>
+              <span class="tag tag-ts">TypeScript</span>
+              <span class="tag tag-go">Go</span>
+            </div>
+            <div class="match-footer">
+              <div class="online-dot away"></div>
+              <div class="text-sm text-muted">Active 2h ago</div>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm">✓ Connect</button>
+                <button class="btn btn-outline btn-sm">View profile</button>
+                <button class="btn btn-ghost btn-sm">✕ Skip</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-header">
+              <div class="avatar av-3">OM</div>
+              <div>
+                <div class="match-name">Olena M.</div>
+                <div class="match-meta">Lviv · UTC+2 · Senior · 5 yrs</div>
+              </div>
+              <div style="margin-left:auto;text-align:right">
+                <div class="match-score">88%</div>
+                <div class="match-score-label">match score</div>
+              </div>
+            </div>
+            <div class="match-bio">"Fullstack dev, mostly React and some Vue. Looking for a peer to do code reviews and share what we're each learning. Low pressure, consistent."</div>
+            <div class="tags mb-3">
+              <span class="tag tag-react">React</span>
+              <span class="tag tag-ts">TypeScript</span>
+              <span class="tag tag-vue">Vue</span>
+              <span class="tag tag-python">Python</span>
+            </div>
+            <div class="match-footer">
+              <div class="online-dot away"></div>
+              <div class="text-sm text-muted">Active yesterday</div>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm">✓ Connect</button>
+                <button class="btn btn-outline btn-sm">View profile</button>
+                <button class="btn btn-ghost btn-sm">✕ Skip</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /tabpanel-discover -->
+
+      <!-- ── REQUESTS TAB ── -->
+      <div class="tab-panel" id="tabpanel-requests">
+
+        <div id="requests-container" style="display:flex;flex-direction:column;gap:10px;">
+
+          <div class="request-card" style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="avatar av-4" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">YP</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Yulia P.</div>
+              <div style="font-size:11px;color:var(--text-muted);">Kharkiv · UTC+2 · Mid-level</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                <span class="tag tag-react">React</span>
+                <span class="tag tag-ts">TypeScript</span>
+                <span class="tag tag-next">Next.js</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:18px;font-weight:600;color:var(--accent);line-height:1;">89%</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:10px;">match</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="acceptRequest(this)">✓ Accept</button>
+                <button class="btn btn-outline btn-sm" onclick="declineRequest(this)">✕ Decline</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="request-card" style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="avatar av-1" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">IK</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Ivan K.</div>
+              <div style="font-size:11px;color:var(--text-muted);">Odesa · UTC+2 · Junior</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                <span class="tag tag-react">React</span>
+                <span class="tag tag-node">Node.js</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:18px;font-weight:600;color:var(--accent);line-height:1;">72%</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:10px;">match</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="acceptRequest(this)">✓ Accept</button>
+                <button class="btn btn-outline btn-sm" onclick="declineRequest(this)">✕ Decline</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Empty state (hidden until all requests handled) -->
+        <div id="requests-empty" style="display:none;text-align:center;padding:56px 24px;color:var(--text-muted);">
+          <div style="font-size:32px;margin-bottom:12px;">📭</div>
+          <div style="font-size:13px;font-weight:500;color:var(--text-dim);margin-bottom:6px;">No incoming requests</div>
+          <div style="font-size:12px;">When someone wants to partner with you, they'll appear here.</div>
+        </div>
+
+      </div><!-- /tabpanel-requests -->
+
+    </div>
+
+    <!-- ===================== MY PARTNERS ===================== -->
+    <div class="page" id="page-my-partner">
+
+      <!-- Capacity indicator -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;">Active partnerships</div>
+          <div id="partners-count-label" style="font-family:'DM Mono',monospace;font-weight:700;font-size:22px;margin-top:2px;">1 <span style="font-size:14px;color:var(--text-muted);font-weight:400;">/ 2</span></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigate('matches')">⟳ Find more</button>
+      </div>
+
+      <!-- Partners grid -->
+      <div class="grid-2" id="partners-grid">
+
+        <!-- Partner 1: Dmytro S. (existing) -->
+        <div class="partner-card card" id="partner-card-DS">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div class="avatar lg av-2">DS</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:15px;">Dmytro S.</div>
+              <div style="color:var(--text-muted);font-size:11px;margin-top:1px;">Kyiv · UTC+2 · Mid-level</div>
+              <div style="display:flex;align-items:center;gap:5px;margin-top:6px;">
+                <div class="online-dot"></div>
+                <span class="text-sm text-muted">Online now</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:10px;color:var(--text-muted);">Match</div>
+              <div style="font-size:17px;font-weight:700;color:var(--accent);">94%</div>
+            </div>
+          </div>
+
+          <div class="tags mb-3">
+            <span class="tag tag-react">React</span>
+            <span class="tag tag-next">Next.js</span>
+            <span class="tag tag-ts">TypeScript</span>
+            <span class="tag tag-node">Node.js</span>
+            <span class="tag tag-postgres">PostgreSQL</span>
+          </div>
+
+          <div style="display:flex;gap:20px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px;">
+            <div style="text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">12</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Sessions</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent2);">18d</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Together</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--warning);">🔥7</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Streak</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:6px;">
+            <div class="form-label">Currently working on</div>
+            <div style="font-size:12px;color:var(--text-dim);line-height:1.6;">SaaS for freelancers · Next.js App Router + Supabase</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div class="form-label">Contact</div>
+            <div style="font-size:12px;color:var(--text-dim);">Discord: dmytro.s#4821</div>
+          </div>
+
+          <div style="display:flex;gap:6px;margin-top:auto;">
+            <button class="btn btn-primary btn-sm" onclick="navigate('sessions')" style="flex:1;">+ Log session</button>
+            <button class="btn btn-danger btn-sm" onclick="endPartnership(this, 'DS')">End</button>
+          </div>
+        </div>
+
+        <!-- Empty slot (shown when < 2 partners) -->
+        <div class="partner-slot-empty" id="partner-slot-empty" onclick="navigate('matches')">
+          <div style="text-align:center;color:var(--text-muted);">
+            <div style="font-size:30px;margin-bottom:10px;color:var(--accent);opacity:0.5;">◈</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:4px;">Add a second partner</div>
+            <div style="font-size:11px;">Accept a request or browse matches</div>
+            <div class="btn btn-outline btn-sm" style="margin-top:14px;display:inline-flex;">Find matches →</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================== SESSIONS ===================== -->
+    <div class="page" id="page-sessions">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:14px;margin-bottom:6px;">Log a Session</div>
+            <div class="form-hint">Your partner will receive a confirmation request. XP is awarded once they confirm.</div>
+
+            <div class="form-group">
+              <label class="form-label">Partner</label>
+              <div id="session-partner-selector" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="partner-pick active" data-partner="Dmytro S." onclick="selectSessionPartner(this)">
+                  <div class="avatar av-2" style="width:36px;height:36px;font-size:13px;">DS</div>
+                  <div>Dmytro S.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Session type</label>
+              <div class="toggle-group">
+                <div class="toggle-chip selected">Check-in</div>
+                <div class="toggle-chip">Code review</div>
+                <div class="toggle-chip">Learning</div>
+                <div class="toggle-chip">Pair programming</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Duration</label>
+              <select class="form-select">
+                <option>15 minutes</option>
+                <option>30 minutes</option>
+                <option selected>45 minutes</option>
+                <option>60 minutes</option>
+                <option>90 minutes</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">What did you work on?</label>
+              <textarea class="form-input" rows="3" placeholder="Briefly describe what you covered in this session..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Rate this session</label>
+              <div style="display:flex;gap:5px;font-size:18px;cursor:pointer;color:var(--accent);">
+                <span>★</span><span>★</span><span>★</span><span>★</span><span style="color:var(--border)">★</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary w-full" onclick="submitSession()">Submit session — partner will confirm</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <div class="section-title">Sessions</div>
+            <div class="text-muted text-sm">23 total</div>
+          </div>
+
+          <!-- Confirmation request banner (partner's view) -->
+          <div class="session-confirm-banner" id="confirmBanner">
+            <div class="session-confirm-banner-icon">⏳</div>
+            <div class="session-confirm-banner-text">
+              <strong>Dmytro S.</strong> logged a session — <strong>Next.js Server Components</strong>, 45 min. Did this happen?
+              <div class="session-confirm-actions">
+                <button class="btn btn-primary btn-sm" onclick="confirmSession()">✓ Confirm</button>
+                <button class="btn btn-outline btn-sm" onclick="rejectSession()">✕ Not accurate</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tab-bar" style="margin-bottom:14px;">
+            <div class="tab active" onclick="filterSessions('all', this)">All <span class="tab-badge">23</span></div>
+            <div class="tab" onclick="filterSessions('pending', this)">Pending <span class="tab-badge">1</span></div>
+            <div class="tab" onclick="filterSessions('confirmed', this)">Confirmed</div>
+          </div>
+
+          <div class="card" id="sessions-list">
+            <!-- Pending session -->
+            <div class="session-row" data-status="pending">
+              <div class="avatar sm av-2">DS</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:500;">Next.js Server Components</div>
+                <div style="font-size:11px;color:var(--text-muted);">with Dmytro S. · Today · 45 min</div>
+                <div style="margin-top:4px;"><span class="session-status pending">⏳ awaiting confirmation</span></div>
+              </div>
+            </div>
+            <!-- Confirmed sessions -->
+            <div class="session-row" data-status="confirmed">
+              <div class="avatar sm av-2">DS</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:500;">Auth flow code review</div>
+                <div style="font-size:11px;color:var(--text-muted);">with Dmytro S. · Yesterday · 30 min</div>
+                <div style="margin-top:4px;"><span class="session-status confirmed">✓ confirmed</span></div>
+              </div>
+              <div style="font-size:11px;color:var(--accent);">+30 XP</div>
+            </div>
+            <div class="session-row" data-status="confirmed">
+              <div class="avatar sm av-3">OM</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:500;">Weekly check-in</div>
+                <div style="font-size:11px;color:var(--text-muted);">with Olena M. · Mon · 20 min</div>
+                <div style="margin-top:4px;"><span class="session-status confirmed">✓ confirmed</span></div>
+              </div>
+              <div style="font-size:11px;color:var(--accent);">+20 XP</div>
+            </div>
+            <div class="session-row" data-status="confirmed">
+              <div class="avatar sm av-3">OM</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:500;">TypeScript generics deep dive</div>
+                <div style="font-size:11px;color:var(--text-muted);">with Olena M. · Feb 22 · 60 min</div>
+                <div style="margin-top:4px;"><span class="session-status confirmed">✓ confirmed</span></div>
+              </div>
+              <div style="font-size:11px;color:var(--accent);">+60 XP</div>
+            </div>
+            <div class="session-row" data-status="confirmed">
+              <div class="avatar sm av-5">AV</div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:500;">Project planning session</div>
+                <div style="font-size:11px;color:var(--text-muted);">with Andrii V. · Feb 20 · 45 min</div>
+                <div style="margin-top:4px;"><span class="session-status confirmed">✓ confirmed</span></div>
+              </div>
+              <div style="font-size:11px;color:var(--accent);">+50 XP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== ACHIEVEMENTS ===================== -->
+    <div class="page" id="page-achievements">
+
+      <div class="card mb-6">
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+          <div style="text-align:center;min-width:68px;">
+            <div style="font-family:'DM Mono',monospace;font-weight:800;font-size:42px;color:var(--accent2);line-height:1;">4</div>
+            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;margin-top:2px;">Level</div>
+          </div>
+          <div style="flex:1;min-width:160px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:6px;">
+              <span>XP Progress to Level 5</span>
+              <span>680 / 1000</span>
+            </div>
+            <div class="xp-bar" style="height:5px;"><div class="xp-fill" style="width:68%;"></div></div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">320 XP until next level. Log 6 more sessions.</div>
+          </div>
+          <div style="text-align:center;min-width:68px;">
+            <div style="font-family:'DM Mono',monospace;font-weight:800;font-size:26px;color:var(--warning);">🔥 7</div>
+            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;margin-top:2px;">Day streak</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Badges</div>
+        <div class="text-muted text-sm">5 of 16 earned</div>
+      </div>
+
+      <div class="badge-grid">
+        <div class="badge-item earned">
+          <div class="badge-emoji">🎯</div>
+          <div class="badge-name">First Match</div>
+          <div class="badge-desc">Found your first accountability partner</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">🔥</div>
+          <div class="badge-name">On Fire</div>
+          <div class="badge-desc">7-day session streak</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">🤝</div>
+          <div class="badge-name">Connected</div>
+          <div class="badge-desc">Completed 10 sessions</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">⚡</div>
+          <div class="badge-name">Fast Start</div>
+          <div class="badge-desc">Logged a session within 24h of matching</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="badge-emoji">📚</div>
+          <div class="badge-name">Knowledge Share</div>
+          <div class="badge-desc">Shared 5 resources with partners</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-emoji">💎</div>
+          <div class="badge-name">Committed</div>
+          <div class="badge-desc">30-day streak</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-emoji">🌟</div>
+          <div class="badge-name">Star Partner</div>
+          <div class="badge-desc">5-star rating from 3 partners</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-emoji">🚀</div>
+          <div class="badge-name">Level 10</div>
+          <div class="badge-desc">Reach level 10</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PROFILE ===================== -->
+    <div class="page" id="page-profile">
+      <div class="grid-2">
+        <div>
+          <div class="card mb-4">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+              <div class="avatar xl av-1">VK</div>
+              <div>
+                <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:16px;">Vasyl K.</div>
+                <div style="color:var(--text-muted);font-size:12px;">Khmelnytskyi · UTC+2</div>
+                <div style="margin-top:8px;"><div class="level-badge">LVL 4</div></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Display name</label>
+              <input class="form-input" value="Vasyl K." />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">What are you currently working on?</label>
+              <textarea class="form-input" rows="3">Improving my Next.js skills and looking for my first real fullstack project experience. Working with React + MobX at my day job for 4 years.</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Experience level</label>
+              <select class="form-select">
+                <option>Junior (0-2 years)</option>
+                <option selected>Mid-level (2-5 years)</option>
+                <option>Senior (5+ years)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">I'm looking for</label>
+              <div class="toggle-group">
+                <div class="toggle-chip selected">Learning together</div>
+                <div class="toggle-chip selected">Accountability</div>
+                <div class="toggle-chip">Pair programming</div>
+                <div class="toggle-chip">Code reviews</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">My tech stack</label>
+              <div class="toggle-group">
+                <div class="toggle-chip selected">React</div>
+                <div class="toggle-chip selected">TypeScript</div>
+                <div class="toggle-chip selected">Next.js</div>
+                <div class="toggle-chip selected">MobX</div>
+                <div class="toggle-chip selected">MUI</div>
+                <div class="toggle-chip">Node.js</div>
+                <div class="toggle-chip">PostgreSQL</div>
+                <div class="toggle-chip">Vue</div>
+                <div class="toggle-chip">Python</div>
+                <div class="toggle-chip">Go</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Contact preference</label>
+              <input class="form-input" placeholder="Discord handle, Telegram, etc." value="vasyl.dev on Discord" />
+            </div>
+
+            <button class="btn btn-primary">Save changes</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card mb-4">
+            <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:14px;margin-bottom:16px;">Preferences</div>
+
+            <div class="switch-row">
+              <div>
+                <div class="switch-label">Actively looking for a partner</div>
+                <div class="switch-desc">Show your profile in match results</div>
+              </div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="switch-label">Email notifications</div>
+                <div class="switch-desc">Get notified about new matches</div>
+              </div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="switch-label">Weekly streak reminder</div>
+                <div class="switch-desc">Nudge if you haven't logged a session</div>
+              </div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="switch-row" style="border:none;">
+              <div>
+                <div class="switch-label">Show XP on profile</div>
+                <div class="switch-desc">Let your partner see your progress</div>
+              </div>
+              <div class="switch" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:14px;margin-bottom:14px;">Account</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);margin-bottom:12px;">
+              <div style="font-size:18px;">⌥</div>
+              <div>
+                <div style="font-size:13px;">Connected with GitHub</div>
+                <div style="font-size:11px;color:var(--text-muted);">@vasyl-kovalenko</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="logOut()">⎋ Log out</button>
+              <button class="btn btn-danger btn-sm">Delete account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================== CAPACITY MODAL ===================== -->
+  <div class="modal-overlay" id="capacity-modal" onclick="handleModalOverlayClick(event)">
+    <div class="modal-box">
+      <div class="modal-title">Partner limit reached</div>
+      <div class="modal-desc" id="modal-desc">
+        You already have 2 partners. To add <strong id="modal-candidate-name"></strong>, end one of your current partnerships first.
+      </div>
+
+      <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;">Your current partners</div>
+      <div id="modal-partners-list" style="margin-bottom:18px;display:flex;flex-direction:column;gap:8px;">
+        <!-- dynamically filled -->
+      </div>
+
+      <button class="btn btn-ghost w-full" onclick="closeModal()" style="border:1px solid var(--border);">
+        Cancel — keep both partners
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== BOTTOM NAV (mobile) ===================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-item active" onclick="navigate('dashboard')">
+      <span class="bnav-icon">⌂</span>
+      <span>Home</span>
+    </div>
+    <div class="bottom-nav-item" onclick="navigate('matches')">
+      <span class="bnav-icon">⟳</span>
+      <span>Match</span>
+      <span class="bottom-nav-badge">3</span>
+    </div>
+    <div class="bottom-nav-item" onclick="navigate('my-partner')">
+      <span class="bnav-icon">◈</span>
+      <span>Partners</span>
+    </div>
+    <div class="bottom-nav-item" onclick="navigate('sessions')">
+      <span class="bnav-icon">▦</span>
+      <span>Sessions</span>
+    </div>
+    <div class="bottom-nav-item" onclick="navigate('achievements')">
+      <span class="bnav-icon">✦</span>
+      <span>Badges</span>
+    </div>
+    <div class="bottom-nav-item" onclick="navigate('profile')">
+      <span class="bnav-icon">◉</span>
+      <span>Profile</span>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+  function filterSessions(status, tabEl) {
+    document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+    document.querySelectorAll('#sessions-list .session-row').forEach(row => {
+      if (status === 'all') {
+        row.style.display = '';
+      } else {
+        row.style.display = row.dataset.status === status ? '' : 'none';
+      }
+    });
+  }
+
+  function submitSession() {
+    alert('Session submitted! Dmytro S. will receive a confirmation request.');
+  }
+
+  function confirmSession() {
+    const banner = document.getElementById('confirmBanner');
+    banner.innerHTML = '<div class="session-confirm-banner-icon">✅</div><div class="session-confirm-banner-text"><strong>Session confirmed!</strong> Both of you earned XP.</div>';
+    banner.style.background = 'var(--accent-bg)';
+    banner.style.borderColor = 'var(--accent-border)';
+    setTimeout(() => { banner.style.display = 'none'; }, 2500);
+  }
+
+  function rejectSession() {
+    const banner = document.getElementById('confirmBanner');
+    banner.innerHTML = '<div class="session-confirm-banner-icon">✕</div><div class="session-confirm-banner-text">Session marked as inaccurate. Dmytro S. has been notified.</div>';
+    banner.style.background = 'var(--danger-bg)';
+    banner.style.borderColor = 'var(--danger-border)';
+    setTimeout(() => { banner.style.display = 'none'; }, 2500);
+  }
+
+  const pages = {
+    'dashboard': 'Dashboard',
+    'matches': 'Find a Match',
+    'my-partner': 'My Partners',
+    'sessions': 'Sessions',
+    'achievements': 'Achievements',
+    'profile': 'Profile'
+  };
+
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(n => n.classList.remove('active'));
+
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('pageTitle').textContent = pages[page];
+
+    document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(n => {
+      if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + page + "'")) {
+        n.classList.add('active');
+      }
+    });
+
+    if (document.getElementById('notifPanel').classList.contains('open')) {
+      document.getElementById('notifPanel').classList.remove('open');
+      notifOpen = false;
+    }
+
+    window.scrollTo(0, 0);
+  }
+
+  let notifOpen = false;
+  function toggleNotif() {
+    notifOpen = !notifOpen;
+    document.getElementById('notifPanel').classList.toggle('open', notifOpen);
+  }
+
+  function markAllRead() {
+    document.querySelectorAll('.notif-item.unread').forEach(n => n.classList.remove('unread'));
+    document.getElementById('notifDot').style.display = 'none';
+    notifOpen = false;
+    document.getElementById('notifPanel').classList.remove('open');
+  }
+
+  let looking = true;
+  function toggleLooking() {
+    looking = !looking;
+    const banner = document.getElementById('statusBanner');
+    const pulse  = document.getElementById('statusPulse');
+    const sw     = document.getElementById('lookingSwitch');
+    const lines  = banner.querySelectorAll('div > div');
+
+    if (looking) {
+      banner.classList.remove('inactive');
+      pulse.style.display = 'block';
+      sw.classList.add('on');
+      lines[0].textContent = "Actively looking for a partner";
+      lines[1].textContent = "3 potential matches found this week";
+    } else {
+      banner.classList.add('inactive');
+      pulse.style.display = 'none';
+      sw.classList.remove('on');
+      lines[0].textContent = "Not looking for a partner";
+      lines[1].textContent = "Toggle on to appear in match results";
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (notifOpen && !e.target.closest('#notifPanel') && !e.target.closest('#notifBtn')) {
+      notifOpen = false;
+      document.getElementById('notifPanel').classList.remove('open');
+    }
+  });
+
+  document.querySelectorAll('.toggle-chip').forEach(chip => {
+    chip.addEventListener('click', () => chip.classList.toggle('selected'));
+  });
+
+  // ── Partner state ────────────────────────────────────────────
+  // Each entry: { initials, avClass, name, meta, matchPct, tags, work, contact, sessions, days, streak, online }
+  const MAX_PARTNERS = 2;
+  let partners = [
+    {
+      id: 'DS', initials: 'DS', avClass: 'av-2',
+      name: 'Dmytro S.', meta: 'Kyiv · UTC+2 · Mid-level',
+      matchPct: 94, online: true,
+      tags: ['<span class="tag tag-react">React</span>','<span class="tag tag-next">Next.js</span>','<span class="tag tag-ts">TypeScript</span>','<span class="tag tag-node">Node.js</span>'],
+      work: 'SaaS for freelancers · Next.js App Router + Supabase',
+      contact: 'Discord: dmytro.s#4821',
+      sessions: 12, days: 18, streak: 7
+    }
+  ];
+  let pendingCandidate = null; // holds request-card data when modal is open
+
+  // ── Tab switching ─────────────────────────────────────────────
+  function switchMatchTab(tab) {
+    document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('tabpanel-' + tab).classList.add('active');
+  }
+
+  // ── Request accept / decline ──────────────────────────────────
+  function acceptRequest(btn) {
+    const card = btn.closest('.request-card');
+    const nameEl = card.querySelector('[style*="font-weight:500"]');
+    const name = nameEl ? nameEl.textContent.trim() : 'this person';
+    const metaEl = card.querySelectorAll('[style*="font-size:11px"]')[0];
+    const meta = metaEl ? metaEl.textContent.trim() : '';
+    const matchEl = card.querySelector('[style*="font-size:18px"]');
+    const matchPct = matchEl ? parseInt(matchEl.textContent) : 0;
+    const avatarEl = card.querySelector('.avatar');
+    const initials = avatarEl ? avatarEl.textContent.trim() : name.slice(0,2).toUpperCase();
+    const avClass = avatarEl ? (avatarEl.className.match(/av-\d/) || ['av-1'])[0] : 'av-1';
+    const tagEls = card.querySelectorAll('.tag');
+    const tags = Array.from(tagEls).map(t => t.outerHTML);
+
+    const candidate = { id: initials, initials, avClass, name, meta, matchPct, online: false,
+                        tags, work: '', contact: '', sessions: 0, days: 0, streak: 0 };
+
+    if (partners.length >= MAX_PARTNERS) {
+      pendingCandidate = { candidate, card };
+      openCapacityModal(candidate);
+    } else {
+      fadeRemoveCard(card, () => {
+        addPartner(candidate);
+        updateRequestCount();
+      });
+    }
+  }
+
+  function declineRequest(btn) {
+    const card = btn.closest('.request-card');
+    fadeRemoveCard(card, updateRequestCount);
+  }
+
+  function fadeRemoveCard(card, cb) {
+    card.style.transition = 'opacity 0.3s';
+    card.style.opacity = '0';
+    setTimeout(() => { card.remove(); if (cb) cb(); }, 300);
+  }
+
+  function updateRequestCount() {
+    const remaining = document.querySelectorAll('#requests-container .request-card').length;
+    const badge = document.getElementById('requests-badge');
+    if (remaining === 0) {
+      badge.style.display = 'none';
+      document.getElementById('requests-empty').style.display = 'block';
+    } else {
+      badge.style.display = '';
+      badge.textContent = remaining;
+    }
+  }
+
+  // ── Add partner ───────────────────────────────────────────────
+  function addPartner(p) {
+    partners.push(p);
+    updatePartnersCountLabel();
+
+    // Hide empty slot
+    const slot = document.getElementById('partner-slot-empty');
+    if (slot) slot.style.display = 'none';
+
+    // Build partner card
+    const card = document.createElement('div');
+    card.className = 'partner-card card';
+    card.id = 'partner-card-' + p.id;
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="avatar lg ${p.avClass}">${p.initials}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:15px;">${p.name}</div>
+          <div style="color:var(--text-muted);font-size:11px;margin-top:1px;">${p.meta}</div>
+          <div style="display:flex;align-items:center;gap:5px;margin-top:6px;">
+            <div class="online-dot${p.online ? '' : ' away'}"></div>
+            <span class="text-sm text-muted">${p.online ? 'Online now' : 'Offline'}</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:10px;color:var(--text-muted);">Match</div>
+          <div style="font-size:17px;font-weight:700;color:var(--accent);">${p.matchPct}%</div>
+        </div>
+      </div>
+      <div class="tags mb-3">${p.tags.join('')}</div>
+      <div style="display:flex;gap:20px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px;">
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">${p.sessions}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Sessions</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent2);">${p.days}d</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Together</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--warning);">🔥${p.streak}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Streak</div>
+        </div>
+      </div>
+      ${p.work ? `<div style="margin-bottom:6px;"><div class="form-label">Currently working on</div><div style="font-size:12px;color:var(--text-dim);line-height:1.6;">${p.work}</div></div>` : ''}
+      ${p.contact ? `<div style="margin-bottom:14px;"><div class="form-label">Contact</div><div style="font-size:12px;color:var(--text-dim);">${p.contact}</div></div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:auto;">
+        <button class="btn btn-primary btn-sm" onclick="navigate('sessions')" style="flex:1;">+ Log session</button>
+        <button class="btn btn-danger btn-sm" onclick="endPartnership(this, '${p.id}')">End</button>
+      </div>
+    `;
+
+    // Insert before empty slot (or append)
+    const grid = document.getElementById('partners-grid');
+    const emptySlot = document.getElementById('partner-slot-empty');
+    if (emptySlot) {
+      grid.insertBefore(card, emptySlot);
+    } else {
+      grid.appendChild(card);
+    }
+
+    // Add to session partner selector
+    addPartnerToSessionSelector(p);
+  }
+
+  function addPartnerToSessionSelector(p) {
+    const selector = document.getElementById('session-partner-selector');
+    const pick = document.createElement('div');
+    pick.className = 'partner-pick';
+    pick.dataset.partner = p.name;
+    pick.dataset.partnerId = p.id;
+    pick.onclick = function() { selectSessionPartner(this); };
+    pick.innerHTML = `<div class="avatar ${p.avClass}" style="width:36px;height:36px;font-size:13px;">${p.initials}</div><div>${p.name.split(' ')[0]}</div>`;
+    selector.appendChild(pick);
+  }
+
+  function selectSessionPartner(el) {
+    document.querySelectorAll('#session-partner-selector .partner-pick').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── End partnership ───────────────────────────────────────────
+  function endPartnership(btn, partnerId) {
+    partners = partners.filter(p => p.id !== partnerId);
+    updatePartnersCountLabel();
+
+    // Remove card from partners grid
+    const cardEl = document.getElementById('partner-card-' + partnerId);
+    if (cardEl) cardEl.remove();
+
+    // Show empty slot again if under max
+    if (partners.length < MAX_PARTNERS) {
+      const slot = document.getElementById('partner-slot-empty');
+      if (slot) slot.style.display = '';
+    }
+
+    // Remove from session selector
+    const selector = document.getElementById('session-partner-selector');
+    selector.querySelectorAll('.partner-pick').forEach(pick => {
+      if (pick.dataset.partnerId === partnerId) pick.remove();
+    });
+    // Re-select first if needed
+    const picks = selector.querySelectorAll('.partner-pick');
+    if (picks.length > 0 && !selector.querySelector('.partner-pick.active')) {
+      picks[0].classList.add('active');
+    }
+
+    // If modal was open for this partner's slot, close it and add pending
+    if (pendingCandidate) {
+      const cand = pendingCandidate.candidate;
+      const reqCard = pendingCandidate.card;
+      pendingCandidate = null;
+      closeModal();
+      fadeRemoveCard(reqCard, () => {
+        addPartner(cand);
+        updateRequestCount();
+      });
+    }
+  }
+
+  function updatePartnersCountLabel() {
+    const el = document.getElementById('partners-count-label');
+    if (el) el.innerHTML = `${partners.length} <span style="font-size:14px;color:var(--text-muted);font-weight:400;">/ ${MAX_PARTNERS}</span>`;
+  }
+
+  // ── Capacity modal ────────────────────────────────────────────
+  function openCapacityModal(candidate) {
+    document.getElementById('modal-candidate-name').textContent = candidate.name;
+    const list = document.getElementById('modal-partners-list');
+    list.innerHTML = '';
+    partners.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'modal-partner-row';
+      row.innerHTML = `
+        <div class="avatar ${p.avClass}" style="flex-shrink:0;">${p.initials}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:500;">${p.name}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${p.meta} · ${p.sessions} sessions</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="endPartnership(this, '${p.id}')">End &amp; replace</button>
+      `;
+      list.appendChild(row);
+    });
+    document.getElementById('capacity-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('capacity-modal').classList.remove('open');
+    if (pendingCandidate) {
+      pendingCandidate = null;
+    }
+  }
+
+  function handleModalOverlayClick(e) {
+    if (e.target === document.getElementById('capacity-modal')) closeModal();
+  }
+
+  function enterApp() {
+    document.getElementById('landing').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+  }
+
+  function logOut() {
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('landing').style.display = 'flex';
+    document.getElementById('landing').style.flexDirection = 'column';
+  }
+</script>
+
+<!-- FOOTER -->
+<footer style="
+  margin-top: 48px;
+  padding: 20px 24px 88px;
+  border-top: 1px solid #2e2e2e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+">
+  <span style="font-size: 14px; color: #9898a4;">
+    <span style="color: #6ecec8;">Waddle</span>
+  </span>
+  <span style="font-size: 11px; color: #66666e; letter-spacing: 0.04em;">
+    © 2026 Mykhailo Haiovyi · All rights reserved
+  </span>
+</footer>
+
+</body>
+</html>

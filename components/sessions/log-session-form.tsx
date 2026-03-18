@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { Clock } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
@@ -82,8 +83,7 @@ export function LogSessionForm() {
     }
 
     const r = result as LogSessionResult;
-    let text = `Session logged! +${r.xpEarned} XP`;
-    if (r.leveledUp) text += ` — Level up! You're now Level ${r.newLevel}`;
+    const text = `Session submitted! Your partner will confirm it to award ~${r.previewXpEarned} XP.`;
     setMessage({ type: 'success', text });
 
     // Reset form but keep partner selected
@@ -105,7 +105,13 @@ export function LogSessionForm() {
       onSubmit={handleSubmit(onSubmit)}
       className="rounded-lg border border-border bg-surface p-4.5"
     >
-      <p className="mb-4 text-sm font-bold">Log a Session</p>
+      <p className="mb-2 text-sm font-bold">Log a Session</p>
+
+      <p className="mb-4 flex items-center gap-1.5 text-xs text-text-dim">
+        <Clock size={12} className="shrink-0" />
+        Your partner will receive a confirmation request. XP is awarded once
+        they confirm.
+      </p>
 
       {/* Partner selector */}
       <div className="mb-4">
@@ -207,6 +213,16 @@ export function LogSessionForm() {
           rows={3}
           placeholder="Briefly describe what you covered in this session..."
         />
+        <div className="mt-1 flex justify-between">
+          {errors.description ? (
+            <p className="text-xs text-coral">{errors.description.message}</p>
+          ) : (
+            <span />
+          )}
+          <span className="text-xs text-text-muted">
+            {(watch('description') ?? '').length}/500
+          </span>
+        </div>
       </div>
 
       {/* Rating */}
@@ -233,7 +249,9 @@ export function LogSessionForm() {
         disabled={isSubmitting || !partnershipId || partners.length === 0}
         className="w-full cursor-pointer"
       >
-        {isSubmitting ? 'Logging...' : `Log session → +${durationMins} XP`}
+        {isSubmitting
+          ? 'Submitting...'
+          : 'Submit session — partner will confirm'}
       </Button>
 
       {/* Message */}

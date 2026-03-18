@@ -57,7 +57,8 @@ export function EndPartnershipDialog({
           </DialogTitle>
           <DialogDescription className="text-text-dim">
             Your session history will be preserved, but you will no longer be
-            matched. You can find a new partner from the matches page.
+            partnered. Both of you will reappear in the matches page and can
+            find new partners.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2">

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Clock } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { DurationSelect } from '@/components/sessions/duration-select';
@@ -43,6 +44,7 @@ export function LogSessionModal({
     control,
     setError,
     reset,
+    watch,
     formState: { isSubmitting, errors },
   } = useForm<SessionData>({
     resolver: zodResolver(sessionSchema),
@@ -131,6 +133,18 @@ export function LogSessionModal({
               rows={3}
               placeholder="What did you work on?"
             />
+            <div className="mt-1 flex justify-between">
+              {errors.description ? (
+                <p className="text-xs text-coral">
+                  {errors.description.message}
+                </p>
+              ) : (
+                <span />
+              )}
+              <span className="text-xs text-text-muted">
+                {(watch('description') ?? '').length}/500
+              </span>
+            </div>
           </div>
 
           {/* Rating */}
@@ -147,12 +161,20 @@ export function LogSessionModal({
             />
           </div>
 
+          <p className="flex items-center gap-1.5 text-xs text-text-dim">
+            <Clock size={12} className="shrink-0" />
+            Your partner will receive a confirmation request. XP is awarded once
+            they confirm.
+          </p>
+
           <button
             type="submit"
             disabled={isSubmitting}
             className="mt-1 w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-60"
           >
-            {isSubmitting ? 'Logging...' : 'Log session'}
+            {isSubmitting
+              ? 'Submitting...'
+              : 'Submit session — partner will confirm'}
           </button>
 
           {errors.root && (

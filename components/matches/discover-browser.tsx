@@ -1,22 +1,24 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useSession } from 'next-auth/react';
 
 import { MatchCard } from '@/components/matches/match-card';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
 
-import { activePartnersQueryKey } from '@/hooks/use-active-partners';
-import { matchesQueryKey } from '@/hooks/use-matches';
-import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
+import { useInvalidate } from '@/hooks/use-invalidate';
 
-import { sendRequest } from '@/lib/actions/matches';
-import { simulateIncomingRequest } from '@/lib/actions/partner-request';
+import {
+  sendPartnerRequest,
+  simulateIncomingRequest,
+} from '@/lib/actions/partner-request';
 import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';
+
+import { usePresenceStore } from '@/store/presence-store';
 
 type DiscoverBrowserProps = {
   matches: Match[];
@@ -25,7 +27,17 @@ type DiscoverBrowserProps = {
 const PAGE_SIZE = 5;
 
 export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
-  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+  const { joinRoom, leaveRoom } = usePresenceStore();
+
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    joinRoom('matching', userId);
+    return () => leaveRoom('matching');
+  }, [session?.user?.id, joinRoom, leaveRoom]);
+
+  const invalidate = useInvalidate();
   const [filters, setFilters] = useState<MatchFilters>({
     experience: 'ALL',
     timezone: 'ALL',
@@ -67,22 +79,26 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
   function handleSimulateRequest(senderId: string) {
     startTransition(async () => {
       await simulateIncomingRequest(senderId);
-      queryClient.invalidateQueries({ queryKey: requestsQueryKey });
-      queryClient.invalidateQueries({ queryKey: requestCountQueryKey });
-      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
-      queryClient.invalidateQueries({ queryKey: activePartnersQueryKey });
+      await Promise.all([
+        invalidate.requests(),
+        invalidate.matches(),
+        invalidate.partners(),
+      ]);
     });
   }
 
-  function handleConnect(id: string, score: number) {
+  function handleConnect(id: string, _score: number) {
     setConnectingId(id);
     startTransition(async () => {
-      await sendRequest(id, score);
+      const result = await sendPartnerRequest(id);
       setConnectingId(null);
-      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
-      queryClient.invalidateQueries({ queryKey: requestsQueryKey });
-      queryClient.invalidateQueries({ queryKey: requestCountQueryKey });
-      queryClient.invalidateQueries({ queryKey: activePartnersQueryKey });
+      await Promise.all([
+        invalidate.requests(),
+        invalidate.matches(),
+        ...('autoMatched' in result && result.autoMatched
+          ? [invalidate.partners(), invalidate.dashboard()]
+          : []),
+      ]);
     });
   }
 

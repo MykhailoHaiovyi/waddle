@@ -28,7 +28,7 @@ const pageTitles: Record<string, string> = {
 
 export function Topbar() {
   const pathname = usePathname();
-  const title = pageTitles[pathname] ?? 'Waddle';
+  const title = pageTitles[pathname] ?? 'PairWaddle';
   const { unreadCount } = useNotifications();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -39,7 +39,7 @@ export function Topbar() {
         <div className="flex lg:hidden items-center gap-2">
           <DuckSvg className="w-5.5 h-6" />
           <span className="font-dm-mono font-bold text-[0.8125rem] text-[#e4e4e8]">
-            Wad<span className="text-teal">dle</span>
+            Pair<span className="text-teal">Waddle</span>
           </span>
         </div>
 

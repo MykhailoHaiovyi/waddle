@@ -11,8 +11,8 @@ import { QueryProvider } from '@/components/providers/query-provider';
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
   title: {
-    template: '%s · Waddle',
-    default: 'Waddle',
+    template: '%s · PairWaddle',
+    default: 'PairWaddle',
   },
 };
 

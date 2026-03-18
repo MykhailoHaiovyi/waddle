@@ -45,11 +45,11 @@ export function NotificationPanelDesktop() {
         </PopoverPrimitive.Close>
       </div>
 
-      <ul className="max-h-90 overflow-y-auto">
+      <div className="max-h-90 overflow-y-auto [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal [&::-webkit-scrollbar-track]:bg-surface2 [&::-webkit-scrollbar]:w-1.5">
         {notifications.length === 0 ? (
-          <li className="px-4 py-6 text-center text-[12px] text-text-muted">
+          <p className="px-4 py-6 text-center text-[12px] text-text-muted">
             No notifications yet
-          </li>
+          </p>
         ) : (
           notifications.map((n) => (
             <NotificationRow
@@ -59,7 +59,7 @@ export function NotificationPanelDesktop() {
             />
           ))
         )}
-      </ul>
+      </div>
     </PopoverContent>
   );
 }

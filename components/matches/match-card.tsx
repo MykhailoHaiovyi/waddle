@@ -16,6 +16,8 @@ import { initials } from '@/lib/utils';
 
 import type { Match } from '@/types';
 
+import { usePresenceStore } from '@/store/presence-store';
+
 type MatchCardProps = {
   match: Match;
   onConnect: (id: string, score: number) => void;
@@ -39,6 +41,7 @@ export function MatchCard({
   onSimulateRequest,
   isConnecting,
 }: MatchCardProps) {
+  const onlineUserIds = usePresenceStore((s) => s.onlineUserIds);
   const isPending = match.requestStatus === 'PENDING';
   const isAccepted = match.requestStatus === 'ACCEPTED';
   const connectDisabled = isPending || isAccepted || isConnecting;
@@ -112,7 +115,10 @@ export function MatchCard({
 
         {/* Footer */}
         <div className="flex items-center justify-between">
-          <OnlineDot lastActiveAt={match.lastActiveAt as string | null} />
+          <OnlineDot
+            lastActiveAt={match.lastActiveAt as string | null}
+            isOnline={onlineUserIds.has(match.id)}
+          />
 
           <div className="flex gap-2">
             {!!onSimulateRequest && (

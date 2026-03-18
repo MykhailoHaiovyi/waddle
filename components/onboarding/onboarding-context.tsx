@@ -8,11 +8,15 @@ import { normalizeTimezone } from '@/lib/constants';
 type OnboardingContextValue = {
   skills: string[];
   goals: string[];
+  experience: string;
   timezone: string;
+  contactInfo: string;
   error: string | null;
   toggleSkill: (skill: string) => void;
   toggleGoal: (goal: string) => void;
+  setExperience: (level: string) => void;
   setTimezone: (tz: string) => void;
+  setContactInfo: (info: string) => void;
   setError: (err: string | null) => void;
 };
 
@@ -21,9 +25,11 @@ const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [skills, setSkills] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
+  const [experience, setExperience] = useState('');
   const [timezone, setTimezone] = useState(() =>
     normalizeTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone),
   );
+  const [contactInfo, setContactInfo] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const toggleSkill = (skill: string) => {
@@ -45,11 +51,15 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       value={{
         skills,
         goals,
+        experience,
         timezone,
+        contactInfo,
         error,
         toggleSkill,
         toggleGoal,
+        setExperience,
         setTimezone,
+        setContactInfo,
         setError,
       }}
     >

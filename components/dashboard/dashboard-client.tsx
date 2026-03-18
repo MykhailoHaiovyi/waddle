@@ -27,7 +27,11 @@ export function DashboardClient() {
   return (
     <div className="flex flex-col gap-4">
       {/* Status banner — full width */}
-      <StatusBanner isLooking={s.isLooking} />
+      <StatusBanner
+        isLooking={s.isLooking}
+        activePartners={s.activePartners}
+        maxPartners={s.maxPartners}
+      />
 
       {/* Stats row — full width, 3 columns */}
       <div className="grid grid-cols-3 gap-2.5 md:gap-4 lg:gap-5">
@@ -47,7 +51,7 @@ export function DashboardClient() {
         <StatCard
           label="Partners"
           value={s.activePartners}
-          subtext="Since joining"
+          subtext="Active now"
           color="text-coral"
         />
       </div>

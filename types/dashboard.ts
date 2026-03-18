@@ -14,5 +14,6 @@ export type DashboardStats = {
   xpToNextLevel: number;
   totalSessions: number;
   activePartners: number;
+  maxPartners: number;
   calendar: CalendarDay[];
 };

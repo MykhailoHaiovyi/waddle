@@ -38,12 +38,12 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
   const userInitials = initials(user.name);
 
   return (
-    <aside className="hidden lg:flex w-60 flex-col fixed top-0 left-0 bottom-0 bg-surface border-r border-border z-100 shrink-0">
+    <aside className="hidden lg:flex w-60 flex-col fixed top-0 left-0 bottom-0 bg-surface border-r border-border z-40 shrink-0">
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-5 border-b border-border shrink-0">
         <DuckSvg className="w-8 h-8.5" />
         <span className="font-dm-mono font-bold text-base tracking-tight text-[#e4e4e8]">
-          Wad<span className="text-teal">dle</span>
+          Pair<span className="text-teal">Waddle</span>
         </span>
       </div>
 

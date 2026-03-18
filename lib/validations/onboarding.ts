@@ -12,7 +12,11 @@ export const onboardingSchema = z.object({
       ]),
     )
     .min(1, 'Select at least one goal'),
+  experience: z.enum(['JUNIOR', 'MID', 'SENIOR'], {
+    message: 'Select your experience level',
+  }),
   timezone: z.string().min(1, 'Select your timezone'),
+  contactInfo: z.string().min(1, 'Contact information is required'),
 });
 
 export type OnboardingData = z.infer<typeof onboardingSchema>;

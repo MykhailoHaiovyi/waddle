@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
 import { createNotification } from '@/lib/notifications';
+import { activePartnershipFilter } from '@/lib/partnerships';
 
 import type { IncomingRequest } from '@/types';
 
@@ -43,10 +44,29 @@ export async function syncIsLooking(userId: string): Promise<void> {
  * If a reverse pending request exists, auto-matches both users.
  */
 async function createPartnerRequest(senderId: string, receiverId: string) {
-  const [senderUser, receiverUser] = await Promise.all([
-    db.user.findUnique({ where: { id: senderId }, select: { name: true } }),
-    db.user.findUnique({ where: { id: receiverId }, select: { name: true } }),
-  ]);
+  const [senderUser, receiverUser, senderCount, receiverCount] =
+    await Promise.all([
+      db.user.findUnique({
+        where: { id: senderId },
+        select: { name: true, maxPartners: true },
+      }),
+      db.user.findUnique({
+        where: { id: receiverId },
+        select: { name: true, maxPartners: true },
+      }),
+      db.partnership.count({ where: activePartnershipFilter(senderId) }),
+      db.partnership.count({ where: activePartnershipFilter(receiverId) }),
+    ]);
+
+  if (senderCount >= (senderUser?.maxPartners ?? 2)) {
+    throw new Error('You already have the maximum number of active partners');
+  }
+  if (receiverCount >= (receiverUser?.maxPartners ?? 2)) {
+    throw new Error(
+      'This user already has the maximum number of active partners',
+    );
+  }
+
   const senderName = senderUser?.name ?? 'Someone';
   const receiverName = receiverUser?.name ?? 'Someone';
 
@@ -72,8 +92,15 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
       create: { senderId, receiverId, status: 'ACCEPTED' },
     });
 
-    const newPartnership = await db.partnership.create({
-      data: {
+    const newPartnership = await db.partnership.upsert({
+      where: {
+        user1Id_user2Id: {
+          user1Id: reverseRequest.senderId,
+          user2Id: reverseRequest.receiverId,
+        },
+      },
+      update: { status: 'ACTIVE', startedAt: new Date(), endedAt: null },
+      create: {
         user1Id: reverseRequest.senderId,
         user2Id: reverseRequest.receiverId,
         status: 'ACTIVE',
@@ -137,6 +164,10 @@ export async function sendPartnerRequest(receiverId: string) {
 }
 
 export async function simulateIncomingRequest(senderId: string) {
+  if (process.env.NODE_ENV !== 'development') {
+    return { error: 'Not available' };
+  }
+
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -160,7 +191,7 @@ export async function getIncomingRequests(): Promise<IncomingRequest[]> {
   const [viewer, requests] = await Promise.all([
     db.user.findUnique({
       where: { id: viewerId },
-      include: { skills: true, goals: true },
+      select: { skills: true, goals: true, timezone: true, experience: true },
     }),
     db.partnerRequest.findMany({
       where: { receiverId: viewerId, status: 'PENDING' },
@@ -215,83 +246,6 @@ export async function getIncomingRequestCount(): Promise<number> {
   return db.partnerRequest.count({
     where: { receiverId: session.user.id, status: 'PENDING' },
   });
-}
-
-export async function respondToRequest(
-  requestId: string,
-  action: 'ACCEPTED' | 'DECLINED',
-) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return { error: 'Unauthorized' };
-  }
-
-  try {
-    const request = await db.partnerRequest.findUnique({
-      where: { id: requestId },
-    });
-
-    if (!request || request.receiverId !== session.user.id) {
-      return { error: 'Request not found' };
-    }
-
-    if (request.status !== 'PENDING') {
-      return { error: 'Request already handled' };
-    }
-
-    await db.partnerRequest.update({
-      where: { id: requestId },
-      data: { status: action },
-    });
-
-    if (action === 'ACCEPTED') {
-      const [newPartnership, , acceptorUser] = await Promise.all([
-        db.partnership.create({
-          data: {
-            user1Id: request.senderId,
-            user2Id: request.receiverId,
-            requestId,
-            status: 'ACTIVE',
-          },
-        }),
-        db.user.findUnique({
-          where: { id: request.senderId },
-          select: { name: true },
-        }),
-        db.user.findUnique({
-          where: { id: request.receiverId },
-          select: { name: true },
-        }),
-      ]);
-
-      await Promise.all([
-        syncIsLooking(request.senderId),
-        syncIsLooking(request.receiverId),
-      ]);
-
-      await createNotification(
-        request.senderId,
-        'REQUEST_ACCEPTED',
-        `${acceptorUser?.name ?? 'Someone'} accepted your partner request!`,
-        newPartnership.id,
-      );
-    } else {
-      const receiverUser = await db.user.findUnique({
-        where: { id: request.receiverId },
-        select: { name: true },
-      });
-      await createNotification(
-        request.senderId,
-        'REQUEST_DECLINED',
-        `${receiverUser?.name ?? 'Someone'} declined your partner request.`,
-      );
-    }
-
-    return { success: true };
-  } catch {
-    return { error: 'Failed to respond to request' };
-  }
 }
 
 export async function removePartner(partnerId: string) {

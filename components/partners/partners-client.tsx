@@ -1,16 +1,30 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 
 import { Search } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 
 import { useMyPartners } from '@/hooks/use-my-partners';
+
+import { usePresenceStore } from '@/store/presence-store';
 
 import { EmptyPartnerSlot } from './empty-partner-slot';
 import { PartnerCard } from './partner-card';
 import { PartnersSkeleton } from './partners-skeleton';
 
 export function PartnersClient() {
+  const { data: session } = useSession();
+  const { joinRoom, leaveRoom } = usePresenceStore();
+
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    joinRoom('partners', userId);
+    return () => leaveRoom('partners');
+  }, [session?.user?.id, joinRoom, leaveRoom]);
+
   const { data, isLoading } = useMyPartners();
 
   if (isLoading) return <PartnersSkeleton />;

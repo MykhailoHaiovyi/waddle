@@ -28,6 +28,7 @@ type VirtualizedSelectProps = {
   value?: string;
   onValueChange?: (value: string) => void;
   placeholder?: string;
+  'aria-label'?: string;
 };
 
 const ITEM_HEIGHT = 32;
@@ -38,6 +39,7 @@ export function VirtualizedSelect({
   value,
   onValueChange,
   placeholder = 'Select...',
+  'aria-label': ariaLabel,
 }: VirtualizedSelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -101,6 +103,7 @@ export function VirtualizedSelect({
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-label={ariaLabel}
           className={cn(
             'flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring',
             selectedLabel ? 'text-foreground' : 'text-muted-foreground',

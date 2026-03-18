@@ -103,6 +103,10 @@ export async function endPartnership(partnershipId: string) {
     return { error: 'Partnership not found' };
   }
 
+  if (partnership.status !== 'ACTIVE') {
+    return { error: 'Partnership is not active' };
+  }
+
   await db.$transaction([
     db.partnership.update({
       where: { id: partnershipId },
@@ -120,14 +124,10 @@ export async function endPartnership(partnershipId: string) {
 
   const otherUserId =
     partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
-  const actor = await db.user.findUnique({
-    where: { id: userId },
-    select: { name: true },
-  });
   await createNotification(
     otherUserId,
     'PARTNERSHIP_ENDED',
-    `${actor?.name ?? 'Someone'} ended your partnership`,
+    `${session.user.name ?? 'Someone'} ended your partnership`,
     partnershipId,
   );
 
@@ -294,14 +294,10 @@ export async function declineRequest(requestId: string) {
     data: { status: 'DECLINED' },
   });
 
-  const decliner = await db.user.findUnique({
-    where: { id: userId },
-    select: { name: true },
-  });
   await createNotification(
     request.senderId,
     'REQUEST_DECLINED',
-    `${decliner?.name ?? 'Someone'} declined your partner request`,
+    `${session.user.name ?? 'Someone'} declined your partner request`,
     requestId,
   );
 

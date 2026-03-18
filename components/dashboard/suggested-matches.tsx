@@ -2,22 +2,18 @@
 
 import Link from 'next/link';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 
-import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import {
-  matchesPrefetchConfig,
-  matchesQueryKey,
-  suggestedMatchesKey,
-} from '@/hooks/use-matches';
+import { useInvalidate } from '@/hooks/use-invalidate';
+import { matchesPrefetchConfig } from '@/hooks/use-matches';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 
-import { sendRequest } from '@/lib/actions/matches';
+import { sendPartnerRequest } from '@/lib/actions/partner-request';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import { initials } from '@/lib/utils';
 
@@ -28,15 +24,20 @@ type SuggestedMatchesProps = {
 };
 
 export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidate();
 
   const connectMutation = useMutation({
-    mutationFn: ({ id, score }: { id: string; score: number }) =>
-      sendRequest(id, score),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: suggestedMatchesKey });
-      queryClient.invalidateQueries({ queryKey: dashboardStatsKey });
-      queryClient.invalidateQueries({ queryKey: matchesQueryKey });
+    mutationFn: ({ id }: { id: string; score: number }) =>
+      sendPartnerRequest(id),
+    onSuccess: async (result) => {
+      await Promise.all([
+        invalidate.matches(),
+        invalidate.requests(),
+        invalidate.dashboard(),
+        ...('autoMatched' in result && result.autoMatched
+          ? [invalidate.partners()]
+          : []),
+      ]);
     },
   });
 

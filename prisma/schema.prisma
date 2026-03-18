@@ -208,6 +208,7 @@ model Badge {
   name        String
   description String
   emoji       String
+  category    String      @default("")
   users       UserBadge[]
 }
 

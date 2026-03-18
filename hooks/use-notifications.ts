@@ -30,7 +30,6 @@ export function useNotifications() {
     queryFn: getNotifications,
     enabled: !!session?.user?.id,
     staleTime: 30 * 1000,
-    refetchInterval: 30 * 1000,
   });
 
   useEffect(() => {

@@ -6,7 +6,7 @@ export function Hero() {
       <div className="mb-9 flex items-center justify-center gap-3">
         <DuckSvg className="h-13.5 w-12" />
         <span className="font-sans text-[1.75rem] font-bold tracking-[-0.03125rem] text-foreground">
-          Wad<span className="text-teal">dle</span>
+          Pair<span className="text-teal">Waddle</span>
         </span>
       </div>
 
@@ -15,8 +15,8 @@ export function Hero() {
       </h1>
 
       <p className="mb-9 max-w-90 text-[0.8125rem] leading-[1.7] text-text-dim">
-        Waddle matches you with a developer who shares your stack and goals — so
-        you can stay accountable, grow faster, and ship more consistently.
+        PairWaddle matches you with a developer who shares your stack and goals
+        — so you can stay accountable, grow faster, and ship more consistently.
       </p>
     </div>
   );

@@ -2,10 +2,12 @@ import { cn } from '@/lib/utils';
 
 type OnlineDotProps = {
   lastActiveAt: string | null;
+  isOnline?: boolean;
   className?: string;
 };
 
-function getStatus(lastActiveAt: string | null) {
+function getStatus(lastActiveAt: string | null, isOnline?: boolean) {
+  if (isOnline) return 'online';
   if (!lastActiveAt) return 'offline';
   const diff = Date.now() - new Date(lastActiveAt).getTime();
   const mins = diff / 60_000;
@@ -26,8 +28,12 @@ const statusLabel = {
   offline: 'Offline',
 } as const;
 
-export function OnlineDot({ lastActiveAt, className }: OnlineDotProps) {
-  const status = getStatus(lastActiveAt);
+export function OnlineDot({
+  lastActiveAt,
+  isOnline,
+  className,
+}: OnlineDotProps) {
+  const status = getStatus(lastActiveAt, isOnline);
 
   return (
     <span

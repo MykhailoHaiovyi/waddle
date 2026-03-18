@@ -132,10 +132,13 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Display name */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
+          <Label
+            htmlFor="profile-name"
+            className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted"
+          >
             Display name
           </Label>
-          <Input {...register('name')} />
+          <Input id="profile-name" {...register('name')} />
           {errors.name && (
             <p className="mt-1 text-xs text-coral">{errors.name.message}</p>
           )}
@@ -143,10 +146,13 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Bio */}
         <div className="mb-4">
-          <Label className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted">
+          <Label
+            htmlFor="profile-bio"
+            className="mb-1.5 text-[0.6875rem] uppercase tracking-wide text-text-muted"
+          >
             What are you currently working on?
           </Label>
-          <Textarea {...register('bio')} rows={3} />
+          <Textarea id="profile-bio" {...register('bio')} rows={3} />
           {errors.bio && (
             <p className="mt-1 text-xs text-coral">{errors.bio.message}</p>
           )}
@@ -162,7 +168,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             control={control}
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Experience level">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -231,7 +237,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             name="skills"
             control={control}
             render={({ field }) => (
-              <div className="flex max-h-37 flex-wrap gap-2 overflow-y-auto pr-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal [&::-webkit-scrollbar-track]:bg-surface2 [&::-webkit-scrollbar]:w-1.5">
+              <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal [&::-webkit-scrollbar-track]:bg-surface2 [&::-webkit-scrollbar]:w-1.5">
                 {TECH_SKILLS.map((skill) => {
                   const selected = field.value.includes(skill);
                   return (
@@ -275,6 +281,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
                 value={field.value}
                 onValueChange={field.onChange}
                 placeholder="Select timezone"
+                aria-label="Timezone"
               />
             )}
           />
@@ -293,14 +300,29 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
         {/* Looking for partner switch */}
         <div className="flex items-center justify-between border-t border-border pt-4">
-          <Label className="text-sm text-foreground">
-            Actively looking for a partner
-          </Label>
+          <div>
+            <Label className="text-sm text-foreground">
+              Actively looking for a partner
+            </Label>
+            {user.activePartnersCount >= user.maxPartners && (
+              <p className="mt-0.5 text-xs text-text-muted">
+                You've reached your partner limit ({user.maxPartners}/
+                {user.maxPartners})
+              </p>
+            )}
+          </div>
           <Controller
             name="isLooking"
             control={control}
             render={({ field }) => (
-              <Switch checked={field.value} onCheckedChange={field.onChange} />
+              <Switch
+                checked={field.value}
+                onCheckedChange={field.onChange}
+                disabled={
+                  !field.value && user.activePartnersCount >= user.maxPartners
+                }
+                aria-label="Actively looking for a partner"
+              />
             )}
           />
         </div>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useNavBadges } from '@/hooks/use-nav-badges';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 
 import { cn } from '@/lib/utils';
@@ -18,6 +19,7 @@ const tabs = navItems.filter(
 export function BottomNav() {
   const pathname = usePathname();
   const getPrefetchProps = useNavPrefetch(routeQueries);
+  const badges = useNavBadges();
 
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex z-100 pb-[env(safe-area-inset-bottom,0)]">
@@ -27,6 +29,7 @@ export function BottomNav() {
           pathname === href ||
           pathname.startsWith(`${base}/`) ||
           pathname === base;
+        const count = badges[id] ?? 0;
         return (
           <Link
             key={id}
@@ -37,7 +40,14 @@ export function BottomNav() {
             )}
             {...getPrefetchProps(id)}
           >
-            <Icon className="w-5 h-5" />
+            <span className="relative">
+              <Icon className="w-5 h-5" />
+              {count > 0 && (
+                <span className="absolute -top-1 -right-1.5 text-[0.5rem] font-bold leading-none bg-coral text-white rounded-full min-w-[0.875rem] h-[0.875rem] flex items-center justify-center px-0.5">
+                  {count > 9 ? '9+' : count}
+                </span>
+              )}
+            </span>
             <span>{label}</span>
           </Link>
         );

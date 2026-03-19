@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getIncomingRequestCount,
   getIncomingRequests,
-} from '@/lib/actions/partner-request';
+} from '@/lib/actions/partner-requests';
 
 export const requestsQueryKey = ['requests'] as const;
 export const requestCountQueryKey = ['requests', 'count'] as const;

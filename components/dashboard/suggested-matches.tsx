@@ -14,7 +14,7 @@ import { useInvalidate } from '@/hooks/use-invalidate';
 import { matchesPrefetchConfig } from '@/hooks/use-matches';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 
-import { sendPartnerRequest } from '@/lib/actions/partner-request';
+import { sendPartnerRequest } from '@/lib/actions/partner-requests';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import { initials } from '@/lib/utils';
 

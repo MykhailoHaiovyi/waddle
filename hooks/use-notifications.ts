@@ -6,6 +6,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
 import { getNotifications } from '@/lib/actions/notifications';
+import { scheduleInvalidation } from '@/lib/invalidation-batcher';
+import { NOTIFICATION_QUERY_MAP } from '@/lib/notification-query-map';
 
 import type { Notification } from '@/types';
 
@@ -47,6 +49,11 @@ export function useNotifications() {
           (old: Notification[] = []) => [notification, ...old],
         );
         setOptimisticAllRead(false);
+
+        const keys = NOTIFICATION_QUERY_MAP[notification.type];
+        if (keys?.length) {
+          scheduleInvalidation(keys, queryClient);
+        }
       },
     );
   }, [

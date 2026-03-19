@@ -14,7 +14,7 @@ import { useInvalidate } from '@/hooks/use-invalidate';
 import {
   sendPartnerRequest,
   simulateIncomingRequest,
-} from '@/lib/actions/partner-request';
+} from '@/lib/actions/partner-requests';
 import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';

@@ -73,7 +73,7 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
     const isoDate = day.toISODate() ?? day.toFormat('yyyy-MM-dd');
     return {
       date: isoDate,
-      label: day.toFormat('ccccc'),
+      label: day.toFormat('ccc'),
       isToday: i === 6,
       active: activeDays.has(isoDate),
     };

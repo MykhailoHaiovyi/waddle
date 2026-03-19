@@ -22,7 +22,7 @@ export function SimulatePartnerSessionButton() {
       setMsg(result.error);
     } else {
       setMsg('Partner session created!');
-      queryClient.invalidateQueries({ queryKey: pendingConfirmationsKey });
+      // queryClient.invalidateQueries({ queryKey: pendingConfirmationsKey });
     }
   };
 

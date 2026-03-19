@@ -8,7 +8,7 @@ import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { requestsQueryKey, useRequestCount } from '@/hooks/use-requests';
 
 import { getMatches } from '@/lib/actions/matches';
-import { getIncomingRequests } from '@/lib/actions/partner-request';
+import { getIncomingRequests } from '@/lib/actions/partner-requests';
 import { cn } from '@/lib/utils';
 
 const TABS = [

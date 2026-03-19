@@ -1,6 +1,6 @@
 export type CalendarDay = {
   date: string; // ISO date 'YYYY-MM-DD'
-  label: string; // 'M' | 'T' | 'W' | 'T' | 'F' | 'S' | 'S'
+  label: string; // 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'
   isToday: boolean;
   active: boolean;
 };

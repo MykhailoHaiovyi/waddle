@@ -5,6 +5,7 @@ import Image from 'next/image';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { VirtualizedSelect } from '@/components/shared/virtualized-select';
 import { Button } from '@/components/ui/button';
@@ -82,7 +83,16 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
 
     setSaving(true);
     setMessage(null);
-    const result = await updateProfile(data);
+
+    let result: Awaited<ReturnType<typeof updateProfile>>;
+    try {
+      result = await updateProfile(data);
+    } catch {
+      toast.error('Failed to save profile. Please try again.');
+      setSaving(false);
+      return;
+    }
+
     setSaving(false);
 
     if ('error' in result) {

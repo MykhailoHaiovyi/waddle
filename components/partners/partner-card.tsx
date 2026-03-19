@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from 'react';
 
+import { toast } from 'sonner';
+
 import { AchievementsButton } from '@/components/achievements/achievements-button';
 import { OnlineDot } from '@/components/shared/online-dot';
 import { TechTag } from '@/components/shared/tech-tag';
@@ -44,11 +46,14 @@ export function PartnerCard({ data }: PartnerCardProps) {
   function handleConfirmEnd() {
     startTransition(async () => {
       const result = await endPartnership(partnershipId);
-      if (!('error' in result)) {
-        invalidate.partners();
-        invalidate.matches();
-        invalidate.dashboard();
+      if ('error' in result) {
+        toast.error(result.error ?? 'Failed to end partnership');
+        setShowEndDialog(false);
+        return;
       }
+      invalidate.partners();
+      invalidate.matches();
+      invalidate.dashboard();
       setShowEndDialog(false);
     });
   }

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 
 import { Check, X } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { AchievementsButton } from '@/components/achievements/achievements-button';
 import { TechTag } from '@/components/shared/tech-tag';
@@ -39,7 +40,10 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
           ? await acceptRequest(requestId)
           : await declineRequest(requestId);
       setRespondingId(null);
-      if ('error' in result) return;
+      if ('error' in result) {
+        toast.error(result.error ?? 'Failed to respond to request');
+        return;
+      }
       setVisibleRequests((prev) => prev.filter((r) => r.id !== requestId));
       invalidate.requests();
       invalidate.matches();

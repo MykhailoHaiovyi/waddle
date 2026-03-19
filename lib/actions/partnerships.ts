@@ -269,9 +269,12 @@ export async function acceptRequest(requestId: string) {
 
     return { success: true };
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : 'Failed to accept request';
-    return { error: message };
+    if (err instanceof Error && err.message === 'Partnership limit reached') {
+      return {
+        error: 'One of you has reached the maximum number of active partners.',
+      };
+    }
+    return { error: 'Failed to accept request' };
   }
 }
 

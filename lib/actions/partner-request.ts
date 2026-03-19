@@ -6,7 +6,16 @@ import { computeMatchScore } from '@/lib/matching';
 import { createNotification } from '@/lib/notifications';
 import { activePartnershipFilter } from '@/lib/partnerships';
 
-import type { IncomingRequest } from '@/types';
+import type { IncomingRequest, PartnerRequestErrorCode } from '@/types';
+
+class PartnerRequestError extends Error {
+  constructor(
+    message: string,
+    public readonly code: PartnerRequestErrorCode,
+  ) {
+    super(message);
+  }
+}
 
 export async function syncIsLooking(userId: string): Promise<void> {
   const sevenDaysAgo = new Date();
@@ -59,11 +68,15 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     ]);
 
   if (senderCount >= (senderUser?.maxPartners ?? 2)) {
-    throw new Error('You already have the maximum number of active partners');
+    throw new PartnerRequestError(
+      'You have reached the maximum number of active partners.',
+      'SENDER_AT_MAX_PARTNERS',
+    );
   }
   if (receiverCount >= (receiverUser?.maxPartners ?? 2)) {
-    throw new Error(
-      'This user already has the maximum number of active partners',
+    throw new PartnerRequestError(
+      'This user has reached the maximum number of active partners.',
+      'RECEIVER_AT_MAX_PARTNERS',
     );
   }
 
@@ -148,37 +161,47 @@ export async function sendPartnerRequest(receiverId: string) {
   const session = await auth();
 
   if (!session?.user?.id) {
-    return { error: 'Unauthorized' };
+    return { error: 'Unauthorized', code: 'UNAUTHORIZED' as const };
   }
 
   if (session.user.id === receiverId) {
-    return { error: 'Cannot send a request to yourself' };
+    return {
+      error: 'Cannot send a request to yourself',
+      code: 'SELF_REQUEST' as const,
+    };
   }
 
   try {
-    const result = await createPartnerRequest(session.user.id, receiverId);
-    return result;
-  } catch {
-    return { error: 'Failed to send partner request' };
+    return await createPartnerRequest(session.user.id, receiverId);
+  } catch (err) {
+    if (err instanceof PartnerRequestError) {
+      return { error: err.message, code: err.code };
+    }
+    return {
+      error: 'Failed to send partner request',
+      code: 'UNKNOWN' as const,
+    };
   }
 }
 
 export async function simulateIncomingRequest(senderId: string) {
   if (process.env.NODE_ENV !== 'development') {
-    return { error: 'Not available' };
+    return { error: 'Not available', code: 'UNKNOWN' as const };
   }
 
   const session = await auth();
 
   if (!session?.user?.id) {
-    return { error: 'Unauthorized' };
+    return { error: 'Unauthorized', code: 'UNAUTHORIZED' as const };
   }
 
   try {
-    const result = await createPartnerRequest(senderId, session.user.id);
-    return result;
-  } catch {
-    return { error: 'Failed to simulate request' };
+    return await createPartnerRequest(senderId, session.user.id);
+  } catch (err) {
+    if (err instanceof PartnerRequestError) {
+      return { error: err.message, code: err.code };
+    }
+    return { error: 'Failed to simulate request', code: 'UNKNOWN' as const };
   }
 }
 

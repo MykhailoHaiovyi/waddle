@@ -24,6 +24,8 @@ export function DashboardClient() {
   const s = stats.data;
   if (!s) return null;
 
+  const viewerAtCapacity = s.activePartners >= s.maxPartners;
+
   return (
     <div className="flex flex-col gap-4">
       {/* Status banner — full width */}
@@ -79,7 +81,10 @@ export function DashboardClient() {
         </div>
 
         {/* Right column */}
-        <SuggestedMatches matches={suggested.data ?? []} />
+        <SuggestedMatches
+          matches={suggested.data ?? []}
+          viewerAtCapacity={viewerAtCapacity}
+        />
       </div>
     </div>
   );

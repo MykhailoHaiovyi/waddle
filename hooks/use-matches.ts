@@ -11,14 +11,14 @@ const STALE_TIME = 5 * 60 * 1000;
 
 export const matchesPrefetchConfig: PrefetchConfig = {
   queryKey: matchesQueryKey,
-  queryFn: getMatches,
+  queryFn: () => getMatches(),
   staleTime: STALE_TIME,
 };
 
 export function useMatches() {
   return useQuery({
     queryKey: matchesQueryKey,
-    queryFn: getMatches,
+    queryFn: () => getMatches(),
     staleTime: STALE_TIME,
   });
 }
@@ -27,7 +27,7 @@ export function useSuggestedMatches() {
   return useQuery({
     queryKey: suggestedMatchesKey,
     queryFn: async () => {
-      const matches = await getMatches();
+      const matches = await getMatches(10);
       return matches.slice(0, 2);
     },
     staleTime: STALE_TIME,

@@ -7,7 +7,7 @@ import { activePartnershipFilter } from '@/lib/partnerships';
 
 import type { Match } from '@/types';
 
-export async function getMatches(): Promise<Match[]> {
+export async function getMatches(limit = 100): Promise<Match[]> {
   const session = await auth();
   if (!session?.user?.id) return [];
 
@@ -59,7 +59,7 @@ export async function getMatches(): Promise<Match[]> {
       goals: true,
       badges: { include: { badge: true } },
     },
-    take: 100,
+    take: limit,
   });
 
   const matches = candidates

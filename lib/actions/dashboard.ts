@@ -27,7 +27,7 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
     },
   };
 
-  const [user, sessionCount, partnerCount] = await Promise.all([
+  const [user, sessionCount, partnerCount, recentSessions] = await Promise.all([
     db.user.findUnique({
       where: { id: me },
       select: {
@@ -43,21 +43,15 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
     }),
     db.pairSession.count({ where: { loggedById: me } }),
     db.partnership.count({ where: activePartnerWhere }),
+    db.pairSession.findMany({
+      where: { loggedById: me, createdAt: { gte: sevenDaysAgo } },
+      select: { createdAt: true },
+    }),
   ]);
 
   if (!user) return null;
 
   const tz = user.timezone ?? 'UTC';
-  const since = DateTime.now()
-    .setZone(tz)
-    .startOf('day')
-    .minus({ days: 6 })
-    .toJSDate();
-
-  const recentSessions = await db.pairSession.findMany({
-    where: { loggedById: me, createdAt: { gte: since } },
-    select: { createdAt: true },
-  });
 
   const activeDays = new Set(
     recentSessions.map((s) =>

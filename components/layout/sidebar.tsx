@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
 
+import { useNavBadges } from '@/hooks/use-nav-badges';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { useProfile } from '@/hooks/use-profile';
 
@@ -28,6 +29,7 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
   const pathname = usePathname();
   const getPrefetchProps = useNavPrefetch(routeQueries);
   const { data: profile } = useProfile();
+  const badges = useNavBadges();
 
   const user = {
     name: profile?.name ?? sessionUser.name,
@@ -55,6 +57,7 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
             pathname === href ||
             pathname.startsWith(`${base}/`) ||
             pathname === base;
+          const count = badges[id] ?? 0;
           return (
             <Link
               key={id}
@@ -69,6 +72,11 @@ export function Sidebar({ user: sessionUser }: SidebarProps) {
             >
               <Icon className="w-4.5 h-4.5 shrink-0" />
               {label}
+              {count > 0 && (
+                <span className="ml-auto text-[0.625rem] font-bold leading-none bg-coral text-white rounded-full min-w-[1.125rem] h-[1.125rem] flex items-center justify-center px-1">
+                  {count > 9 ? '9+' : count}
+                </span>
+              )}
             </Link>
           );
         })}

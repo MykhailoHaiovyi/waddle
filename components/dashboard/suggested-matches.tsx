@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { useMutation } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -21,15 +22,23 @@ import type { Match } from '@/types';
 
 type SuggestedMatchesProps = {
   matches: Match[];
+  viewerAtCapacity: boolean;
 };
 
-export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
+export function SuggestedMatches({
+  matches,
+  viewerAtCapacity,
+}: SuggestedMatchesProps) {
   const invalidate = useInvalidate();
 
   const connectMutation = useMutation({
     mutationFn: ({ id }: { id: string; score: number }) =>
       sendPartnerRequest(id),
     onSuccess: async (result) => {
+      if ('error' in result) {
+        toast.error(result.error ?? 'Failed to send request');
+        return;
+      }
       await Promise.all([
         invalidate.matches(),
         invalidate.requests(),
@@ -64,7 +73,15 @@ export function SuggestedMatches({ matches }: SuggestedMatchesProps) {
         </Link>
       </div>
 
-      {matches.length === 0 ? (
+      {viewerAtCapacity ? (
+        <div className="rounded-lg border border-border bg-surface p-6 text-center text-sm text-text-muted">
+          You've reached your partner limit.{' '}
+          <Link href="/partner" className="text-teal hover:text-teal-hover">
+            View your partners
+          </Link>
+          .
+        </div>
+      ) : matches.length === 0 ? (
         <div className="rounded-lg border border-border bg-surface p-6 text-center text-sm text-text-muted">
           No suggestions right now —{' '}
           <Link href="/profile" className="text-teal hover:text-teal-hover">

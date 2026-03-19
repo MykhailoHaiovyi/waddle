@@ -6,6 +6,15 @@ import type {
   SessionType,
 } from "@prisma/client";
 
+// ─── Partner Request Error Codes ──────────────────────────────
+
+export type PartnerRequestErrorCode =
+  | 'SENDER_AT_MAX_PARTNERS'
+  | 'RECEIVER_AT_MAX_PARTNERS'
+  | 'UNAUTHORIZED'
+  | 'SELF_REQUEST'
+  | 'UNKNOWN';
+
 // ─── User ─────────────────────────────────────────────────────
 
 export type User = {

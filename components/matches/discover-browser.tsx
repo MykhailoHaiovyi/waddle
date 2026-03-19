@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from 'react';
 
 import { useSession } from 'next-auth/react';
+import { toast } from 'sonner';
 
 import { MatchCard } from '@/components/matches/match-card';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
@@ -78,7 +79,11 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
 
   function handleSimulateRequest(senderId: string) {
     startTransition(async () => {
-      await simulateIncomingRequest(senderId);
+      const result = await simulateIncomingRequest(senderId);
+      if ('error' in result) {
+        toast.error(result.error);
+        return;
+      }
       await Promise.all([
         invalidate.requests(),
         invalidate.matches(),
@@ -92,6 +97,13 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
     startTransition(async () => {
       const result = await sendPartnerRequest(id);
       setConnectingId(null);
+      if ('error' in result) {
+        toast.error(result.error);
+        if (result.code === 'SENDER_AT_MAX_PARTNERS') {
+          await invalidate.dashboard();
+        }
+        return;
+      }
       await Promise.all([
         invalidate.requests(),
         invalidate.matches(),

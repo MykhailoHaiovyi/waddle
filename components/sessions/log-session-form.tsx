@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Clock } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -71,11 +72,17 @@ export function LogSessionForm() {
   const onSubmit = async (data: SessionData) => {
     setMessage(null);
 
-    const result = await logSession({
-      ...data,
-      description: data.description || undefined,
-      rating: data.rating ?? undefined,
-    });
+    let result: Awaited<ReturnType<typeof logSession>>;
+    try {
+      result = await logSession({
+        ...data,
+        description: data.description || undefined,
+        rating: data.rating ?? undefined,
+      });
+    } catch {
+      toast.error('Failed to log session. Please try again.');
+      return;
+    }
 
     if ('error' in result) {
       setMessage({ type: 'error', text: result.error });

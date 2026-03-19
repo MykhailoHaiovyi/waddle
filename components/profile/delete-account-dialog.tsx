@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { signOut } from 'next-auth/react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -45,6 +46,7 @@ export function DeleteAccountDialog() {
     setDeleting(true);
     const result = await deleteAccount();
     if ('error' in result) {
+      toast.error(result.error ?? 'Failed to delete account');
       setDeleting(false);
       setOpen(false);
       return;

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 
 import { useNotifications } from '@/hooks/use-notifications';
+import { useNotificationsSubscription } from '@/hooks/use-notifications-subscription';
 
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -31,6 +32,8 @@ export function Topbar() {
   const title = pageTitles[pathname] ?? 'PairWaddle';
   const { unreadCount } = useNotifications();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useNotificationsSubscription();
 
   return (
     <>

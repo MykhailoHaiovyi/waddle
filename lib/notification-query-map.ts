@@ -33,7 +33,12 @@ export const NOTIFICATION_QUERY_MAP: Partial<
     activePartnersQueryKey,
     dashboardStatsKey,
   ],
-  REQUEST_DECLINED: [requestsQueryKey, requestCountQueryKey],
+  REQUEST_DECLINED: [
+    requestsQueryKey,
+    requestCountQueryKey,
+    matchesQueryKey,
+    suggestedMatchesKey,
+  ],
   PARTNERSHIP_ENDED: [myPartnersKey, activePartnersQueryKey, dashboardStatsKey],
   SESSION_LOGGED: [
     sessionsQueryKey,

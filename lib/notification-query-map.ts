@@ -32,6 +32,7 @@ export const NOTIFICATION_QUERY_MAP: Partial<
     myPartnersKey,
     activePartnersQueryKey,
     dashboardStatsKey,
+    suggestedMatchesKey,
   ],
   REQUEST_DECLINED: [
     requestsQueryKey,
@@ -39,14 +40,19 @@ export const NOTIFICATION_QUERY_MAP: Partial<
     matchesQueryKey,
     suggestedMatchesKey,
   ],
-  PARTNERSHIP_ENDED: [myPartnersKey, activePartnersQueryKey, dashboardStatsKey],
+  PARTNERSHIP_ENDED: [
+    myPartnersKey,
+    activePartnersQueryKey,
+    dashboardStatsKey,
+    suggestedMatchesKey,
+  ],
   SESSION_LOGGED: [
     sessionsQueryKey,
     recentSessionsKey,
     pendingConfirmationsKey,
     dashboardStatsKey,
   ],
-  SESSION_CONFIRMATION_REQUEST: [pendingConfirmationsKey],
+  SESSION_CONFIRMATION_REQUEST: [pendingConfirmationsKey, recentSessionsKey],
   SESSION_CONFIRMED: [
     sessionsQueryKey,
     recentSessionsKey,

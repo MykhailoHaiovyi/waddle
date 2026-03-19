@@ -1,27 +1,36 @@
 'use client';
 
+import { lazy, Suspense } from 'react';
+
+import { Skeleton } from '@/components/ui/skeleton';
+
 import { useDashboardStats } from '@/hooks/use-dashboard';
 import { useSuggestedMatches } from '@/hooks/use-matches';
 import { useRecentSessions } from '@/hooks/use-sessions';
 
-import { AchievementsPreview } from './achievements-preview';
-import { ActivityFeed } from './activity-timeline';
 import { DashboardSkeleton } from './dashboard-skeleton';
 import { StatCard } from './stat-card';
 import { StatusBanner } from './status-banner';
 import { StreakWidget } from './streak-calendar';
-import { SuggestedMatches } from './suggested-matches';
+
+const AchievementsPreview = lazy(() =>
+  import('./achievements-preview').then((m) => ({
+    default: m.AchievementsPreview,
+  })),
+);
+const ActivityFeed = lazy(() =>
+  import('./activity-timeline').then((m) => ({ default: m.ActivityFeed })),
+);
+const SuggestedMatches = lazy(() =>
+  import('./suggested-matches').then((m) => ({ default: m.SuggestedMatches })),
+);
 
 export function DashboardClient() {
-  const stats = useDashboardStats();
+  const { data: s, isLoading: statsLoading } = useDashboardStats();
   const recent = useRecentSessions();
   const suggested = useSuggestedMatches();
 
-  if (stats.isLoading || recent.isLoading || suggested.isLoading) {
-    return <DashboardSkeleton />;
-  }
-
-  const s = stats.data;
+  if (statsLoading) return <DashboardSkeleton />;
   if (!s) return null;
 
   const viewerAtCapacity = s.activePartners >= s.maxPartners;
@@ -47,7 +56,7 @@ export function DashboardClient() {
         <StatCard
           label="Sessions"
           value={s.totalSessions}
-          subtext={`${s.totalSessions} total`}
+          subtext="Confirmed"
           color="text-duck-blue"
         />
         <StatCard
@@ -60,7 +69,9 @@ export function DashboardClient() {
 
       {/* Achievements quick-access — mobile only (sidebar handles desktop) */}
       <div className="lg:hidden">
-        <AchievementsPreview />
+        <Suspense fallback={<Skeleton className="h-16 rounded-lg" />}>
+          <AchievementsPreview />
+        </Suspense>
       </div>
 
       {/* Two-column grid: streak+activity (left), matches (right) */}
@@ -77,14 +88,26 @@ export function DashboardClient() {
             <StreakWidget calendar={s.calendar} xp={s.xp} />
           </div>
 
-          <ActivityFeed sessions={recent.data?.sessions ?? []} />
+          {recent.isLoading ? (
+            <Skeleton className="h-50 rounded-lg" />
+          ) : (
+            <Suspense fallback={<Skeleton className="h-50 rounded-lg" />}>
+              <ActivityFeed sessions={recent.data?.sessions ?? []} />
+            </Suspense>
+          )}
         </div>
 
         {/* Right column */}
-        <SuggestedMatches
-          matches={suggested.data ?? []}
-          viewerAtCapacity={viewerAtCapacity}
-        />
+        {suggested.isLoading ? (
+          <Skeleton className="h-90 rounded-lg" />
+        ) : (
+          <Suspense fallback={<Skeleton className="h-90 rounded-lg" />}>
+            <SuggestedMatches
+              matches={suggested.data ?? []}
+              viewerAtCapacity={viewerAtCapacity}
+            />
+          </Suspense>
+        )}
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export const routeQueries: Record<string, PrefetchConfig | PrefetchConfig[]> = {
     {
       queryKey: suggestedMatchesKey,
       queryFn: async () => {
-        const matches = await getMatches();
+        const matches = await getMatches(10);
         return matches.slice(0, 2);
       },
       staleTime: 5 * 60 * 1000,

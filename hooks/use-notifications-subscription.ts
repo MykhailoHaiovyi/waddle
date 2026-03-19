@@ -35,24 +35,46 @@ export function useNotificationsSubscription() {
       return;
     }
 
+    const onNotification = (notification: Notification) => {
+      queryClient.setQueryData(
+        notificationsQueryKey,
+        (old: Notification[] = []) => [notification, ...old],
+      );
+      setOptimisticAllRead(false);
+
+      const keys = NOTIFICATION_QUERY_MAP[notification.type];
+      if (keys?.length) {
+        scheduleInvalidation(keys, queryClient);
+      }
+    };
+
     subscribeRealtime(
       session.user.id,
       session.user.supabaseAccessToken,
-      (notification: Notification) => {
-        queryClient.setQueryData(
-          notificationsQueryKey,
-          (old: Notification[] = []) => [notification, ...old],
-        );
-        setOptimisticAllRead(false);
-
-        const keys = NOTIFICATION_QUERY_MAP[notification.type];
-        if (keys?.length) {
-          scheduleInvalidation(keys, queryClient);
-        }
-      },
+      onNotification,
     );
 
-    return () => unsubscribeRealtime();
+    function handlePageHide() {
+      unsubscribeRealtime();
+    }
+    function handlePageShow(e: PageTransitionEvent) {
+      if (e.persisted && session?.user?.id) {
+        subscribeRealtime(
+          session.user.id,
+          session.user.supabaseAccessToken,
+          onNotification,
+        );
+      }
+    }
+
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
+      unsubscribeRealtime();
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
   }, [
     session?.user?.id,
     subscribeRealtime,

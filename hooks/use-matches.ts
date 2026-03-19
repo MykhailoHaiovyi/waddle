@@ -26,10 +26,7 @@ export function useMatches() {
 export function useSuggestedMatches() {
   return useQuery({
     queryKey: suggestedMatchesKey,
-    queryFn: async () => {
-      const matches = await getMatches(10);
-      return matches.slice(0, 2);
-    },
+    queryFn: () => getMatches(2),
     staleTime: STALE_TIME,
   });
 }

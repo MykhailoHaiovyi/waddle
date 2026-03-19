@@ -7,12 +7,11 @@ import { activePartnershipFilter } from '@/lib/partnerships';
 
 import type { Match } from '@/types';
 
-export async function getMatches(limit = 100): Promise<Match[]> {
-  const session = await auth();
-  if (!session?.user?.id) return [];
-
-  const viewerId = session.user.id;
-
+/** Fetch matches for an already-authenticated user — no auth() call. */
+export async function getMatchesForUser(
+  viewerId: string,
+  limit = 100,
+): Promise<Match[]> {
   const viewer = await db.user.findUnique({
     where: { id: viewerId },
     include: {
@@ -33,17 +32,13 @@ export async function getMatches(limit = 100): Promise<Match[]> {
     },
   });
 
-  if (!viewer) {
-    return [];
-  }
+  if (!viewer) return [];
 
-  // Collect IDs to exclude: self + active partners
   const partnerIds = new Set([
     ...viewer.partnerships1.map((p) => p.user2Id),
     ...viewer.partnerships2.map((p) => p.user1Id),
   ]);
 
-  // Build a map of sent request statuses
   const requestStatusMap = new Map(
     viewer.sentRequests.map((r) => [r.receiverId, r.status]),
   );
@@ -83,6 +78,12 @@ export async function getMatches(limit = 100): Promise<Match[]> {
     }))
     .sort((a, b) => b.matchScore - a.matchScore);
 
-  // Serialize dates for client component
   return JSON.parse(JSON.stringify(matches)) as Match[];
+}
+
+export async function getMatches(limit = 100): Promise<Match[]> {
+  const session = await auth();
+  if (!session?.user?.id) return [];
+
+  return getMatchesForUser(session.user.id, limit);
 }

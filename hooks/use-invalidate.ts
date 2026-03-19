@@ -23,7 +23,12 @@ export function useInvalidate() {
   return {
     achievements: () =>
       Promise.all([inv(achievementsKey), inv(achievementsPreviewKey)]),
-    dashboard: () => inv(dashboardStatsKey),
+    dashboard: () =>
+      Promise.all([
+        inv(dashboardStatsKey),
+        inv(recentSessionsKey),
+        inv(suggestedMatchesKey),
+      ]),
     sessions: () =>
       Promise.all([inv(sessionsQueryKey), inv(recentSessionsKey)]),
     matches: () =>

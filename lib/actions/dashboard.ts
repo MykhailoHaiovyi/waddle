@@ -4,8 +4,28 @@ import { DateTime } from 'luxon';
 
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activePartnershipFilter } from '@/lib/partnerships';
 
 import type { DashboardStats } from '@/types/dashboard';
+
+function buildCalendar(dates: Date[], tz: string): DashboardStats['calendar'] {
+  const activeDays = new Set(
+    dates.map((d) => DateTime.fromJSDate(d).setZone(tz).toISODate()),
+  );
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = DateTime.now()
+      .setZone(tz)
+      .startOf('day')
+      .minus({ days: 6 - i });
+    const isoDate = day.toISODate() ?? day.toFormat('yyyy-MM-dd');
+    return {
+      date: isoDate,
+      label: day.toFormat('ccc'),
+      isToday: i === 6,
+      active: activeDays.has(isoDate),
+    };
+  });
+}
 
 export async function getDashboardStats(): Promise<DashboardStats | null> {
   const session = await auth();
@@ -15,17 +35,6 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
 
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
-  const activePartnerWhere = {
-    status: 'ACTIVE' as const,
-    OR: [{ user1Id: me }, { user2Id: me }],
-    NOT: {
-      AND: [
-        { startedAt: { lte: sevenDaysAgo } },
-        { sessions: { none: { createdAt: { gte: sevenDaysAgo } } } },
-      ],
-    },
-  };
 
   const [user, sessionCount, partnerCount, recentSessions] = await Promise.all([
     db.user.findUnique({
@@ -41,8 +50,13 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
         maxPartners: true,
       },
     }),
-    db.pairSession.count({ where: { loggedById: me } }),
-    db.partnership.count({ where: activePartnerWhere }),
+    db.pairSession.count({
+      where: {
+        status: 'CONFIRMED',
+        partnership: { OR: [{ user1Id: me }, { user2Id: me }] },
+      },
+    }),
+    db.partnership.count({ where: activePartnershipFilter(me) }),
     db.pairSession.findMany({
       where: { loggedById: me, createdAt: { gte: sevenDaysAgo } },
       select: { createdAt: true },
@@ -52,26 +66,6 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
   if (!user) return null;
 
   const tz = user.timezone ?? 'UTC';
-
-  const activeDays = new Set(
-    recentSessions.map((s) =>
-      DateTime.fromJSDate(s.createdAt).setZone(tz).toISODate(),
-    ),
-  );
-
-  const calendar = Array.from({ length: 7 }, (_, i) => {
-    const day = DateTime.now()
-      .setZone(tz)
-      .startOf('day')
-      .minus({ days: 6 - i });
-    const isoDate = day.toISODate() ?? day.toFormat('yyyy-MM-dd');
-    return {
-      date: isoDate,
-      label: day.toFormat('ccc'),
-      isToday: i === 6,
-      active: activeDays.has(isoDate),
-    };
-  });
 
   return {
     xp: user.xp,
@@ -83,7 +77,10 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
     totalSessions: sessionCount,
     activePartners: partnerCount,
     maxPartners: user.maxPartners,
-    calendar,
+    calendar: buildCalendar(
+      recentSessions.map((s) => s.createdAt),
+      tz,
+    ),
   };
 }
 

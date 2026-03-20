@@ -69,6 +69,17 @@ async function main() {
     });
     console.log('Seeded:', alice.email, bob.email);
   }
+
+  // Backfill: enqueue MatchScoreJob for all users who completed onboarding
+  const users = await db.user.findMany({
+    where: { onboardingCompleted: true },
+    select: { id: true },
+  });
+  await db.matchScoreJob.createMany({
+    data: users.map((u) => ({ userId: u.id })),
+    skipDuplicates: true,
+  });
+  console.log(`Enqueued MatchScoreJob for ${users.length} users`);
 }
 
 main()

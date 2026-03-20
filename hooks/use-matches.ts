@@ -11,14 +11,14 @@ const STALE_TIME = 5 * 60 * 1000;
 
 export const matchesPrefetchConfig: PrefetchConfig = {
   queryKey: matchesQueryKey,
-  queryFn: () => getMatches(),
+  queryFn: () => getMatches(100, true),
   staleTime: STALE_TIME,
 };
 
 export function useMatches() {
   return useQuery({
     queryKey: matchesQueryKey,
-    queryFn: () => getMatches(),
+    queryFn: () => getMatches(100, true), // process pending job
     staleTime: STALE_TIME,
   });
 }
@@ -26,7 +26,7 @@ export function useMatches() {
 export function useSuggestedMatches() {
   return useQuery({
     queryKey: suggestedMatchesKey,
-    queryFn: () => getMatches(2),
+    queryFn: () => getMatches(2, false), // never block dashboard on recalculation
     staleTime: STALE_TIME,
   });
 }

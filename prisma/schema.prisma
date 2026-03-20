@@ -91,6 +91,9 @@ model User {
   pairSessions     PairSession[]
   badges           UserBadge[]
   notifications    Notification[]
+  matchScoresAsViewer    MatchScore[]   @relation("ViewerScores")
+  matchScoresAsCandidate MatchScore[]   @relation("CandidateScores")
+  matchScoreJob          MatchScoreJob?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -228,6 +231,28 @@ model UserBadge {
   earnedAt DateTime @default(now())
 
   @@id([userId, badgeId])
+}
+
+// ─── Match Scores ─────────────────────────────────────────────
+
+model MatchScore {
+  viewerId    String
+  candidateId String
+  score       Int
+  updatedAt   DateTime @updatedAt
+
+  viewer    User @relation("ViewerScores",    fields: [viewerId],    references: [id], onDelete: Cascade)
+  candidate User @relation("CandidateScores", fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@id([viewerId, candidateId])
+  @@index([viewerId, score(sort: Desc)])
+}
+
+model MatchScoreJob {
+  userId    String   @id
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ─── Notifications ────────────────────────────────────────────

@@ -1,6 +1,7 @@
 'use server';
 
 import { awardBadgesForUser } from '@/lib/actions/achievements';
+import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
 import { syncIsLooking } from '@/lib/actions/partner-requests';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -67,6 +68,8 @@ export async function updateProfile(data: ProfileData) {
       data: goals.map((goal) => ({ userId: session.user.id, goal })),
     });
   });
+
+  await enqueueMatchScoreJob(session.user.id);
 
   // ── Award complete-profile badge if applicable ─────────────
   void awardBadgesForUser(session.user.id, ['complete-profile'], {

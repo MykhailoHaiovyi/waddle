@@ -2,6 +2,7 @@
 
 import { DateTime } from 'luxon';
 
+import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activePartnershipFilter } from '@/lib/partnerships';
@@ -99,5 +100,13 @@ export async function toggleLooking(): Promise<{ isLooking: boolean } | null> {
 
   if (!result[0]) return null;
 
-  return { isLooking: result[0].isLooking };
+  const newIsLooking = result[0].isLooking;
+
+  if (newIsLooking) {
+    await enqueueMatchScoreJob(me);
+  } else {
+    await db.matchScore.deleteMany({ where: { candidateId: me } });
+  }
+
+  return { isLooking: newIsLooking };
 }

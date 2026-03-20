@@ -1,5 +1,6 @@
 'use server';
 
+import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import type { OnboardingData } from '@/lib/validations/onboarding';
@@ -53,6 +54,8 @@ export async function completeOnboarding(data: OnboardingData) {
       data: { experience, timezone, contactInfo, onboardingCompleted: true },
     });
   });
+
+  await enqueueMatchScoreJob(session.user.id);
 
   return { success: true };
 }

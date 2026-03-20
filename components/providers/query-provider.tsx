@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { Session } from 'next-auth';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { Session } from 'next-auth';
 import { SessionProvider } from 'next-auth/react';
 
 export function QueryProvider({

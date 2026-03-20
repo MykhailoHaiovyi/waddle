@@ -49,7 +49,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     session({ session, user }) {
       session.user.id = user.id;
       // biome-ignore lint/suspicious/noExplicitAny: user type from Auth.js omits custom fields
-      session.user.onboardingCompleted = (user as any).onboardingCompleted ?? false;
+      session.user.onboardingCompleted =
+        (user as any).onboardingCompleted ?? false;
 
       const secret = process.env.SUPABASE_JWT_SECRET;
       if (secret) {

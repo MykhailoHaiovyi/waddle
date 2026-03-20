@@ -29,6 +29,7 @@ export const NOTIFICATION_QUERY_MAP: Partial<
   REQUEST_ACCEPTED: [
     requestsQueryKey,
     requestCountQueryKey,
+    matchesQueryKey,
     myPartnersKey,
     activePartnersQueryKey,
     dashboardStatsKey,

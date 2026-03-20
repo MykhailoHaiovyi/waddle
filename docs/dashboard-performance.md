@@ -152,6 +152,60 @@ useEffect(() => {
 
 ---
 
+---
+
+### 5. `components/providers/query-provider.tsx` — `SessionProvider` fetches session on every mount
+
+**Location:** `components/providers/query-provider.tsx:21`
+**Severity:** Medium — doubles the `/api/auth/session` requests on every authenticated page load (confirmed in production HAR: two calls, 365 ms + 713 ms).
+
+**Problem:**
+`SessionProvider` receives no `session` prop, so Next Auth always fires a client-side fetch to `/api/auth/session` on mount to hydrate the session context:
+```tsx
+<SessionProvider>          {/* no session prop → triggers GET /api/auth/session */}
+  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+</SessionProvider>
+```
+`(app)/layout.tsx` already calls `await auth()` server-side and has the session. That result is never forwarded to `SessionProvider`, so the client fetches it again.
+
+**Affected hooks** (all call `useSession()` which reads from `SessionProvider`):
+- `hooks/use-current-user.ts`
+- `hooks/use-notifications-subscription.ts`
+- `hooks/use-notifications.ts`
+- `components/matches/discover-browser.tsx`
+- `components/partners/partners-client.tsx`
+
+**Fix:** Thread the server session through `QueryProvider` and pass it to `SessionProvider`:
+
+`components/providers/query-provider.tsx`:
+```tsx
+import type { Session } from 'next-auth';
+
+export function QueryProvider({
+  children,
+  session,
+}: {
+  children: React.ReactNode;
+  session: Session | null;
+}) {
+  // ...
+  return (
+    <SessionProvider session={session}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </SessionProvider>
+  );
+}
+```
+
+`app/(app)/layout.tsx`:
+```tsx
+<QueryProvider session={session}>
+```
+
+`SessionProvider` hydrates from the prop instead of fetching. The second `/api/auth/session` call is eliminated entirely.
+
+---
+
 ## Implementation Order
 
 | Priority | File | Change |
@@ -160,5 +214,6 @@ useEffect(() => {
 | 2 | `components/dashboard/dashboard-client.tsx` | `React.lazy` for `SuggestedMatches`, `ActivityFeed`, `AchievementsPreview` |
 | 3 | `lib/actions/dashboard.ts` | Fix `totalSessions` filter to scope to current user |
 | 4 | `hooks/use-notifications-subscription.ts` | Add `pagehide`/`pageshow` handlers for bfcache |
+| 5 | `components/providers/query-provider.tsx` + `app/(app)/layout.tsx` | Pass server session to `SessionProvider` to eliminate duplicate `/api/auth/session` fetch |
 
-Items 1 and 2 address the 150 KiB JS savings and loading skeleton. Item 3 is a correctness fix. Item 4 is a bfcache improvement with no visible UX effect but reduces full-page reloads on back navigation.
+Items 1 and 2 address the 150 KiB JS savings and loading skeleton. Item 3 is a correctness fix. Item 4 is a bfcache improvement with no visible UX effect but reduces full-page reloads on back navigation. Item 5 eliminates a redundant ~700 ms network round-trip on every authenticated page load.

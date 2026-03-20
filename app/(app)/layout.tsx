@@ -32,7 +32,7 @@ export default async function AppLayout({
   }
 
   return (
-    <QueryProvider>
+    <QueryProvider session={session}>
       <div className="flex min-h-svh bg-[#0c0c0c]">
         <Sidebar user={session.user} />
 

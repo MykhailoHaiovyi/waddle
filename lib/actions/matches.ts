@@ -4,16 +4,25 @@ import { recalculateScoresForUser } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activePartnershipFilter } from '@/lib/partnerships';
+import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';
+
+const DEFAULT_FILTERS: MatchFilters = {
+  experience: 'ALL',
+  timezone: 'ALL',
+  goal: 'ALL',
+};
 
 /** Fetch matches for an already-authenticated user — no auth() call. */
 export async function getMatchesForUser(
   viewerId: string,
-  limit = 100,
+  limit = 5,
+  offset = 0,
+  filters: MatchFilters = DEFAULT_FILTERS,
   processJob = true,
-): Promise<Match[]> {
-  if (processJob) {
+): Promise<{ matches: Match[]; totalCount: number }> {
+  if (processJob && offset === 0) {
     const job = await db.matchScoreJob.findUnique({
       where: { userId: viewerId },
     });
@@ -38,7 +47,7 @@ export async function getMatchesForUser(
     },
   });
 
-  if (!viewer) return [];
+  if (!viewer) return { matches: [], totalCount: 0 };
 
   const partnerIds = [
     ...viewer.partnerships1.map((p) => p.user2Id),
@@ -49,26 +58,40 @@ export async function getMatchesForUser(
     viewer.sentRequests.map((r) => [r.receiverId, r.status]),
   );
 
-  const rows = await db.matchScore.findMany({
-    where: {
-      viewerId,
-      candidateId: { notIn: [viewerId, ...partnerIds] },
-      candidate: { isLooking: true, onboardingCompleted: true },
+  const where = {
+    viewerId,
+    candidateId: { notIn: [viewerId, ...partnerIds] },
+    candidate: {
+      isLooking: true,
+      onboardingCompleted: true,
+      ...(filters.experience !== 'ALL' && { experience: filters.experience }),
+      ...(filters.timezone !== 'ALL' && { timezone: filters.timezone }),
+      ...(filters.goal !== 'ALL' && {
+        goals: { some: { goal: filters.goal } },
+      }),
     },
-    orderBy: { score: 'desc' },
-    take: limit,
-    include: {
-      candidate: {
-        include: {
-          skills: { include: { skill: true } },
-          goals: true,
-          badges: { include: { badge: true } },
+  };
+
+  const [rows, totalCount] = await Promise.all([
+    db.matchScore.findMany({
+      where,
+      orderBy: { score: 'desc' },
+      take: limit,
+      skip: offset,
+      include: {
+        candidate: {
+          include: {
+            skills: { include: { skill: true } },
+            goals: true,
+            badges: { include: { badge: true } },
+          },
         },
       },
-    },
-  });
+    }),
+    db.matchScore.count({ where }),
+  ]);
 
-  return JSON.parse(
+  const matches = JSON.parse(
     JSON.stringify(
       rows.map((r) => ({
         ...r.candidate,
@@ -77,13 +100,17 @@ export async function getMatchesForUser(
       })),
     ),
   ) as Match[];
+
+  return { matches, totalCount };
 }
 
 export async function getMatches(
-  limit = 100,
+  limit = 5,
+  offset = 0,
+  filters: MatchFilters = DEFAULT_FILTERS,
   processJob = true,
-): Promise<Match[]> {
+): Promise<{ matches: Match[]; totalCount: number }> {
   const session = await auth();
-  if (!session?.user?.id) return [];
-  return getMatchesForUser(session.user.id, limit, processJob);
+  if (!session?.user?.id) return { matches: [], totalCount: 0 };
+  return getMatchesForUser(session.user.id, limit, offset, filters, processJob);
 }

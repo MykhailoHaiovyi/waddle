@@ -13,6 +13,7 @@
 import { getDashboardStats } from '@/lib/actions/dashboard';
 import { getMatches } from '@/lib/actions/matches';
 import { getMyPartners } from '@/lib/actions/partnerships';
+import { getIncomingRequests } from '@/lib/actions/partner-requests';
 import { getProfile } from '@/lib/actions/profile';
 import { getSessions } from '@/lib/actions/sessions';
 import { getAchievementsPreviewData } from '@/lib/actions/achievements';
@@ -22,6 +23,7 @@ import { dashboardStatsKey } from '@/hooks/use-dashboard';
 import { matchesPrefetchConfig, suggestedMatchesKey } from '@/hooks/use-matches';
 import { myPartnersKey } from '@/hooks/use-my-partners';
 import { profileQueryKey } from '@/hooks/use-profile';
+import { requestsQueryKey } from '@/hooks/use-requests';
 import { recentSessionsKey, sessionsPrefetchConfig } from '@/hooks/use-sessions';
 
 import type { PrefetchConfig } from '@/hooks/use-nav-prefetch';
@@ -35,10 +37,7 @@ export const routeQueries: Record<string, PrefetchConfig | PrefetchConfig[]> = {
     },
     {
       queryKey: suggestedMatchesKey,
-      queryFn: async () => {
-        const matches = await getMatches(10);
-        return matches.slice(0, 2);
-      },
+      queryFn: () => getMatches(2, 0, undefined, false),
       staleTime: 5 * 60 * 1000,
     },
     {
@@ -55,6 +54,12 @@ export const routeQueries: Record<string, PrefetchConfig | PrefetchConfig[]> = {
 
   // nav-items id is "discover" (href: /matches/discover)
   discover: matchesPrefetchConfig,
+
+  requests: {
+    queryKey: requestsQueryKey,
+    queryFn: getIncomingRequests,
+    staleTime: 30 * 1000,
+  },
 
   partner: {
     queryKey: myPartnersKey,

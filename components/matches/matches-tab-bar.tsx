@@ -3,37 +3,20 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { matchesQueryKey } from '@/hooks/use-matches';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
-import { requestsQueryKey, useRequestCount } from '@/hooks/use-requests';
+import { useRequestCount } from '@/hooks/use-requests';
 
-import { getMatches } from '@/lib/actions/matches';
-import { getIncomingRequests } from '@/lib/actions/partner-requests';
 import { cn } from '@/lib/utils';
 
+import { routeQueries } from '@/routes/route-queries';
+
 const TABS = [
-  {
-    href: '/matches/discover',
-    label: 'Discover',
-    prefetch: {
-      queryKey: matchesQueryKey,
-      queryFn: getMatches,
-      staleTime: 5 * 60 * 1000,
-    },
-  },
-  {
-    href: '/matches/requests',
-    label: 'Requests',
-    prefetch: {
-      queryKey: requestsQueryKey,
-      queryFn: getIncomingRequests,
-      staleTime: 30 * 1000,
-    },
-  },
-];
+  { href: '/matches/discover', label: 'Discover', routeId: 'discover' },
+  { href: '/matches/requests', label: 'Requests', routeId: 'requests' },
+] as const;
 
 const prefetchConfigs = Object.fromEntries(
-  TABS.map(({ href, prefetch }) => [href, prefetch]),
+  TABS.map(({ href, routeId }) => [href, routeQueries[routeId]]),
 );
 
 export function MatchesTabBar() {

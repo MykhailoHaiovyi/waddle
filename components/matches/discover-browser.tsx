@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 
 import { MatchCard } from '@/components/matches/match-card';
+import { MatchCardSkeleton } from '@/components/matches/match-card-skeleton';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
 
@@ -23,11 +24,25 @@ import { usePresenceStore } from '@/store/presence-store';
 
 type DiscoverBrowserProps = {
   matches: Match[];
+  totalCount: number;
+  filters: MatchFilters;
+  onFiltersChange: (filters: MatchFilters) => void;
+  onLoadMore: () => void;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  isContentLoading: boolean;
 };
 
-const PAGE_SIZE = 5;
-
-export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
+export function DiscoverBrowser({
+  matches,
+  totalCount,
+  filters,
+  onFiltersChange,
+  onLoadMore,
+  hasNextPage,
+  isFetchingNextPage,
+  isContentLoading,
+}: DiscoverBrowserProps) {
   const { data: session } = useSession();
   const { joinRoom, leaveRoom } = usePresenceStore();
 
@@ -39,39 +54,14 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
   }, [session?.user?.id, joinRoom, leaveRoom]);
 
   const invalidate = useInvalidate();
-  const [filters, setFilters] = useState<MatchFilters>({
-    experience: 'ALL',
-    timezone: 'ALL',
-    goal: 'ALL',
-  });
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const filtered = useMemo(() => {
-    return matches.filter((m) => {
-      if (skippedIds.has(m.id)) return false;
-      if (filters.experience !== 'ALL' && m.experience !== filters.experience)
-        return false;
-      if (filters.timezone !== 'ALL' && m.timezone !== filters.timezone)
-        return false;
-      if (
-        filters.goal !== 'ALL' &&
-        !m.goals.some((g) => g.goal === filters.goal)
-      )
-        return false;
-      return true;
-    });
-  }, [matches, filters, skippedIds]);
-
-  const visible = filtered.slice(0, visibleCount);
-  const remaining = filtered.length - visible.length;
-
-  function handleFiltersChange(next: MatchFilters) {
-    setFilters(next);
-    setVisibleCount(PAGE_SIZE);
-  }
+  const visible = useMemo(
+    () => matches.filter((m) => !skippedIds.has(m.id)),
+    [matches, skippedIds],
+  );
 
   function handleSkip(id: string) {
     setSkippedIds((prev) => new Set(prev).add(id));
@@ -116,49 +106,56 @@ export function DiscoverBrowser({ matches }: DiscoverBrowserProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <MatchFiltersBar
-        filters={filters}
-        onFiltersChange={handleFiltersChange}
-      />
+      <MatchFiltersBar filters={filters} onFiltersChange={onFiltersChange} />
 
-      {visible.length === 0 ? (
-        <p className="py-12 text-center text-text-dim">
-          No matches found. Try adjusting your filters.
-        </p>
-      ) : (
+      {isContentLoading ? (
         <div className="flex flex-col gap-3">
-          {visible.map((match) => (
-            <MatchCard
-              key={match.id}
-              match={match}
-              onConnect={handleConnect}
-              onSkip={handleSkip}
-              isConnecting={isPending && connectingId === match.id}
-              onSimulateRequest={
-                process.env.NODE_ENV === 'development'
-                  ? handleSimulateRequest
-                  : undefined
-              }
-            />
+          {Array.from({ length: 5 }, (_, i) => (
+            <MatchCardSkeleton key={i} />
           ))}
         </div>
-      )}
+      ) : (
+        <>
+          {visible.length === 0 ? (
+            <p className="py-12 text-center text-text-dim">
+              No matches found. Try adjusting your filters.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {visible.map((match) => (
+                <MatchCard
+                  key={match.id}
+                  match={match}
+                  onConnect={handleConnect}
+                  onSkip={handleSkip}
+                  isConnecting={isPending && connectingId === match.id}
+                  onSimulateRequest={
+                    process.env.NODE_ENV === 'development'
+                      ? handleSimulateRequest
+                      : undefined
+                  }
+                />
+              ))}
+            </div>
+          )}
 
-      {remaining > 0 && (
-        <Button
-          variant="outline"
-          className="self-center"
-          onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-        >
-          Load more ({remaining} remaining)
-        </Button>
-      )}
+          {hasNextPage && (
+            <Button
+              variant="outline"
+              className="self-center"
+              onClick={onLoadMore}
+              disabled={isFetchingNextPage}
+            >
+              {isFetchingNextPage ? 'Loading…' : 'Load more'}
+            </Button>
+          )}
 
-      {filtered.length > 0 && (
-        <p className="text-center text-xs text-text-muted">
-          Showing {Math.min(visibleCount, filtered.length)} of {filtered.length}{' '}
-          matches
-        </p>
+          {visible.length > 0 && (
+            <p className="text-center text-xs text-text-muted">
+              Showing {visible.length} of {totalCount} matches
+            </p>
+          )}
+        </>
       )}
     </div>
   );

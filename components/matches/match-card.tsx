@@ -1,6 +1,6 @@
 'use client';
 
-import { UserPlus, X } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 
 import { AchievementsButton } from '@/components/achievements/achievements-button';
 import { OnlineDot } from '@/components/shared/online-dot';
@@ -21,7 +21,6 @@ import { usePresenceStore } from '@/store/presence-store';
 type MatchCardProps = {
   match: Match;
   onConnect: (id: string, score: number) => void;
-  onSkip: (id: string) => void;
   onSimulateRequest?: (id: string) => void;
   isConnecting: boolean;
 };
@@ -37,7 +36,6 @@ function connectLabel(status: string | null) {
 export function MatchCard({
   match,
   onConnect,
-  onSkip,
   onSimulateRequest,
   isConnecting,
 }: MatchCardProps) {
@@ -131,15 +129,6 @@ export function MatchCard({
                 Test: request from them
               </Button>
             )}
-
-            <Button
-              variant="ghost"
-              className="hidden"
-              onClick={() => onSkip(match.id)}
-            >
-              <X className="mr-1 h-4 w-4" />
-              Skip
-            </Button>
 
             <Button
               disabled={connectDisabled}

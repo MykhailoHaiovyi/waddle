@@ -15,3 +15,5 @@ export const matchFiltersSchema = z.object({
 });
 
 export type MatchFilters = z.infer<typeof matchFiltersSchema>;
+
+export const DEFAULT_FILTERS: MatchFilters = matchFiltersSchema.parse({});

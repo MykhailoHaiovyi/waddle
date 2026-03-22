@@ -46,28 +46,23 @@ export async function recalculateScoresForUser(userId: string) {
         experience: c.experience,
       };
 
+      const fwd = computeMatchScore(viewerInput, candidateInput);
+      const rev = computeMatchScore(candidateInput, viewerInput);
+
       await tx.matchScore.upsert({
         where: {
           viewerId_candidateId: { viewerId: userId, candidateId: c.id },
         },
-        create: {
-          viewerId: userId,
-          candidateId: c.id,
-          score: computeMatchScore(viewerInput, candidateInput),
-        },
-        update: { score: computeMatchScore(viewerInput, candidateInput) },
+        create: { viewerId: userId, candidateId: c.id, score: fwd },
+        update: { score: fwd },
       });
 
       await tx.matchScore.upsert({
         where: {
           viewerId_candidateId: { viewerId: c.id, candidateId: userId },
         },
-        create: {
-          viewerId: c.id,
-          candidateId: userId,
-          score: computeMatchScore(candidateInput, viewerInput),
-        },
-        update: { score: computeMatchScore(candidateInput, viewerInput) },
+        create: { viewerId: c.id, candidateId: userId, score: rev },
+        update: { score: rev },
       });
     }
 

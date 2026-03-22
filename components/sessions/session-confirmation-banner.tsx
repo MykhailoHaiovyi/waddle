@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { Check, Clock, X } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { useInvalidate } from '@/hooks/use-invalidate';
 import { usePendingConfirmations } from '@/hooks/use-sessions';
@@ -28,15 +29,23 @@ export function SessionConfirmationBanner() {
 
   const handleConfirm = async (id: string) => {
     setLoadingId(id);
-    await confirmSession(id);
+    const result = await confirmSession(id);
     setLoadingId(null);
+    if ('error' in result) {
+      toast.error(result.error);
+      return;
+    }
     await invalidateAll();
   };
 
   const handleReject = async (id: string) => {
     setLoadingId(id);
-    await rejectSession(id);
+    const result = await rejectSession(id);
     setLoadingId(null);
+    if ('error' in result) {
+      toast.error(result.error);
+      return;
+    }
     await invalidateAll();
   };
 

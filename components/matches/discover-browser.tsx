@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
@@ -54,18 +54,8 @@ export function DiscoverBrowser({
   }, [session?.user?.id, joinRoom, leaveRoom]);
 
   const invalidate = useInvalidate();
-  const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-
-  const visible = useMemo(
-    () => matches.filter((m) => !skippedIds.has(m.id)),
-    [matches, skippedIds],
-  );
-
-  function handleSkip(id: string) {
-    setSkippedIds((prev) => new Set(prev).add(id));
-  }
 
   function handleSimulateRequest(senderId: string) {
     startTransition(async () => {
@@ -116,18 +106,17 @@ export function DiscoverBrowser({
         </div>
       ) : (
         <>
-          {visible.length === 0 ? (
+          {matches.length === 0 ? (
             <p className="py-12 text-center text-text-dim">
               No matches found. Try adjusting your filters.
             </p>
           ) : (
             <div className="flex flex-col gap-3">
-              {visible.map((match) => (
+              {matches.map((match) => (
                 <MatchCard
                   key={match.id}
                   match={match}
                   onConnect={handleConnect}
-                  onSkip={handleSkip}
                   isConnecting={isPending && connectingId === match.id}
                   onSimulateRequest={
                     process.env.NODE_ENV === 'development'
@@ -150,9 +139,9 @@ export function DiscoverBrowser({
             </Button>
           )}
 
-          {visible.length > 0 && (
+          {matches.length > 0 && (
             <p className="text-center text-xs text-text-muted">
-              Showing {visible.length} of {totalCount} matches
+              Showing {matches.length} of {totalCount} matches
             </p>
           )}
         </>

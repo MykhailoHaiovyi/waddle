@@ -6,6 +6,7 @@ import {
 
 import { getMatches } from '@/lib/actions/matches';
 import type { MatchFilters } from '@/lib/validations/filters';
+import { DEFAULT_FILTERS } from '@/lib/validations/filters';
 
 import type { PrefetchConfig } from './use-nav-prefetch';
 
@@ -14,12 +15,6 @@ export const suggestedMatchesKey = ['matches', 'suggested'] as const;
 
 const PAGE_SIZE = 5;
 const STALE_TIME = 5 * 60 * 1000;
-
-const DEFAULT_FILTERS: MatchFilters = {
-  experience: 'ALL',
-  timezone: 'ALL',
-  goal: 'ALL',
-};
 
 export const matchesPrefetchConfig: PrefetchConfig = {
   type: 'infiniteQuery',

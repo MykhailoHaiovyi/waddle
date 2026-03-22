@@ -5,14 +5,9 @@ import { useState } from 'react';
 import { useMatches } from '@/hooks/use-matches';
 
 import type { MatchFilters } from '@/lib/validations/filters';
+import { DEFAULT_FILTERS } from '@/lib/validations/filters';
 
 import { DiscoverBrowser } from './discover-browser';
-
-const DEFAULT_FILTERS: MatchFilters = {
-  experience: 'ALL',
-  timezone: 'ALL',
-  goal: 'ALL',
-};
 
 export function DiscoverPageClient() {
   const [filters, setFilters] = useState<MatchFilters>(DEFAULT_FILTERS);

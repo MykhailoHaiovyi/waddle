@@ -5,14 +5,9 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activePartnershipFilter } from '@/lib/partnerships';
 import type { MatchFilters } from '@/lib/validations/filters';
+import { DEFAULT_FILTERS } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';
-
-const DEFAULT_FILTERS: MatchFilters = {
-  experience: 'ALL',
-  timezone: 'ALL',
-  goal: 'ALL',
-};
 
 /** Fetch matches for an already-authenticated user — no auth() call. */
 export async function getMatchesForUser(

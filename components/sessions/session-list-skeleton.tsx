@@ -5,10 +5,6 @@ import { cn } from '@/lib/utils';
 export function SessionListSkeleton() {
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-4 w-14" />
-      </div>
       <div className="rounded-lg border border-border bg-surface">
         {Array.from({ length: 5 }).map((_, i) => (
           <div

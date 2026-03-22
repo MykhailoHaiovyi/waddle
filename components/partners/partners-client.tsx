@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
+import { matchesPrefetchConfig } from '@/hooks/use-matches';
 import { useMyPartners } from '@/hooks/use-my-partners';
+import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 
 import { usePresenceStore } from '@/store/presence-store';
 
@@ -26,6 +28,7 @@ export function PartnersClient() {
   }, [session?.user?.id, joinRoom, leaveRoom]);
 
   const { data, isLoading } = useMyPartners();
+  const getPrefetchProps = useNavPrefetch({ discover: matchesPrefetchConfig });
 
   if (isLoading) return <PartnersSkeleton />;
 
@@ -47,8 +50,9 @@ export function PartnersClient() {
         </div>
         {emptySlots > 0 && (
           <Link
-            href="/matches"
+            href="/matches/discover"
             className="rounded-lg border border-border px-3 py-1.5 text-sm text-text-dim transition-colors hover:border-teal hover:text-teal"
+            {...getPrefetchProps('discover')}
           >
             <Search className="mr-1.5 inline h-3.5 w-3.5" />
             Find more

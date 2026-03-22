@@ -181,8 +181,6 @@ export async function getSessions(
 
   const userId = session.user.id;
 
-  await autoConfirmOverdueSessions(userId);
-
   const where = {
     partnership: { OR: [{ user1Id: userId }, { user2Id: userId }] },
     ...(status ? { status } : {}),

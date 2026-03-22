@@ -11,10 +11,13 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 
 import { useActivePartners } from '@/hooks/use-active-partners';
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
+import { matchesPrefetchConfig } from '@/hooks/use-matches';
+import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
 import { recentSessionsKey, sessionsQueryKey } from '@/hooks/use-sessions';
 
 import { logSession } from '@/lib/actions/sessions';
@@ -25,13 +28,13 @@ import { sessionSchema } from '@/lib/validations/session';
 import type { LogSessionResult } from '@/types/sessions';
 
 import { DurationSelect } from './duration-select';
-import { LogSessionFormSkeleton } from './log-session-form-skeleton';
 import { SessionTypeChips } from './session-type-chips';
 import { StarRating } from './star-rating';
 
 export function LogSessionForm() {
   const queryClient = useQueryClient();
   const { data: partners = [], isLoading } = useActivePartners();
+  const getPrefetchProps = useNavPrefetch({ discover: matchesPrefetchConfig });
   const [message, setMessage] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -66,8 +69,6 @@ export function LogSessionForm() {
       setValue('partnershipId', partners[0].partnershipId);
     }
   }, [partners, partnershipId, setValue]);
-
-  if (isLoading) return <LogSessionFormSkeleton />;
 
   const onSubmit = async (data: SessionData) => {
     setMessage(null);
@@ -130,10 +131,19 @@ export function LogSessionForm() {
             {errors.partnershipId.message}
           </p>
         )}
-        {partners.length === 0 ? (
+        {isLoading ? (
+          <div className="flex flex-wrap gap-2">
+            <Skeleton className="h-13 w-32 rounded-lg" />
+            <Skeleton className="h-13 w-32 rounded-lg" />
+          </div>
+        ) : partners.length === 0 ? (
           <p className="text-sm text-text-muted">
             No active partners yet.{' '}
-            <Link href="/matches" className="text-teal hover:underline">
+            <Link
+              href="/matches/discover"
+              className="text-teal hover:underline"
+              {...getPrefetchProps('discover')}
+            >
               Find a partner
             </Link>
           </p>
@@ -146,15 +156,16 @@ export function LogSessionForm() {
                 {partners.map((p) => {
                   const selected = field.value === p.partnershipId;
                   return (
-                    <button
+                    <Button
                       key={p.partnershipId}
                       type="button"
+                      variant="outline"
                       onClick={() => field.onChange(p.partnershipId)}
                       className={cn(
-                        'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-colors',
+                        'h-auto rounded-lg px-3 py-2',
                         selected
-                          ? 'border-teal bg-teal-bg text-teal'
-                          : 'border-border bg-surface2 text-text-dim hover:border-border-hv',
+                          ? 'border-teal bg-teal-bg text-teal hover:bg-teal-bg hover:text-teal'
+                          : 'border-border bg-surface2 text-text-dim hover:border-border-hv hover:bg-surface2 hover:text-text-dim',
                       )}
                     >
                       {p.partnerAvatar ? (
@@ -173,7 +184,7 @@ export function LogSessionForm() {
                       <span className="text-sm font-medium">
                         {p.partnerName}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

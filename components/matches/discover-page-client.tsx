@@ -1,34 +1,38 @@
 'use client';
 
-import { MatchCardSkeleton } from '@/components/matches/match-card-skeleton';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useState } from 'react';
 
 import { useMatches } from '@/hooks/use-matches';
 
+import type { MatchFilters } from '@/lib/validations/filters';
+import { DEFAULT_FILTERS } from '@/lib/validations/filters';
+
 import { DiscoverBrowser } from './discover-browser';
 
-function DiscoverSkeleton() {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-2">
-        <Skeleton className="h-9 w-45 rounded-md" />
-        <Skeleton className="h-9 w-65 rounded-md" />
-        <Skeleton className="h-9 w-50 rounded-md" />
-      </div>
-      <div className="flex flex-col gap-3">
-        {Array.from({ length: 5 }, (_, i) => (
-          <MatchCardSkeleton key={i} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function DiscoverPageClient() {
-  const { data: matches, isLoading } = useMatches();
+  const [filters, setFilters] = useState<MatchFilters>(DEFAULT_FILTERS);
+  const {
+    data,
+    isFetching,
+    isPlaceholderData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useMatches(filters);
 
-  if (isLoading) return <DiscoverSkeleton />;
-  if (!matches) return null;
+  const matches = data?.pages.flatMap((p) => p.matches) ?? [];
+  const totalCount = data?.pages.at(-1)?.totalCount ?? 0;
 
-  return <DiscoverBrowser matches={matches} />;
+  return (
+    <DiscoverBrowser
+      matches={matches}
+      totalCount={totalCount}
+      filters={filters}
+      onFiltersChange={setFilters}
+      onLoadMore={fetchNextPage}
+      hasNextPage={hasNextPage ?? false}
+      isFetchingNextPage={isFetchingNextPage}
+      isContentLoading={!data || (isPlaceholderData && isFetching)}
+    />
+  );
 }

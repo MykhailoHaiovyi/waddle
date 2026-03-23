@@ -17,13 +17,6 @@ const syne = Syne({
 export const metadata: Metadata = {
   title: "PairWaddle",
   description: "Find your accountability partner",
-  icons: {
-    icon: [
-      { url: "/icon.png", type: "image/png", sizes: "32x32" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: "/apple-icon.png",
-  },
   other: {
     "theme-color": "#0c0c0c",
   },

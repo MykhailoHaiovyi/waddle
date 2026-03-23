@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { act } from 'react';
+
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
@@ -58,6 +59,7 @@ vi.mock('@/lib/actions/profile', () => ({
 // ─── Import after mocks ───────────────────────────────────────────────────────
 
 import { ProfileForm } from '@/components/profile/profile-form';
+
 import type { ProfileUser } from '@/types';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -186,9 +188,7 @@ describe('ProfileForm — save button state', () => {
     const nameInput = screen.getByRole('textbox', { name: /display name/i });
     await userEvent.clear(nameInput);
     await userEvent.type(nameInput, 'Alicia');
-    expect(
-      screen.getByRole('button', { name: /save changes/i }),
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: /save changes/i })).toBeEnabled();
   });
 
   it('save button is disabled when name is cleared (invalid)', async () => {
@@ -235,8 +235,6 @@ describe('ProfileForm — submit', () => {
     await userEvent.click(
       screen.getByRole('button', { name: /save changes/i }),
     );
-    expect(
-      await screen.findByText('Something went wrong'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
   });
 });

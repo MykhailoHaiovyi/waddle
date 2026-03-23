@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
+
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EndPartnershipDialog } from '@/components/partners/end-partnership-dialog';
@@ -58,7 +59,9 @@ describe('EndPartnershipDialog — open', () => {
 
   it('shows "End in 5s" on confirm button initially', () => {
     renderDialog({ open: true });
-    expect(screen.getByRole('button', { name: /end in 5s/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /end in 5s/i }),
+    ).toBeInTheDocument();
   });
 
   it('confirm button is disabled during countdown', () => {

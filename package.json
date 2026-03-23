@@ -17,6 +17,12 @@
     "db:setup": "dotenv -e .env.local -- prisma db execute --file supabase/setup.sql --schema prisma/schema.prisma",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:debug": "playwright test --debug",
+    "e2e:db:up": "docker compose -f docker-compose.e2e.yml up -d --wait",
+    "e2e:db:down": "docker compose -f docker-compose.e2e.yml down",
+    "e2e:local": "pnpm e2e:db:up && dotenv -e .env.test -- prisma migrate deploy && dotenv -e .env.test -- prisma db seed && pnpm e2e; pnpm e2e:db:down",
     "prepare": "husky install"
   },
   "dependencies": {
@@ -69,6 +75,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.4",
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

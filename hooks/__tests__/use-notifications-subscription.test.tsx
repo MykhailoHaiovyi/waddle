@@ -1,17 +1,21 @@
+import type { ReactNode } from 'react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ─── Hoisted spy functions ────────────────────────────────────────────────────
 // vi.hoisted() runs before vi.mock() factories, so these refs are safe to use inside them.
 
-const { mockSubscribeRealtime, mockUnsubscribeRealtime, mockSetOptimisticAllRead } =
-  vi.hoisted(() => ({
-    mockSubscribeRealtime: vi.fn().mockResolvedValue(undefined),
-    mockUnsubscribeRealtime: vi.fn(),
-    mockSetOptimisticAllRead: vi.fn(),
-  }));
+const {
+  mockSubscribeRealtime,
+  mockUnsubscribeRealtime,
+  mockSetOptimisticAllRead,
+} = vi.hoisted(() => ({
+  mockSubscribeRealtime: vi.fn().mockResolvedValue(undefined),
+  mockUnsubscribeRealtime: vi.fn(),
+  mockSetOptimisticAllRead: vi.fn(),
+}));
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -38,7 +42,9 @@ vi.mock('@/store/notification-store', () => {
   };
 });
 
-vi.mock('@/lib/invalidation-batcher', () => ({ scheduleInvalidation: vi.fn() }));
+vi.mock('@/lib/invalidation-batcher', () => ({
+  scheduleInvalidation: vi.fn(),
+}));
 vi.mock('@/lib/notification-query-map', () => ({ NOTIFICATION_QUERY_MAP: {} }));
 vi.mock('@/hooks/use-notifications', () => ({
   notificationsQueryKey: ['notifications'],
@@ -135,7 +141,9 @@ describe('useNotificationsSubscription — bfcache events', () => {
   it('calls subscribeRealtime on pageshow when persisted=true (bfcache restore)', () => {
     renderSubscription();
     vi.clearAllMocks();
-    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true }),
+    );
     expect(mockSubscribeRealtime).toHaveBeenCalledWith(
       'user-1',
       'supabase-token',

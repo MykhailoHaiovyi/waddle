@@ -23,8 +23,9 @@ vi.mock('@/components/onboarding/steps/timezone-step', () => ({
 
 // ─── Import after mocks ───────────────────────────────────────────────────────
 
-import { completeOnboarding } from '@/lib/actions/onboarding';
 import { OnboardingWizard } from '@/components/onboarding/onboarding-wizard';
+
+import { completeOnboarding } from '@/lib/actions/onboarding';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -110,9 +111,7 @@ describe('OnboardingWizard — step navigation', () => {
   it('shows Back button from step 2 onward', async () => {
     render(<OnboardingWizard />);
     await advanceToStep(1);
-    expect(
-      screen.getByRole('button', { name: /back/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /back/i })).toBeInTheDocument();
   });
 
   it('goes back to step 1 when Back is clicked on step 2', async () => {

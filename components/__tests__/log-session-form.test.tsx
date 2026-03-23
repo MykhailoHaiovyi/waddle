@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
@@ -17,13 +18,9 @@ vi.mock('next/image', () => ({
 }));
 
 vi.mock('next/link', () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: { href: string; children: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
@@ -34,7 +31,9 @@ vi.mock('@/hooks/use-nav-prefetch', () => ({
 
 // These hooks are imported only for their exported query key constants.
 // Mocking them avoids loading the action chain which pulls in next-auth.
-vi.mock('@/hooks/use-dashboard', () => ({ dashboardStatsKey: ['dashboard-stats'] }));
+vi.mock('@/hooks/use-dashboard', () => ({
+  dashboardStatsKey: ['dashboard-stats'],
+}));
 vi.mock('@/hooks/use-matches', () => ({
   matchesPrefetchConfig: {},
   suggestedMatchesKey: ['suggested-matches'],
@@ -193,9 +192,7 @@ describe('LogSessionForm — submit', () => {
       screen.getByRole('button', { name: /submit session/i }),
     );
 
-    expect(
-      await screen.findByText(/Session submitted!/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Session submitted!/i)).toBeInTheDocument();
   });
 
   it('shows error message when action returns an error', async () => {

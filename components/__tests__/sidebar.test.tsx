@@ -139,16 +139,24 @@ describe('Sidebar — user section', () => {
   });
 
   it('shows initials when image is null', () => {
-    renderSidebar('/dashboard', {}, { name: 'Alice Bob', email: null, image: null });
+    renderSidebar(
+      '/dashboard',
+      {},
+      { name: 'Alice Bob', email: null, image: null },
+    );
     expect(screen.getByText('AB')).toBeInTheDocument();
   });
 
   it('renders avatar img when image is provided', () => {
-    renderSidebar('/dashboard', {}, {
-      name: 'Alice',
-      email: null,
-      image: 'https://example.com/avatar.jpg',
-    });
+    renderSidebar(
+      '/dashboard',
+      {},
+      {
+        name: 'Alice',
+        email: null,
+        image: 'https://example.com/avatar.jpg',
+      },
+    );
     expect(screen.getByRole('img', { name: 'Alice' })).toBeInTheDocument();
   });
 });

@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { initials } from '@/lib/utils';
-
 // formatRelativeTime depends on the current time via Luxon's toRelative(),
 // so we test structural correctness rather than exact strings.
-import { formatRelativeTime } from '@/lib/utils';
+import { formatRelativeTime, initials } from '@/lib/utils';
 
 describe('initials', () => {
   it('returns first letter of a single name', () => {

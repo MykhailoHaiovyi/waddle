@@ -104,7 +104,6 @@ async function autoConfirmOverdueSessions(userId: string): Promise<void> {
               logger.longestStreak,
               loggerGamification.newStreak,
             ),
-            lastActiveAt: now,
           },
         });
 
@@ -118,7 +117,6 @@ async function autoConfirmOverdueSessions(userId: string): Promise<void> {
               partner.longestStreak,
               partnerGamification.newStreak,
             ),
-            lastActiveAt: now,
           },
         });
       });

@@ -10,7 +10,7 @@ test.describe('notifications', () => {
   test('no bell badge when there are no notifications', async ({ loginAs }) => {
     const { page } = await loginAs('alice@test.local');
     await page.goto('/dashboard');
-    await expect(page.getByTestId('notification-badge')).toHaveCount(0);
+    await expect(page.getByTestId('notification-badge-desktop')).not.toBeVisible();
   });
 
   test('bell badge appears after receiving a notification', async ({ loginAs }) => {
@@ -20,7 +20,7 @@ test.describe('notifications', () => {
     await page.request.get('/api/dev/notify?type=SESSION_LOGGED');
     await page.reload();
 
-    await expect(page.getByTestId('notification-badge').last()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('notification-badge-desktop')).toBeVisible({ timeout: 10000 });
   });
 
   test('clicking bell opens notification panel with message', async ({ loginAs }) => {

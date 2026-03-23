@@ -37,7 +37,7 @@ export default defineConfig({
       AUTH_GITHUB_ID: process.env.AUTH_GITHUB_ID ?? 'placeholder',
       AUTH_GITHUB_SECRET: process.env.AUTH_GITHUB_SECRET ?? 'placeholder',
     },
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },
 });

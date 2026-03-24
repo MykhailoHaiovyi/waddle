@@ -54,6 +54,9 @@ jobs:
       - name: Apply DB migrations
         run: pnpm exec prisma migrate deploy
 
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+
       - name: Seed DB
         run: pnpm exec dotenv -e .env.test -- prisma db seed
 

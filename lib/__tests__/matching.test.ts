@@ -203,13 +203,31 @@ describe('computeMatchScore', () => {
 
     const score = computeMatchScore(viewer, candidate);
 
-    // skills: 2/4 → 25
+    // skills: min(4,2)=2, 2/2 → 50
     // goals: 1/2 → 12.5
     // tz: ~2h diff → ~12-13
     // exp: MID vs SENIOR (adjacent) → 5
-    // total ≈ 55
-    expect(score).toBeGreaterThanOrEqual(50);
-    expect(score).toBeLessThanOrEqual(60);
+    // total ≈ 80
+    expect(score).toBeGreaterThanOrEqual(75);
+    expect(score).toBeLessThanOrEqual(85);
+  });
+
+  it('does not penalize viewer with a large skill set when candidate covers all their own skills', () => {
+    const viewerSkills = Array.from({ length: 20 }, (_, i) => skill(`s${i}`));
+    const candidateSkills = viewerSkills.slice(0, 5);
+    const viewer = makeUser({ skills: viewerSkills });
+    const candidate = makeUser({ skills: candidateSkills });
+    // min=5, 5/5 → 50 + tz 15 + exp 10 = 75
+    expect(computeMatchScore(viewer, candidate)).toBe(75);
+  });
+
+  it('uses smaller set as denominator for partial overlap', () => {
+    const viewerSkills = Array.from({ length: 10 }, (_, i) => skill(`v${i}`));
+    const candidateSkills = [skill('c0'), skill('c1'), skill('c2'), skill('c3'), skill('c4')];
+    const viewer = makeUser({ skills: [...viewerSkills, skill('c0'), skill('c1')] });
+    const candidate = makeUser({ skills: candidateSkills });
+    // min=5, 2/5 → 20 + tz 15 + exp 10 = 45
+    expect(computeMatchScore(viewer, candidate)).toBe(45);
   });
 
   it('score is always an integer', () => {

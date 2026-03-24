@@ -82,7 +82,10 @@ export async function getMatchesForUser(
       orderBy: { score: 'desc' },
       take: limit,
       skip: offset,
-      include: { user1: { include: includeUser }, user2: { include: includeUser } },
+      include: {
+        user1: { include: includeUser },
+        user2: { include: includeUser },
+      },
     }),
     db.matchScore.count({ where }),
   ]);

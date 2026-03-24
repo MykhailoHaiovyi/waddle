@@ -2,8 +2,8 @@ import type { ExperienceLevel, UserGoal, UserSkill } from '@prisma/client';
 import { DateTime } from 'luxon';
 
 type UserForMatching = {
-  skills: UserSkill[];
-  goals: UserGoal[];
+  skills: Pick<UserSkill, 'skillId'>[];
+  goals: Pick<UserGoal, 'goal'>[];
   timezone: string;
   experience: ExperienceLevel;
 };

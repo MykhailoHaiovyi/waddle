@@ -1,5 +1,3 @@
-'use server';
-
 import { db } from '@/lib/db';
 import { computeMatchScore } from '@/lib/matching';
 
@@ -11,10 +9,21 @@ export async function enqueueMatchScoreJob(userId: string) {
   });
 }
 
+const userMatchSelect = {
+  id: true,
+  timezone: true,
+  experience: true,
+  onboardingCompleted: true,
+  isLooking: true,
+  lastActiveAt: true,
+  skills: { select: { skillId: true } },
+  goals: { select: { goal: true } },
+} as const;
+
 export async function recalculateScoresForUser(userId: string) {
   const user = await db.user.findUnique({
     where: { id: userId },
-    include: { skills: true, goals: true },
+    select: userMatchSelect,
   });
   if (!user || !user.onboardingCompleted) return;
 
@@ -27,7 +36,7 @@ export async function recalculateScoresForUser(userId: string) {
       id: { not: userId },
       OR: [{ lastActiveAt: { gte: thirtyDaysAgo } }, { lastActiveAt: null }],
     },
-    include: { skills: true, goals: true },
+    select: userMatchSelect,
   });
 
   const viewerInput = {
@@ -37,27 +46,27 @@ export async function recalculateScoresForUser(userId: string) {
     experience: user.experience,
   };
 
-  await db.$transaction(async (tx) => {
-    for (const c of candidates) {
-      const candidateInput = {
-        skills: c.skills,
-        goals: c.goals,
-        timezone: c.timezone ?? 'UTC',
-        experience: c.experience,
-      };
+  const ops = candidates.map((c) => {
+    const candidateInput = {
+      skills: c.skills,
+      goals: c.goals,
+      timezone: c.timezone ?? 'UTC',
+      experience: c.experience,
+    };
 
-      const fwd = computeMatchScore(viewerInput, candidateInput);
-      const rev = computeMatchScore(candidateInput, viewerInput);
-      const score = Math.min(fwd, rev);
+    const fwd = computeMatchScore(viewerInput, candidateInput);
+    const rev = computeMatchScore(candidateInput, viewerInput);
+    const score = Math.min(fwd, rev);
 
-      const [u1, u2] = [userId, c.id].sort();
-      await tx.matchScore.upsert({
-        where: { user1Id_user2Id: { user1Id: u1, user2Id: u2 } },
-        create: { user1Id: u1, user2Id: u2, score },
-        update: { score },
-      });
-    }
-
-    await tx.matchScoreJob.delete({ where: { userId } });
+    const [u1, u2] = [userId, c.id].sort();
+    return db.matchScore.upsert({
+      where: { user1Id_user2Id: { user1Id: u1, user2Id: u2 } },
+      create: { user1Id: u1, user2Id: u2, score },
+      update: { score },
+    });
   });
+
+  await db.$transaction(ops);
+
+  await db.matchScoreJob.deleteMany({ where: { userId } });
 }

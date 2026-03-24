@@ -1,6 +1,6 @@
 'use server';
 
-import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
+import { recalculateScoresForUser } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import type { OnboardingData } from '@/lib/validations/onboarding';
@@ -22,40 +22,39 @@ export async function completeOnboarding(data: OnboardingData) {
   const { skills, goals, experience, timezone, contactInfo } = parsed.data;
 
   await db.$transaction(async (tx) => {
-    // Upsert skills and link to user
-    for (const skillName of skills) {
-      const skill = await tx.skill.upsert({
-        where: { name: skillName },
-        create: { name: skillName },
-        update: {},
-      });
-
-      await tx.userSkill.upsert({
-        where: {
-          userId_skillId: { userId: session.user.id, skillId: skill.id },
-        },
-        create: { userId: session.user.id, skillId: skill.id },
-        update: {},
-      });
-    }
-
-    // Upsert goals
-    for (const goal of goals) {
-      await tx.userGoal.upsert({
-        where: { userId_goal: { userId: session.user.id, goal } },
-        create: { userId: session.user.id, goal },
-        update: {},
-      });
-    }
-
-    // Update user fields and mark onboarding complete
-    await tx.user.update({
-      where: { id: session.user.id },
-      data: { experience, timezone, contactInfo, onboardingCompleted: true },
-    });
+    await Promise.all([
+      // Upsert skills and link to user
+      ...skills.map(async (skillName) => {
+        const skill = await tx.skill.upsert({
+          where: { name: skillName },
+          create: { name: skillName },
+          update: {},
+        });
+        await tx.userSkill.upsert({
+          where: {
+            userId_skillId: { userId: session.user.id, skillId: skill.id },
+          },
+          create: { userId: session.user.id, skillId: skill.id },
+          update: {},
+        });
+      }),
+      // Upsert goals
+      ...goals.map((goal) =>
+        tx.userGoal.upsert({
+          where: { userId_goal: { userId: session.user.id, goal } },
+          create: { userId: session.user.id, goal },
+          update: {},
+        }),
+      ),
+      // Update user fields and mark onboarding complete
+      tx.user.update({
+        where: { id: session.user.id },
+        data: { experience, timezone, contactInfo, onboardingCompleted: true },
+      }),
+    ]);
   });
 
-  await enqueueMatchScoreJob(session.user.id);
+  await recalculateScoresForUser(session.user.id);
 
   return { success: true };
 }

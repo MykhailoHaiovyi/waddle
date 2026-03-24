@@ -62,7 +62,10 @@ export function Topbar() {
         >
           <Bell className="w-4 h-4 text-[#e4e4e8]" />
           {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-coral border-2 border-[#0c0c0c]" />
+            <span
+              data-testid="notification-badge-mobile"
+              className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-coral border-2 border-[#0c0c0c]"
+            />
           )}
         </Button>
 
@@ -76,7 +79,10 @@ export function Topbar() {
             >
               <Bell className="w-4 h-4 text-[#e4e4e8]" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-coral border-2 border-[#0c0c0c]" />
+                <span
+                  data-testid="notification-badge-desktop"
+                  className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-coral border-2 border-[#0c0c0c]"
+                />
               )}
             </Button>
           </PopoverTrigger>

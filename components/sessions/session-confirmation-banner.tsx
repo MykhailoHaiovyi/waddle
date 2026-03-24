@@ -54,6 +54,7 @@ export function SessionConfirmationBanner() {
       {pending.map((item) => (
         <div
           key={item.id}
+          data-testid="confirmation-banner"
           className="flex flex-col gap-2 rounded-lg border border-warning/30 bg-warning/5 p-3"
         >
           <div className="flex items-start gap-2">

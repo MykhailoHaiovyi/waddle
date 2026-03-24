@@ -28,7 +28,7 @@ import {
   EXPERIENCE_LEVELS,
   GOAL_TYPES,
   normalizeTimezone,
-  TECH_SKILLS,
+  TECH_SKILLS_BY_CATEGORY,
   timezones,
   xpToLevel,
 } from '@/lib/constants';
@@ -247,31 +247,42 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
             name="skills"
             control={control}
             render={({ field }) => (
-              <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal [&::-webkit-scrollbar-track]:bg-surface2 [&::-webkit-scrollbar]:w-1.5">
-                {TECH_SKILLS.map((skill) => {
-                  const selected = field.value.includes(skill);
-                  return (
-                    <button
-                      key={skill}
-                      type="button"
-                      onClick={() =>
-                        field.onChange(
-                          selected
-                            ? field.value.filter((s) => s !== skill)
-                            : [...field.value, skill],
-                        )
-                      }
-                      className={cn(
-                        'cursor-pointer rounded-full border px-4 py-2.5 text-sm transition-colors',
-                        selected
-                          ? 'border-teal bg-teal-bg text-teal'
-                          : 'border-border text-text-dim hover:border-border-hv',
-                      )}
-                    >
-                      {skill}
-                    </button>
-                  );
-                })}
+              <div className="flex max-h-72 flex-col gap-4 overflow-y-auto pr-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-teal [&::-webkit-scrollbar-track]:bg-surface2 [&::-webkit-scrollbar]:w-1.5">
+                {Object.entries(TECH_SKILLS_BY_CATEGORY).map(
+                  ([category, categorySkills]) => (
+                    <div key={category}>
+                      <p className="mb-2 text-[0.6875rem] uppercase tracking-wide text-text-muted">
+                        {category}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {categorySkills.map((skill) => {
+                          const selected = field.value.includes(skill);
+                          return (
+                            <button
+                              key={skill}
+                              type="button"
+                              onClick={() =>
+                                field.onChange(
+                                  selected
+                                    ? field.value.filter((s) => s !== skill)
+                                    : [...field.value, skill],
+                                )
+                              }
+                              className={cn(
+                                'cursor-pointer rounded-full border px-4 py-2.5 text-sm transition-colors',
+                                selected
+                                  ? 'border-teal bg-teal-bg text-teal'
+                                  : 'border-border text-text-dim hover:border-border-hv',
+                              )}
+                            >
+                              {skill}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ),
+                )}
               </div>
             )}
           />

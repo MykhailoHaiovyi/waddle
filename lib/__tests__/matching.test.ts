@@ -45,8 +45,15 @@ describe('computeMatchScore', () => {
   });
 
   it('returns 100 for identical users in the same timezone', () => {
+    // 5 shared skills hits the log(6)/log(6)=1 ceiling → full 35 skill pts
     const shared = {
-      skills: [skill('ts'), skill('react')],
+      skills: [
+        skill('ts'),
+        skill('react'),
+        skill('node'),
+        skill('go'),
+        skill('rust'),
+      ],
       goals: [goal('PAIR_PROGRAMMING'), goal('CODE_REVIEWS')],
       timezone: 'Europe/Kyiv',
       experience: 'SENIOR' as const,
@@ -56,20 +63,48 @@ describe('computeMatchScore', () => {
 
   // ── Skill overlap (up to 35 pts) ────────────────────────────
 
-  it('gives 35 points for full skill overlap', () => {
+  it('gives full skill score for 5+ shared skills', () => {
+    const skills5 = [
+      skill('a'),
+      skill('b'),
+      skill('c'),
+      skill('d'),
+      skill('e'),
+    ];
+    const viewer = makeUser({ skills: skills5 });
+    const candidate = makeUser({ skills: [...skills5, skill('f')] });
+    // log(6)/log(6) * 35 = 35, tz 25, exp 15 → 75
+    expect(computeMatchScore(viewer, candidate)).toBe(75);
+  });
+
+  it('gives partial skill score for 2 shared skills', () => {
     const viewer = makeUser({ skills: [skill('ts'), skill('go')] });
     const candidate = makeUser({
       skills: [skill('ts'), skill('go'), skill('rust')],
     });
-    // min(2,3)=2, 2/2 → 35, tz 25, exp 15 → total 75
-    expect(computeMatchScore(viewer, candidate)).toBe(75);
+    // log(3)/log(6) * 35 ≈ 21.5, tz 25, exp 15 → ~61
+    const score = computeMatchScore(viewer, candidate);
+    expect(score).toBeGreaterThanOrEqual(59);
+    expect(score).toBeLessThanOrEqual(63);
   });
 
-  it('gives partial points for half skill overlap', () => {
+  it('gives partial skill score for 1 shared skill', () => {
     const viewer = makeUser({ skills: [skill('ts'), skill('go')] });
     const candidate = makeUser({ skills: [skill('ts'), skill('rust')] });
-    // min(2,2)=2, 1/2 * 35 = 17.5, tz 25, exp 15 → 58
-    expect(computeMatchScore(viewer, candidate)).toBe(58);
+    // log(2)/log(6) * 35 ≈ 13.5, tz 25, exp 15 → ~54
+    const score = computeMatchScore(viewer, candidate);
+    expect(score).toBeGreaterThanOrEqual(52);
+    expect(score).toBeLessThanOrEqual(56);
+  });
+
+  it('rewards more shared skills over fewer regardless of stack size', () => {
+    const viewerSkills = Array.from({ length: 20 }, (_, i) => skill(`s${i}`));
+    const viewer = makeUser({ skills: viewerSkills });
+    const candidate1 = makeUser({ skills: [skill('s0')] }); // 1 shared
+    const candidate2 = makeUser({ skills: [skill('s0'), skill('s1')] }); // 2 shared
+    expect(computeMatchScore(viewer, candidate2)).toBeGreaterThan(
+      computeMatchScore(viewer, candidate1),
+    );
   });
 
   it('gives 0 skill points when no skills overlap', () => {
@@ -202,39 +237,31 @@ describe('computeMatchScore', () => {
 
     const score = computeMatchScore(viewer, candidate);
 
-    // skills: min(4,2)=2, 2/2 → 35
+    // skills: 2 shared → log(3)/log(6) * 35 ≈ 21.5
     // goals: 1/2 → 12.5
     // tz: ~2h diff → ~21
     // exp: MID vs SENIOR (adjacent) → 7
-    // total ≈ 76
-    expect(score).toBeGreaterThanOrEqual(70);
-    expect(score).toBeLessThanOrEqual(80);
+    // total ≈ 62
+    expect(score).toBeGreaterThanOrEqual(57);
+    expect(score).toBeLessThanOrEqual(67);
   });
 
-  it('does not penalize viewer with a large skill set when candidate covers all their own skills', () => {
+  it('gives full skill score for 5+ shared skills regardless of stack size', () => {
     const viewerSkills = Array.from({ length: 20 }, (_, i) => skill(`s${i}`));
-    const candidateSkills = viewerSkills.slice(0, 5);
     const viewer = makeUser({ skills: viewerSkills });
-    const candidate = makeUser({ skills: candidateSkills });
-    // min=5, 5/5 → 35 + tz 25 + exp 15 = 75
+    const candidate = makeUser({ skills: viewerSkills.slice(0, 5) });
+    // 5 shared → log(6)/log(6) * 35 = 35, tz 25, exp 15 → 75
     expect(computeMatchScore(viewer, candidate)).toBe(75);
   });
 
-  it('uses smaller set as denominator for partial overlap', () => {
-    const viewerSkills = Array.from({ length: 10 }, (_, i) => skill(`v${i}`));
-    const candidateSkills = [
-      skill('c0'),
-      skill('c1'),
-      skill('c2'),
-      skill('c3'),
-      skill('c4'),
-    ];
-    const viewer = makeUser({
-      skills: [...viewerSkills, skill('c0'), skill('c1')],
-    });
-    const candidate = makeUser({ skills: candidateSkills });
-    // min=5, 2/5 * 35 = 14, tz 25, exp 15 → 54
-    expect(computeMatchScore(viewer, candidate)).toBe(54);
+  it('gives same skill score for 10 shared as for 5 shared (capped)', () => {
+    const viewerSkills = Array.from({ length: 20 }, (_, i) => skill(`s${i}`));
+    const viewer = makeUser({ skills: viewerSkills });
+    const candidate5 = makeUser({ skills: viewerSkills.slice(0, 5) });
+    const candidate10 = makeUser({ skills: viewerSkills.slice(0, 10) });
+    expect(computeMatchScore(viewer, candidate5)).toBe(
+      computeMatchScore(viewer, candidate10),
+    );
   });
 
   it('score is always an integer', () => {

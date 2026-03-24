@@ -31,13 +31,12 @@ export function computeMatchScore(
 ): number {
   let score = 0;
 
-  // Skill overlap — up to 35 points
-  const minSkillLen = Math.min(viewer.skills.length, candidate.skills.length);
-  if (minSkillLen > 0) {
-    const sharedSkills = viewer.skills.filter((s) =>
-      candidate.skills.some((cs) => cs.skillId === s.skillId),
-    );
-    score += Math.min(sharedSkills.length / minSkillLen, 1) * 35;
+  // Skill overlap — up to 35 points (logarithmic: diminishing returns per shared skill)
+  const sharedSkills = viewer.skills.filter((s) =>
+    candidate.skills.some((cs) => cs.skillId === s.skillId),
+  );
+  if (sharedSkills.length > 0) {
+    score += Math.min(Math.log(sharedSkills.length + 1) / Math.log(6), 1) * 35;
   }
 
   // Goal overlap — up to 25 points

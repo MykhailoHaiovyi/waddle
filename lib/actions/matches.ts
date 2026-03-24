@@ -53,18 +53,27 @@ export async function getMatchesForUser(
     viewer.sentRequests.map((r) => [r.receiverId, r.status]),
   );
 
+  const excludedIds = [viewerId, ...partnerIds];
+  const otherUserFilter = {
+    isLooking: true,
+    onboardingCompleted: true,
+    id: { notIn: excludedIds },
+    ...(filters.experience !== 'ALL' && { experience: filters.experience }),
+    ...(filters.timezone !== 'ALL' && { timezone: filters.timezone }),
+    ...(filters.goal !== 'ALL' && { goals: { some: { goal: filters.goal } } }),
+  };
+
   const where = {
-    viewerId,
-    candidateId: { notIn: [viewerId, ...partnerIds] },
-    candidate: {
-      isLooking: true,
-      onboardingCompleted: true,
-      ...(filters.experience !== 'ALL' && { experience: filters.experience }),
-      ...(filters.timezone !== 'ALL' && { timezone: filters.timezone }),
-      ...(filters.goal !== 'ALL' && {
-        goals: { some: { goal: filters.goal } },
-      }),
-    },
+    OR: [
+      { user1Id: viewerId, user2: otherUserFilter },
+      { user2Id: viewerId, user1: otherUserFilter },
+    ],
+  };
+
+  const includeUser = {
+    skills: { include: { skill: true } },
+    goals: true,
+    badges: { include: { badge: true } },
   };
 
   const [rows, totalCount] = await Promise.all([
@@ -73,26 +82,22 @@ export async function getMatchesForUser(
       orderBy: { score: 'desc' },
       take: limit,
       skip: offset,
-      include: {
-        candidate: {
-          include: {
-            skills: { include: { skill: true } },
-            goals: true,
-            badges: { include: { badge: true } },
-          },
-        },
-      },
+      include: { user1: { include: includeUser }, user2: { include: includeUser } },
     }),
     db.matchScore.count({ where }),
   ]);
 
   const matches = JSON.parse(
     JSON.stringify(
-      rows.map((r) => ({
-        ...r.candidate,
-        matchScore: r.score,
-        requestStatus: requestStatusMap.get(r.candidateId) ?? null,
-      })),
+      rows.map((r) => {
+        const partner = r.user1Id === viewerId ? r.user2 : r.user1;
+        const partnerId = r.user1Id === viewerId ? r.user2Id : r.user1Id;
+        return {
+          ...partner,
+          matchScore: r.score,
+          requestStatus: requestStatusMap.get(partnerId) ?? null,
+        };
+      }),
     ),
   ) as Match[];
 

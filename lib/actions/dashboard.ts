@@ -105,7 +105,9 @@ export async function toggleLooking(): Promise<{ isLooking: boolean } | null> {
   if (newIsLooking) {
     await enqueueMatchScoreJob(me);
   } else {
-    await db.matchScore.deleteMany({ where: { candidateId: me } });
+    await db.matchScore.deleteMany({
+      where: { OR: [{ user1Id: me }, { user2Id: me }] },
+    });
   }
 
   return { isLooking: newIsLooking };

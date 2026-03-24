@@ -91,8 +91,8 @@ model User {
   pairSessions     PairSession[]
   badges           UserBadge[]
   notifications    Notification[]
-  matchScoresAsViewer    MatchScore[]   @relation("ViewerScores")
-  matchScoresAsCandidate MatchScore[]   @relation("CandidateScores")
+  matchScoresAsUser1 MatchScore[] @relation("MatchScoresAsUser1")
+  matchScoresAsUser2 MatchScore[] @relation("MatchScoresAsUser2")
   matchScoreJob          MatchScoreJob?
 
   createdAt DateTime @default(now())
@@ -236,16 +236,18 @@ model UserBadge {
 // ─── Match Scores ─────────────────────────────────────────────
 
 model MatchScore {
-  viewerId    String
-  candidateId String
-  score       Int
-  updatedAt   DateTime @updatedAt
+  user1Id   String
+  user2Id   String
+  score     Int
+  updatedAt DateTime @updatedAt
 
-  viewer    User @relation("ViewerScores",    fields: [viewerId],    references: [id], onDelete: Cascade)
-  candidate User @relation("CandidateScores", fields: [candidateId], references: [id], onDelete: Cascade)
+  user1 User @relation("MatchScoresAsUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("MatchScoresAsUser2", fields: [user2Id], references: [id], onDelete: Cascade)
 
-  @@id([viewerId, candidateId])
-  @@index([viewerId, score(sort: Desc)])
+  // Ordering invariant: user1Id < user2Id (lexicographic) — guarantees one row per pair
+  @@id([user1Id, user2Id])
+  @@index([user1Id, score(sort: Desc)])
+  @@index([user2Id, score(sort: Desc)])
 }
 
 model MatchScoreJob {

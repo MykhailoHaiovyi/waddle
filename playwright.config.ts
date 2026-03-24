@@ -36,6 +36,8 @@ export default defineConfig({
       NEXTAUTH_URL: process.env.NEXTAUTH_URL ?? 'http://localhost:3000',
       AUTH_GITHUB_ID: process.env.AUTH_GITHUB_ID ?? 'placeholder',
       AUTH_GITHUB_SECRET: process.env.AUTH_GITHUB_SECRET ?? 'placeholder',
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://placeholder.supabase.co',
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'placeholder-anon-key',
     },
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

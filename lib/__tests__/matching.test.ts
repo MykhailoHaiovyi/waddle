@@ -54,37 +54,36 @@ describe('computeMatchScore', () => {
     expect(computeMatchScore(makeUser(shared), makeUser(shared))).toBe(100);
   });
 
-  // ── Skill overlap (up to 50 pts) ────────────────────────────
+  // ── Skill overlap (up to 35 pts) ────────────────────────────
 
-  it('gives 50 points for full skill overlap', () => {
+  it('gives 35 points for full skill overlap', () => {
     const viewer = makeUser({ skills: [skill('ts'), skill('go')] });
     const candidate = makeUser({
       skills: [skill('ts'), skill('go'), skill('rust')],
     });
-    // viewer has 2 skills, both match → 50
-    // same tz (UTC) → 15, same exp (MID) → 10 → total 75
+    // min(2,3)=2, 2/2 → 35, tz 25, exp 15 → total 75
     expect(computeMatchScore(viewer, candidate)).toBe(75);
   });
 
-  it('gives 25 points for half skill overlap', () => {
+  it('gives partial points for half skill overlap', () => {
     const viewer = makeUser({ skills: [skill('ts'), skill('go')] });
     const candidate = makeUser({ skills: [skill('ts'), skill('rust')] });
-    // 1/2 match → 25, tz 15, exp 10 → 50
-    expect(computeMatchScore(viewer, candidate)).toBe(50);
+    // min(2,2)=2, 1/2 * 35 = 17.5, tz 25, exp 15 → 58
+    expect(computeMatchScore(viewer, candidate)).toBe(58);
   });
 
   it('gives 0 skill points when no skills overlap', () => {
     const viewer = makeUser({ skills: [skill('ts')] });
     const candidate = makeUser({ skills: [skill('go')] });
-    // 0 skill, tz 15, exp 10 → 25
-    expect(computeMatchScore(viewer, candidate)).toBe(25);
+    // 0 skill, tz 25, exp 15 → 40
+    expect(computeMatchScore(viewer, candidate)).toBe(40);
   });
 
   it('gives 0 skill points when viewer has no skills', () => {
     const viewer = makeUser({ skills: [] });
     const candidate = makeUser({ skills: [skill('ts')] });
-    // tz 15, exp 10 → 25
-    expect(computeMatchScore(viewer, candidate)).toBe(25);
+    // tz 25, exp 15 → 40
+    expect(computeMatchScore(viewer, candidate)).toBe(40);
   });
 
   // ── Goal overlap (up to 25 pts) ─────────────────────────────
@@ -96,8 +95,8 @@ describe('computeMatchScore', () => {
     const candidate = makeUser({
       goals: [goal('PAIR_PROGRAMMING'), goal('ACCOUNTABILITY')],
     });
-    // goals 25, tz 15, exp 10 → 50
-    expect(computeMatchScore(viewer, candidate)).toBe(50);
+    // goals 25, tz 25, exp 15 → 65
+    expect(computeMatchScore(viewer, candidate)).toBe(65);
   });
 
   it('gives partial goal points for partial overlap', () => {
@@ -109,30 +108,30 @@ describe('computeMatchScore', () => {
       ],
     });
     const candidate = makeUser({ goals: [goal('PAIR_PROGRAMMING')] });
-    // 1/3 → ~8.33, tz 15, exp 10 → ~33
-    expect(computeMatchScore(viewer, candidate)).toBe(33);
+    // 1/3 * 25 → ~8.33, tz 25, exp 15 → 48
+    expect(computeMatchScore(viewer, candidate)).toBe(48);
   });
 
   it('gives 0 goal points when viewer has no goals', () => {
     const viewer = makeUser({ goals: [] });
     const candidate = makeUser({ goals: [goal('PAIR_PROGRAMMING')] });
-    // tz 15, exp 10 → 25
-    expect(computeMatchScore(viewer, candidate)).toBe(25);
+    // tz 25, exp 15 → 40
+    expect(computeMatchScore(viewer, candidate)).toBe(40);
   });
 
-  // ── Timezone compatibility (up to 15 pts) ───────────────────
+  // ── Timezone compatibility (up to 25 pts) ───────────────────
 
-  it('gives 15 points for same timezone', () => {
+  it('gives 25 points for same timezone', () => {
     const viewer = makeUser({ timezone: 'Europe/Kyiv' });
     const candidate = makeUser({ timezone: 'Europe/Kyiv' });
-    // tz 15, exp 10 → 25
-    expect(computeMatchScore(viewer, candidate)).toBe(25);
+    // tz 25, exp 15 → 40
+    expect(computeMatchScore(viewer, candidate)).toBe(40);
   });
 
-  it('gives 15 points for timezones with same offset', () => {
+  it('gives 25 points for timezones with same offset', () => {
     const viewer = makeUser({ timezone: 'Europe/Helsinki' }); // UTC+2
     const candidate = makeUser({ timezone: 'Europe/Kyiv' }); // UTC+2
-    expect(computeMatchScore(viewer, candidate)).toBe(25);
+    expect(computeMatchScore(viewer, candidate)).toBe(40);
   });
 
   it('reduces timezone score as offset difference grows', () => {
@@ -156,33 +155,33 @@ describe('computeMatchScore', () => {
     expect(computeMatchScore(viewer, candidate)).toBe(0);
   });
 
-  // ── Experience parity (up to 10 pts) ────────────────────────
+  // ── Experience parity (up to 15 pts) ────────────────────────
 
-  it('gives 10 points for same experience level', () => {
+  it('gives 15 points for same experience level', () => {
     const viewer = makeUser({ experience: 'SENIOR' });
     const candidate = makeUser({ experience: 'SENIOR' });
-    // tz 15, exp 10 → 25
-    expect(computeMatchScore(viewer, candidate)).toBe(25);
+    // tz 25, exp 15 → 40
+    expect(computeMatchScore(viewer, candidate)).toBe(40);
   });
 
-  it('gives 5 points for adjacent experience levels', () => {
+  it('gives 7 points for adjacent experience levels', () => {
     const viewer = makeUser({ experience: 'JUNIOR' });
     const candidate = makeUser({ experience: 'MID' });
-    // tz 15, exp 5 → 20
-    expect(computeMatchScore(viewer, candidate)).toBe(20);
+    // tz 25, exp 7 → 32
+    expect(computeMatchScore(viewer, candidate)).toBe(32);
   });
 
-  it('gives 5 points for MID vs SENIOR', () => {
+  it('gives 7 points for MID vs SENIOR', () => {
     const viewer = makeUser({ experience: 'MID' });
     const candidate = makeUser({ experience: 'SENIOR' });
-    expect(computeMatchScore(viewer, candidate)).toBe(20);
+    expect(computeMatchScore(viewer, candidate)).toBe(32);
   });
 
   it('gives 0 points for JUNIOR vs SENIOR (2 levels apart)', () => {
     const viewer = makeUser({ experience: 'JUNIOR' });
     const candidate = makeUser({ experience: 'SENIOR' });
-    // tz 15, exp 0 → 15
-    expect(computeMatchScore(viewer, candidate)).toBe(15);
+    // tz 25, exp 0 → 25
+    expect(computeMatchScore(viewer, candidate)).toBe(25);
   });
 
   // ── Combined scenarios ──────────────────────────────────────
@@ -203,13 +202,13 @@ describe('computeMatchScore', () => {
 
     const score = computeMatchScore(viewer, candidate);
 
-    // skills: min(4,2)=2, 2/2 → 50
+    // skills: min(4,2)=2, 2/2 → 35
     // goals: 1/2 → 12.5
-    // tz: ~2h diff → ~12-13
-    // exp: MID vs SENIOR (adjacent) → 5
-    // total ≈ 80
-    expect(score).toBeGreaterThanOrEqual(75);
-    expect(score).toBeLessThanOrEqual(85);
+    // tz: ~2h diff → ~21
+    // exp: MID vs SENIOR (adjacent) → 7
+    // total ≈ 76
+    expect(score).toBeGreaterThanOrEqual(70);
+    expect(score).toBeLessThanOrEqual(80);
   });
 
   it('does not penalize viewer with a large skill set when candidate covers all their own skills', () => {
@@ -217,7 +216,7 @@ describe('computeMatchScore', () => {
     const candidateSkills = viewerSkills.slice(0, 5);
     const viewer = makeUser({ skills: viewerSkills });
     const candidate = makeUser({ skills: candidateSkills });
-    // min=5, 5/5 → 50 + tz 15 + exp 10 = 75
+    // min=5, 5/5 → 35 + tz 25 + exp 15 = 75
     expect(computeMatchScore(viewer, candidate)).toBe(75);
   });
 
@@ -234,8 +233,8 @@ describe('computeMatchScore', () => {
       skills: [...viewerSkills, skill('c0'), skill('c1')],
     });
     const candidate = makeUser({ skills: candidateSkills });
-    // min=5, 2/5 → 20 + tz 15 + exp 10 = 45
-    expect(computeMatchScore(viewer, candidate)).toBe(45);
+    // min=5, 2/5 * 35 = 14, tz 25, exp 15 → 54
+    expect(computeMatchScore(viewer, candidate)).toBe(54);
   });
 
   it('score is always an integer', () => {

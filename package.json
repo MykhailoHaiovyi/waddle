@@ -13,7 +13,7 @@
     "db:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "db:migrate:prod": "dotenv -e .env.prod.local -- prisma migrate deploy",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
-    "db:seed:prod": "dotenv -e .env.prod.local -- prisma db seed",
+    "db:seed:prod": "dotenv -e .env.prod.local -- env NODE_ENV=production prisma db seed",
     "db:setup": "dotenv -e .env.local -- prisma db execute --file supabase/setup.sql --schema prisma/schema.prisma",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -223,8 +223,16 @@ describe('computeMatchScore', () => {
 
   it('uses smaller set as denominator for partial overlap', () => {
     const viewerSkills = Array.from({ length: 10 }, (_, i) => skill(`v${i}`));
-    const candidateSkills = [skill('c0'), skill('c1'), skill('c2'), skill('c3'), skill('c4')];
-    const viewer = makeUser({ skills: [...viewerSkills, skill('c0'), skill('c1')] });
+    const candidateSkills = [
+      skill('c0'),
+      skill('c1'),
+      skill('c2'),
+      skill('c3'),
+      skill('c4'),
+    ];
+    const viewer = makeUser({
+      skills: [...viewerSkills, skill('c0'), skill('c1')],
+    });
     const candidate = makeUser({ skills: candidateSkills });
     // min=5, 2/5 → 20 + tz 15 + exp 10 = 45
     expect(computeMatchScore(viewer, candidate)).toBe(45);

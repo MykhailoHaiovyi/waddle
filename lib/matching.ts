@@ -21,7 +21,7 @@ function timezoneCompatibility(userA: string, userB: string): number {
 
   const diffHours = Math.abs(offsetA - offsetB) / 60;
 
-  const score = Math.max(0, Math.round(15 - (diffHours / 12) * 15));
+  const score = Math.max(0, Math.round(25 - (diffHours / 12) * 25));
   return score;
 }
 
@@ -31,13 +31,13 @@ export function computeMatchScore(
 ): number {
   let score = 0;
 
-  // Skill overlap — up to 50 points
+  // Skill overlap — up to 35 points
   const minSkillLen = Math.min(viewer.skills.length, candidate.skills.length);
   if (minSkillLen > 0) {
     const sharedSkills = viewer.skills.filter((s) =>
       candidate.skills.some((cs) => cs.skillId === s.skillId),
     );
-    score += Math.min(sharedSkills.length / minSkillLen, 1) * 50;
+    score += Math.min(sharedSkills.length / minSkillLen, 1) * 35;
   }
 
   // Goal overlap — up to 25 points
@@ -48,16 +48,16 @@ export function computeMatchScore(
     score += Math.min(sharedGoals.length / viewer.goals.length, 1) * 25;
   }
 
-  // Timezone proximity — up to 15 points
+  // Timezone proximity — up to 25 points
   score += timezoneCompatibility(viewer.timezone, candidate.timezone);
 
-  // Experience parity — up to 10 points
+  // Experience parity — up to 15 points
   if (viewer.experience === candidate.experience) {
-    score += 10;
+    score += 15;
   } else if (
     Math.abs(expToNum(viewer.experience) - expToNum(candidate.experience)) === 1
   ) {
-    score += 5;
+    score += 7;
   }
 
   return Math.round(score);

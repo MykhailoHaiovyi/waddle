@@ -23,6 +23,9 @@ export default async function LandingPage() {
       <p className="mt-4 text-[0.6875rem] text-text-muted">
         Free to start · No credit card required
       </p>
+      <p className="mt-2 text-[0.6875rem] text-text-muted">
+        We only use GitHub to verify your identity — no access to your code or repositories.
+      </p>
     </main>
   );
 }

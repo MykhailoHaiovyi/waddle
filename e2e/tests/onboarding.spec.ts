@@ -8,7 +8,7 @@ import {
 } from '../fixtures/db';
 
 test.describe('onboarding wizard', () => {
-  test('renders at /onboarding, shows Step 1 of 5', async ({ browser }) => {
+  test('renders at /onboarding, shows Step 1 of 6', async ({ browser }) => {
     const user = await createEphemeralUser({ onboardingCompleted: false });
     const sessionToken = await createSession(user.id);
     const context = await browser.newContext();
@@ -17,7 +17,7 @@ test.describe('onboarding wizard', () => {
       await page.goto('/');
       await addSessionCookie(context, sessionToken);
       await page.goto('/onboarding');
-      await expect(page.getByText(/Step 1 of 5/)).toBeVisible();
+      await expect(page.getByText(/Step 1 of 6/)).toBeVisible();
     } finally {
       await context.close();
       await deleteSession(sessionToken);
@@ -25,7 +25,7 @@ test.describe('onboarding wizard', () => {
     }
   });
 
-  test('clicking Next without a skill shows validation error', async ({ browser }) => {
+  test('clicking Next without a name shows validation error', async ({ browser }) => {
     const user = await createEphemeralUser({ onboardingCompleted: false });
     const sessionToken = await createSession(user.id);
     const context = await browser.newContext();
@@ -35,9 +35,11 @@ test.describe('onboarding wizard', () => {
       await addSessionCookie(context, sessionToken);
       await page.goto('/onboarding');
       // Wait for wizard to fully hydrate before interacting
-      await expect(page.getByText(/Step 1 of 5/)).toBeVisible();
+      await expect(page.getByText(/Step 1 of 6/)).toBeVisible();
+      // Clear the pre-filled name so validation fires
+      await page.getByRole('textbox', { name: /display name/i }).clear();
       await page.getByRole('button', { name: 'Next', exact: true }).click();
-      await expect(page.getByText('Select at least one skill')).toBeVisible();
+      await expect(page.getByText('Name is required')).toBeVisible();
     } finally {
       await context.close();
       await deleteSession(sessionToken);
@@ -55,24 +57,28 @@ test.describe('onboarding wizard', () => {
       await addSessionCookie(context, sessionToken);
       await page.goto('/onboarding');
       // Wait for wizard to fully hydrate before interacting
-      await expect(page.getByText(/Step 1 of 5/)).toBeVisible();
+      await expect(page.getByText(/Step 1 of 6/)).toBeVisible();
 
-      // Step 1 — Skills
+      // Step 1 — Name
+      await page.getByRole('textbox', { name: /display name/i }).fill('E2E Tester');
+      await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+      // Step 2 — Skills
       await page.getByRole('button', { name: 'React', exact: true }).click();
       await page.getByRole('button', { name: 'Next', exact: true }).click();
 
-      // Step 2 — Goals
+      // Step 3 — Goals
       await page.getByRole('button', { name: 'Pair Programming', exact: true }).click();
       await page.getByRole('button', { name: 'Next', exact: true }).click();
 
-      // Step 3 — Level
+      // Step 4 — Level
       await page.getByRole('button', { name: /mid-level/i }).click();
       await page.getByRole('button', { name: 'Next', exact: true }).click();
 
-      // Step 4 — Timezone (auto-detected, just advance)
+      // Step 5 — Timezone (auto-detected, just advance)
       await page.getByRole('button', { name: 'Next', exact: true }).click();
 
-      // Step 5 — Contact
+      // Step 6 — Contact
       await page.getByRole('textbox').fill('@e2etest');
       await page.getByRole('button', { name: /complete/i }).click();
 

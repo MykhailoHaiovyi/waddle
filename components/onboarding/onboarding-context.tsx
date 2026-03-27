@@ -31,7 +31,8 @@ export function OnboardingProvider({
   children: ReactNode;
   initialName?: string;
 }) {
-  const [name, setName] = useState(initialName);
+  const [error, setError] = useState<string | null>(null);
+  const [name, setNameState] = useState(initialName);
   const [skills, setSkills] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
   const [experience, setExperience] = useState('');
@@ -39,7 +40,11 @@ export function OnboardingProvider({
     normalizeTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone),
   );
   const [contactInfo, setContactInfo] = useState('');
-  const [error, setError] = useState<string | null>(null);
+
+  const setName = (n: string) => {
+    setNameState(n);
+    setError(null);
+  };
 
   const toggleSkill = (skill: string) => {
     setSkills((prev) =>

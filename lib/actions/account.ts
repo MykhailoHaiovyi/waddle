@@ -10,10 +10,13 @@ import { db } from '@/lib/db';
 
 import { createHmac, randomBytes } from 'node:crypto';
 
+const AUTH_SECRET = process.env.AUTH_SECRET;
+if (!AUTH_SECRET) throw new Error('AUTH_SECRET env var is not set');
+
+const resend = new Resend(process.env.AUTH_RESEND_KEY);
+
 function signToken(raw: string): string {
-  return createHmac('sha256', process.env.AUTH_SECRET!)
-    .update(raw)
-    .digest('hex');
+  return createHmac('sha256', AUTH_SECRET as string).update(raw).digest('hex');
 }
 
 export async function getLinkedAccounts() {
@@ -44,18 +47,20 @@ export async function removeAccount(accountId: string) {
   const session = await auth();
   if (!session?.user?.id) throw new Error('UNAUTHORIZED');
 
-  const [count, user] = await Promise.all([
-    db.account.count({ where: { userId: session.user.id } }),
-    db.user.findUnique({
-      where: { id: session.user.id },
-      select: { email: true, emailVerified: true },
-    }),
-  ]);
-  if (count <= 1 && !(user?.email && user.emailVerified))
-    throw new Error('Cannot remove your only login method');
+  await db.$transaction(async (tx) => {
+    const [count, user] = await Promise.all([
+      tx.account.count({ where: { userId: session.user.id } }),
+      tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { email: true, emailVerified: true },
+      }),
+    ]);
+    if (count <= 1 && !(user?.email && user.emailVerified))
+      throw new Error('Cannot remove your only login method');
 
-  await db.account.delete({
-    where: { id: accountId, userId: session.user.id },
+    await tx.account.delete({
+      where: { id: accountId, userId: session.user.id },
+    });
   });
 }
 
@@ -63,25 +68,27 @@ export async function removeEmail() {
   const session = await auth();
   if (!session?.user?.id) throw new Error('UNAUTHORIZED');
 
-  const [count, oauthAccount] = await Promise.all([
-    db.account.count({ where: { userId: session.user.id } }),
-    db.account.findFirst({
-      where: {
-        userId: session.user.id,
-        provider: { in: ['google', 'github'] },
-      },
-      select: { provider: true },
-    }),
-  ]);
-  if (count === 0) throw new Error('Cannot remove your only login method');
-  if (oauthAccount)
-    throw new Error(
-      `Email is managed by your ${oauthAccount.provider === 'google' ? 'Google' : 'GitHub'} account`,
-    );
+  await db.$transaction(async (tx) => {
+    const [count, oauthAccount] = await Promise.all([
+      tx.account.count({ where: { userId: session.user.id } }),
+      tx.account.findFirst({
+        where: {
+          userId: session.user.id,
+          provider: { in: ['google', 'github'] },
+        },
+        select: { provider: true },
+      }),
+    ]);
+    if (count === 0) throw new Error('Cannot remove your only login method');
+    if (oauthAccount)
+      throw new Error(
+        `Email is managed by your ${oauthAccount.provider === 'google' ? 'Google' : 'GitHub'} account`,
+      );
 
-  await db.user.update({
-    where: { id: session.user.id },
-    data: { email: null, emailVerified: null },
+    await tx.user.update({
+      where: { id: session.user.id },
+      data: { email: null, emailVerified: null },
+    });
   });
 }
 
@@ -97,7 +104,12 @@ export async function prepareEmailLink(email: string) {
     where: { email: parsed.data, NOT: { id: session.user.id } },
     select: { id: true },
   });
-  if (conflict) throw new Error('That email is already in use');
+  if (conflict) return parsed.data; // neutral — don't reveal whether email is taken
+
+  const existing = await db.pendingEmailLink.findUnique({ where: { email: parsed.data } });
+  if (existing && existing.expiresAt > new Date(Date.now() + 59 * 60 * 1000)) {
+    return parsed.data; // sent less than 60s ago — skip resend
+  }
 
   const raw = randomBytes(32).toString('hex');
   const token = signToken(raw);
@@ -110,7 +122,6 @@ export async function prepareEmailLink(email: string) {
   });
 
   const verifyUrl = `${process.env.AUTH_URL}/api/auth/verify-email-link?token=${raw}`;
-  const resend = new Resend(process.env.AUTH_RESEND_KEY);
   await resend.emails.send({
     from: process.env.EMAIL_FROM!,
     to: parsed.data,

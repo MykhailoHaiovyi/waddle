@@ -45,23 +45,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             // In Auth.js v5, user+account are written to the DB *after* the
             // signIn callback returns true. So at this point, user.id may not
             // exist yet. Check whether the OAuth account already exists instead.
-            const addingForExists = await db.user.findUnique({
-              where: { id: addingFor },
-              select: { id: true },
-            });
+            const [addingForExists, existingAccount] = await Promise.all([
+              db.user.findUnique({ where: { id: addingFor }, select: { id: true } }),
+              account?.provider && account?.providerAccountId
+                ? db.account.findFirst({
+                    where: {
+                      provider: account.provider,
+                      providerAccountId: account.providerAccountId,
+                    },
+                    select: { userId: true },
+                  })
+                : Promise.resolve(null),
+            ]);
 
-            if (
-              addingForExists &&
-              account?.provider &&
-              account?.providerAccountId
-            ) {
-              const existingAccount = await db.account.findFirst({
-                where: {
-                  provider: account.provider,
-                  providerAccountId: account.providerAccountId,
-                },
-                select: { userId: true },
-              });
+            if (addingForExists && account?.provider && account?.providerAccountId) {
 
               if (!existingAccount) {
                 // Account not yet in DB — Auth.js is about to create a ghost user
@@ -104,6 +101,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     })
                     .catch(() => {});
                 }
+                // Auth.js v5 still writes the ghost User row even when the callback
+                // returns a redirect string. Delete it if it exists and has no accounts.
+                if (user.id) {
+                  await db.user
+                    .deleteMany({
+                      where: { id: user.id, accounts: { none: {} } },
+                    })
+                    .catch(() => {});
+                }
                 return '/account-preferences';
               }
 
@@ -120,38 +126,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // cookies() unavailable outside request context — safe to ignore
       }
 
-      if (account?.provider === 'github' && profile?.id && user.id) {
-        await db.user
-          .update({
-            where: { id: user.id },
-            data: {
-              githubId: String(profile.id),
-              // Backfill email if missing so Resend can find this user later
-              ...(profile.email && !user.email
-                ? { email: String(profile.email) }
-                : {}),
-            },
-          })
-          .catch((err) =>
-            console.error('[signIn] githubId update failed:', err),
-          );
+      // Block sign-in when the provider's email already belongs to a different account.
+      // Direct them to sign in with their original method and link from Account Preferences.
+      if (user.email && account?.provider && account.provider !== 'resend') {
+        const collision = await db.user.findFirst({
+          where: { email: user.email, NOT: { id: user.id ?? '' } },
+          select: { id: true },
+        });
+        if (collision) return '/?error=AccountExistsWithDifferentProvider';
       }
-      if (account?.provider === 'google' && profile?.sub && user.id) {
-        await db.user
-          .update({
-            where: { id: user.id },
-            data: {
-              googleId: String(profile.sub),
-              // Google always provides email — backfill if missing
-              ...(profile.email && !user.email
-                ? { email: String(profile.email) }
-                : {}),
-            },
-          })
-          .catch((err) =>
-            console.error('[signIn] googleId update failed:', err),
-          );
-      }
+
       return true;
     },
     session({ session, user }) {
@@ -166,6 +150,39 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
 
       return session;
+    },
+  },
+  events: {
+    async linkAccount({ user, account, profile }) {
+      // biome-ignore lint/suspicious/noExplicitAny: profile is the raw OAuth payload, not typed by Auth.js
+      const p = profile as any;
+
+      if (account.provider === 'google') {
+        // linkAccount fires after the user + account are committed — user.id is guaranteed.
+        // Google always provides verified emails, so set emailVerified unconditionally.
+        await db.user
+          .update({
+            where: { id: user.id },
+            data: {
+              emailVerified: new Date(),
+              ...(p?.sub ? { googleId: String(p.sub) } : {}),
+              ...(p?.email && !user.email ? { email: String(p.email) } : {}),
+            },
+          })
+          .catch((err) => console.error('[linkAccount] google update failed:', err));
+      }
+
+      if (account.provider === 'github') {
+        await db.user
+          .update({
+            where: { id: user.id },
+            data: {
+              ...(p?.id ? { githubId: String(p.id) } : {}),
+              ...(p?.email && !user.email ? { email: String(p.email) } : {}),
+            },
+          })
+          .catch((err) => console.error('[linkAccount] github update failed:', err));
+      }
     },
   },
 });

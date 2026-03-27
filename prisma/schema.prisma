@@ -79,8 +79,9 @@ model User {
   onboardingCompleted  Boolean @default(false)
 
   // Auth.js relations
-  accounts Account[]
-  sessions Session[]
+  accounts         Account[]
+  sessions         Session[]
+  pendingEmailLink PendingEmailLink?
 
   // App relations
   skills           UserSkill[]
@@ -256,6 +257,17 @@ model MatchScoreJob {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Pending Email Link ───────────────────────────────────────
+
+model PendingEmailLink {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  email     String   @unique
+  token     String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ─── Notifications ────────────────────────────────────────────

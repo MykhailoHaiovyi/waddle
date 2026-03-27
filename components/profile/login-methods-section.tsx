@@ -42,7 +42,10 @@ export function LoginMethodsSection({ error }: { error?: string }) {
   const accountByProvider = Object.fromEntries(
     (data?.accounts ?? []).map((a) => [a.provider, a.id]),
   );
-  const isOnly = (data?.accounts ?? []).length <= 1 && !data?.hasEmail;
+  const oauthCount = (data?.accounts ?? []).length;
+  const isOnly = oauthCount <= 1 && !data?.hasEmail;
+  const emailIsOnly = oauthCount === 0;
+  const emailManagedByOAuth = data?.emailManagedByOAuth ?? false;
 
   const isLinked = (provider: (typeof ALL_PROVIDERS)[number]) =>
     provider === 'resend'
@@ -65,13 +68,14 @@ export function LoginMethodsSection({ error }: { error?: string }) {
               provider={provider}
               accountId={accountByProvider[provider] ?? null}
               linked={isLinked(provider)}
-              isOnly={isOnly}
+              isOnly={provider === 'resend' ? emailIsOnly : isOnly}
+              isManaged={provider === 'resend' ? emailManagedByOAuth : false}
             />
           ))}
         </div>
       )}
 
-      {!isLoading && isOnly && (
+      {!isLoading && (isOnly || emailIsOnly) && (
         <p className="mt-4 text-[0.6875rem] text-text-muted">
           Add another login method before removing the current one.
         </p>

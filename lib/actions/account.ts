@@ -2,8 +2,19 @@
 
 import { cookies } from 'next/headers';
 
+import { Resend } from 'resend';
+import { z } from 'zod';
+
 import { auth, signIn } from '@/lib/auth';
 import { db } from '@/lib/db';
+
+import { createHmac, randomBytes } from 'node:crypto';
+
+function signToken(raw: string): string {
+  return createHmac('sha256', process.env.AUTH_SECRET!)
+    .update(raw)
+    .digest('hex');
+}
 
 export async function getLinkedAccounts() {
   const session = await auth();
@@ -16,11 +27,17 @@ export async function getLinkedAccounts() {
     }),
     db.user.findUnique({
       where: { id: session.user.id },
-      select: { email: true },
+      select: { email: true, emailVerified: true },
     }),
   ]);
 
-  return { accounts, hasEmail: !!user?.email };
+  return {
+    accounts,
+    hasEmail: !!(user?.email && user.emailVerified),
+    emailManagedByOAuth: accounts.some(
+      (a) => a.provider === 'google' || a.provider === 'github',
+    ),
+  };
 }
 
 export async function removeAccount(accountId: string) {
@@ -31,15 +48,79 @@ export async function removeAccount(accountId: string) {
     db.account.count({ where: { userId: session.user.id } }),
     db.user.findUnique({
       where: { id: session.user.id },
-      select: { email: true },
+      select: { email: true, emailVerified: true },
     }),
   ]);
-  if (count <= 1 && !user?.email)
+  if (count <= 1 && !(user?.email && user.emailVerified))
     throw new Error('Cannot remove your only login method');
 
   await db.account.delete({
     where: { id: accountId, userId: session.user.id },
   });
+}
+
+export async function removeEmail() {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error('UNAUTHORIZED');
+
+  const [count, oauthAccount] = await Promise.all([
+    db.account.count({ where: { userId: session.user.id } }),
+    db.account.findFirst({
+      where: {
+        userId: session.user.id,
+        provider: { in: ['google', 'github'] },
+      },
+      select: { provider: true },
+    }),
+  ]);
+  if (count === 0) throw new Error('Cannot remove your only login method');
+  if (oauthAccount)
+    throw new Error(
+      `Email is managed by your ${oauthAccount.provider === 'google' ? 'Google' : 'GitHub'} account`,
+    );
+
+  await db.user.update({
+    where: { id: session.user.id },
+    data: { email: null, emailVerified: null },
+  });
+}
+
+// Validate, check conflicts, store signed token, send verification email directly.
+export async function prepareEmailLink(email: string) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error('UNAUTHORIZED');
+
+  const parsed = z.email().safeParse(email);
+  if (!parsed.success) throw new Error('Invalid email address');
+
+  const conflict = await db.user.findFirst({
+    where: { email: parsed.data, NOT: { id: session.user.id } },
+    select: { id: true },
+  });
+  if (conflict) throw new Error('That email is already in use');
+
+  const raw = randomBytes(32).toString('hex');
+  const token = signToken(raw);
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+  await db.pendingEmailLink.upsert({
+    where: { email: parsed.data },
+    create: { userId: session.user.id, email: parsed.data, token, expiresAt },
+    update: { userId: session.user.id, token, expiresAt },
+  });
+
+  const verifyUrl = `${process.env.AUTH_URL}/api/auth/verify-email-link?token=${raw}`;
+  const resend = new Resend(process.env.AUTH_RESEND_KEY);
+  await resend.emails.send({
+    from: process.env.EMAIL_FROM!,
+    to: parsed.data,
+    subject: 'Verify your email — Waddle',
+    html: `<p>Click below to add this email to your Waddle account. The link expires in 1 hour.</p>
+           <p><a href="${verifyUrl}">${verifyUrl}</a></p>
+           <p>If you didn't request this, ignore this email.</p>`,
+  });
+
+  return parsed.data;
 }
 
 export async function addLoginMethod(provider: string) {

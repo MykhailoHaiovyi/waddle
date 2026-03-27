@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
 import { toast } from 'sonner';
 
@@ -15,11 +16,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 import { useInvalidate } from '@/hooks/use-invalidate';
 
-import { addLoginMethod, removeAccount } from '@/lib/actions/account';
+import {
+  addLoginMethod,
+  removeAccount,
+  removeEmail,
+} from '@/lib/actions/account';
 
+import { AddEmailDialog } from './add-email-dialog';
 import type { Provider } from './provider-icon';
 import { PROVIDER_LABELS, ProviderIcon } from './provider-icon';
 
@@ -28,18 +39,64 @@ type Props = {
   accountId: string | null;
   linked: boolean;
   isOnly: boolean;
+  isManaged: boolean;
 };
 
-export function LoginMethodRow({ provider, accountId, linked, isOnly }: Props) {
+function RemoveButton({
+  disabled,
+  disabledReason,
+  onClick,
+}: {
+  disabled: boolean;
+  disabledReason?: string;
+  onClick: () => void;
+}) {
+  const button = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      disabled={disabled}
+      onClick={onClick}
+      className="h-7 text-[0.75rem] text-text-muted hover:text-coral disabled:pointer-events-none disabled:opacity-40"
+    >
+      Remove
+    </Button>
+  );
+
+  if (!disabled || !disabledReason) return button;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">{button}</span>
+      </TooltipTrigger>
+      <TooltipContent>{disabledReason}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function LoginMethodRow({
+  provider,
+  accountId,
+  linked,
+  isOnly,
+  isManaged,
+}: Props) {
   const invalidate = useInvalidate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [addEmailOpen, setAddEmailOpen] = useState(false);
 
   const handleRemoveConfirm = async () => {
-    if (!accountId) return;
     setRemoving(true);
     try {
-      await removeAccount(accountId);
+      if (provider === 'resend') {
+        await removeEmail();
+      } else {
+        if (!accountId) return;
+        await removeAccount(accountId);
+      }
       await invalidate.linkedAccounts();
       setConfirmOpen(false);
     } catch {
@@ -52,7 +109,8 @@ export function LoginMethodRow({ provider, accountId, linked, isOnly }: Props) {
   const handleAdd = async () => {
     try {
       await addLoginMethod(provider);
-    } catch {
+    } catch (err) {
+      if (isRedirectError(err)) throw err;
       toast.error('Failed to add login method. Please try again.');
     }
   };
@@ -72,21 +130,41 @@ export function LoginMethodRow({ provider, accountId, linked, isOnly }: Props) {
           )}
         </div>
 
+        {provider === 'resend' && !linked && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setAddEmailOpen(true)}
+            className="h-7 text-[0.75rem] text-text-muted hover:text-foreground"
+          >
+            Add
+          </Button>
+        )}
+
+        {provider === 'resend' && linked && (
+          <RemoveButton
+            disabled={isOnly || isManaged}
+            disabledReason={
+              isManaged
+                ? 'Email is managed by your linked OAuth account'
+                : isOnly
+                  ? 'Cannot remove your only login method'
+                  : undefined
+            }
+            onClick={() => setConfirmOpen(true)}
+          />
+        )}
+
         {provider !== 'resend' &&
           (linked ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+            <RemoveButton
               disabled={isOnly}
-              onClick={() => setConfirmOpen(true)}
-              className="h-7 text-[0.75rem] text-text-muted hover:text-coral disabled:opacity-40"
-              title={
+              disabledReason={
                 isOnly ? 'Cannot remove your only login method' : undefined
               }
-            >
-              Remove
-            </Button>
+              onClick={() => setConfirmOpen(true)}
+            />
           ) : (
             <Button
               type="button"
@@ -99,6 +177,8 @@ export function LoginMethodRow({ provider, accountId, linked, isOnly }: Props) {
             </Button>
           ))}
       </div>
+
+      <AddEmailDialog open={addEmailOpen} onOpenChange={setAddEmailOpen} />
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>

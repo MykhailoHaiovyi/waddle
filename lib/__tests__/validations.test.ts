@@ -177,6 +177,7 @@ describe('matchFiltersSchema', () => {
 
 describe('onboardingSchema', () => {
   const valid = {
+    name: 'Alice',
     skills: ['TypeScript'],
     goals: ['ACCOUNTABILITY' as const],
     experience: 'JUNIOR' as const,

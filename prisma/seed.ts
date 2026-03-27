@@ -35,9 +35,12 @@ async function main() {
         onboardingCompleted: true,
         skills: {
           create: [
-            { skillId: skills[0].id }, // React
-            { skillId: skills[1].id }, // TypeScript
-            { skillId: skills[2].id }, // Node.js
+            { skillId: skills[15].id }, // TypeScript
+            { skillId: skills[18].id }, // Next.js
+            { skillId: skills[20].id }, // React
+            { skillId: skills[35].id }, // Node.js
+            { skillId: skills[43].id }, // PostgreSQL
+            // no JavaScript — differs from user
           ],
         },
         goals: {
@@ -57,9 +60,12 @@ async function main() {
         onboardingCompleted: true,
         skills: {
           create: [
-            { skillId: skills[0].id }, // React  ← shared with Alice
-            { skillId: skills[1].id }, // TypeScript ← shared
-            { skillId: skills[3].id }, // Python
+            { skillId: skills[7].id }, // JavaScript ← has JS, no TypeScript
+            { skillId: skills[20].id }, // React ← shared with Alice and user
+            { skillId: skills[25].id }, // Vue ← different framework
+            { skillId: skills[35].id }, // Node.js
+            { skillId: skills[41].id }, // MongoDB ← different DB
+            // no Next.js, no TypeScript — differs from user
           ],
         },
         goals: {

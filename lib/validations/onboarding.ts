@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const onboardingSchema = z.object({
+  name: z.string().min(1, 'Name is required').max(100),
   skills: z.array(z.string()).min(1, 'Select at least one skill'),
   goals: z
     .array(

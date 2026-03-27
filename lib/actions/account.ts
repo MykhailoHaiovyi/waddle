@@ -8,19 +8,9 @@ import { z } from 'zod';
 
 import { auth, signIn } from '@/lib/auth';
 import { db } from '@/lib/db';
-
-import { createHmac, randomBytes } from 'node:crypto';
-
-const AUTH_SECRET = process.env.AUTH_SECRET;
-if (!AUTH_SECRET) throw new Error('AUTH_SECRET env var is not set');
+import { generateRawToken, signToken } from '@/lib/email-token';
 
 const resend = new Resend(process.env.AUTH_RESEND_KEY);
-
-function signToken(raw: string): string {
-  return createHmac('sha256', AUTH_SECRET as string)
-    .update(raw)
-    .digest('hex');
-}
 
 export async function getLinkedAccounts() {
   const session = await auth();
@@ -112,11 +102,11 @@ export async function prepareEmailLink(email: string) {
   const existing = await db.pendingEmailLink.findUnique({
     where: { userId: session.user.id },
   });
-  if (existing && existing.expiresAt > new Date(Date.now() + 59 * 60 * 1000)) {
-    return parsed.data; // sent less than 60s ago — skip resend
+  if (existing && existing.expiresAt > new Date(Date.now() + 55 * 60 * 1000)) {
+    return parsed.data; // sent less than 5 minutes ago — skip resend
   }
 
-  const raw = randomBytes(32).toString('hex');
+  const raw = generateRawToken();
   const token = signToken(raw);
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 

@@ -1,18 +1,11 @@
-import { createHmac } from 'node:crypto';
 import { redirect } from 'next/navigation';
 
 import { Mail } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { db } from '@/lib/db';
 import { confirmEmailLink } from '@/lib/actions/account';
-
-const AUTH_SECRET = process.env.AUTH_SECRET;
-if (!AUTH_SECRET) throw new Error('AUTH_SECRET env var is not set');
-
-function signToken(raw: string): string {
-  return createHmac('sha256', AUTH_SECRET as string).update(raw).digest('hex');
-}
+import { db } from '@/lib/db';
+import { signToken } from '@/lib/email-token';
 
 export default async function VerifyEmailPage({
   searchParams,

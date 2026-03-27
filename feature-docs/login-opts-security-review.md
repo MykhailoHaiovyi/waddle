@@ -114,75 +114,27 @@ The comment describes one specific edge case, but this `catch` wraps the *entire
 
 ---
 
-### MEDIUM — TOCTOU race condition in account linking
+### ~~MEDIUM — TOCTOU race condition in account linking~~
 
-**File:** `lib/auth.ts:56–80`
+**Fixed in:** `lib/auth.ts`
 
-```ts
-const existingAccount = await db.account.findFirst(...); // ← another request can create the account here
-if (!existingAccount) {
-  await db.account.create(...); // throws P2002, falls into silent catch above
-}
-```
-
-Two concurrent OAuth callbacks for the same provider account produce a race: both `findFirst` calls return null, both proceed to `create`, one throws a unique constraint violation that is silently swallowed.
-
-**Fix:** Replace `findFirst` + `create` with `upsert` (or catch `P2002` explicitly and treat it as a no-op):
-
-```ts
-await db.account.upsert({
-  where: { provider_providerAccountId: { provider: account.provider, providerAccountId: account.providerAccountId } },
-  create: { userId: addingFor, ... },
-  update: {}, // already linked — no-op
-});
-```
+Replaced `findFirst` + `create` with an atomic `create`-then-catch-P2002 pattern. The `create` either succeeds (fast path) or throws a unique constraint violation. On P2002, a single `findFirst` reads back the owner: if it's `addingFor` the concurrent request already linked it (no-op); if it's someone else, the sign-in is blocked with `AccountAlreadyLinked`. Unexpected errors are re-thrown so they bubble to the outer catch rather than being silently swallowed.
 
 ---
 
-### BUG — `PendingEmailLink.userId @unique` crashes on second-email attempt
+### ~~BUG — `PendingEmailLink.userId @unique` crashes on second-email attempt~~
 
-**Files:** `prisma/schema.prisma:262`, `lib/actions/account.ts:100–107`
+**Fixed in:** `lib/actions/account.ts`
 
-The `upsert` in `prepareEmailLink` is keyed on `{ email }`, but `userId` also has a `@unique` constraint. If a user has a pending link for `a@example.com` and submits `b@example.com` before the first expires:
-
-1. `where: { email: 'b@example.com' }` → no record found → triggers `create`
-2. `create: { userId: userId, email: 'b@example.com', ... }` → **P2002 unique constraint violation** on `userId`
-
-The error is caught by the client's generic catch and shown as "Failed to send verification email."
-
-**Fix:** Either change the upsert to be keyed on `userId` (replacing the pending email, not adding a second):
-
-```ts
-await db.pendingEmailLink.upsert({
-  where: { userId: session.user.id },
-  create: { userId: session.user.id, email: parsed.data, token, expiresAt },
-  update: { email: parsed.data, token, expiresAt },
-});
-```
-
-Or remove `@unique` from `userId` and enforce the one-pending-per-user rule in application code.
+The `upsert` and the rate-limit `findUnique` are now both keyed on `{ userId }` instead of `{ email }`. A user can only have one pending verification at a time — submitting a new email replaces the previous pending link rather than attempting a second `create` that would violate the `userId` unique constraint.
 
 ---
 
-### LOW — Rate limit window too loose (60 emails/hour)
+### ~~LOW — Rate limit window too loose (60 emails/hour)~~
 
-**File:** `lib/actions/account.ts:87–90`
+**Fixed in:** `lib/actions/account.ts`
 
-```ts
-if (existing && existing.expiresAt > new Date(Date.now() + 59 * 60 * 1000)) {
-  return parsed.data; // sent less than 60s ago — skip resend
-}
-```
-
-The check skips the send only if a token was issued within the last 60 seconds. An authenticated user can trigger ~60 outbound emails per hour to any address.
-
-**Fix:** Widen the cooldown to 5 minutes:
-
-```ts
-if (existing && existing.expiresAt > new Date(Date.now() + 55 * 60 * 1000)) {
-  return parsed.data; // sent within last 5 minutes — skip resend
-}
-```
+Offset changed from `59 * 60 * 1000` to `55 * 60 * 1000` — a pending token must have been issued within the last 5 minutes to be skipped, limiting resends to ~12/hour instead of ~60/hour.
 
 ---
 
@@ -209,7 +161,7 @@ The redirect target is `/account-preferences`, so this code path shouldn't land 
 | Fixed | Bug | Silent failure on invalid email in `signInWithEmail` |
 | Fixed | HIGH | GET endpoint mutates state — link prefetcher invalidates tokens |
 | **Open** | MEDIUM | Silent `catch {}` swallows all account-linking errors |
-| **Open** | MEDIUM | TOCTOU race in account linking (`findFirst` + `create`) |
-| **Open** | Bug | `userId @unique` + email-keyed upsert crashes on second email |
-| **Open** | LOW | Rate limit window too loose (60 emails/hour) |
+| Fixed | MEDIUM | TOCTOU race in account linking (`findFirst` + `create`) |
+| Fixed | Bug | `userId @unique` + email-keyed upsert crashes on second email |
+| Fixed | LOW | Rate limit window too loose (60 emails/hour) |
 | **Open** | Cosmetic | `AccountAlreadyLinked` error not rendered on landing page |

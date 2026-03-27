@@ -1,15 +1,7 @@
-import { createHmac } from 'node:crypto';
-
 import { NextRequest, NextResponse } from 'next/server';
 
 import { db } from '@/lib/db';
-
-const AUTH_SECRET = process.env.AUTH_SECRET;
-if (!AUTH_SECRET) throw new Error('AUTH_SECRET env var is not set');
-
-function signToken(raw: string): string {
-  return createHmac('sha256', AUTH_SECRET as string).update(raw).digest('hex');
-}
+import { signToken } from '@/lib/email-token';
 
 // GET only validates the token and hands off to the confirmation page.
 // No DB writes here — link prefetchers (Gmail, Slack, etc.) auto-fetch

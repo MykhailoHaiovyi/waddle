@@ -35,7 +35,10 @@ async function advanceToStep(targetStep: number) {
 
   // Step 0 → 1: enter a display name
   if (targetStep >= 1) {
-    await user.type(screen.getByRole('textbox', { name: /display name/i }), 'Alice');
+    await user.type(
+      screen.getByRole('textbox', { name: /display name/i }),
+      'Alice',
+    );
     await user.click(screen.getByRole('button', { name: 'Next' }));
   }
   // Step 1 → 2: select a skill
@@ -71,9 +74,7 @@ describe('OnboardingWizard — initial render', () => {
 
   it('shows the Name step heading', () => {
     render(<OnboardingWizard />);
-    expect(
-      screen.getByText(/What should we call you/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/What should we call you/i)).toBeInTheDocument();
   });
 
   it('shows a Next button', () => {
@@ -99,7 +100,10 @@ describe('OnboardingWizard — step 1 validation (Name)', () => {
   it('clears the error after entering a name', async () => {
     render(<OnboardingWizard />);
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await userEvent.type(screen.getByRole('textbox', { name: /display name/i }), 'Alice');
+    await userEvent.type(
+      screen.getByRole('textbox', { name: /display name/i }),
+      'Alice',
+    );
     expect(screen.queryByText('Name is required')).not.toBeInTheDocument();
   });
 });

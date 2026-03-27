@@ -82,8 +82,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     session_state: (account.session_state as string) ?? null,
                   },
                 });
-                // Also backfill User.email if missing — prevents Resend from
-                // creating a duplicate account when the user later signs in by email.
+                // Backfill provider-specific fields that the normal flow would set
+                const providerData: { githubId?: string; googleId?: string } =
+                  {};
+                if (account.provider === 'github' && profile?.id)
+                  providerData.githubId = String(profile.id);
+                if (account.provider === 'google' && profile?.sub)
+                  providerData.googleId = String(profile.sub);
+
+                if (Object.keys(providerData).length > 0) {
+                  await db.user
+                    .update({ where: { id: addingFor }, data: providerData })
+                    .catch(() => {});
+                }
+                // Backfill email only if missing (prevents Resend duplicate accounts)
                 if (user.email) {
                   await db.user
                     .updateMany({

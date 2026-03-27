@@ -10,6 +10,7 @@ import {
 import { ContactStep } from '@/components/onboarding/steps/contact-step';
 import { GoalsStep } from '@/components/onboarding/steps/goals-step';
 import { LevelStep } from '@/components/onboarding/steps/level-step';
+import { NameStep } from '@/components/onboarding/steps/name-step';
 import { SkillsStep } from '@/components/onboarding/steps/skills-step';
 import { TimezoneStep } from '@/components/onboarding/steps/timezone-step';
 import { DuckSvg } from '@/components/shared/duck-logo';
@@ -19,9 +20,10 @@ import { Progress } from '@/components/ui/progress';
 import { completeOnboarding } from '@/lib/actions/onboarding';
 import type { OnboardingData } from '@/lib/validations/onboarding';
 
-type StepName = 'Skills' | 'Goals' | 'Level' | 'Timezone' | 'Contact';
+type StepName = 'Name' | 'Skills' | 'Goals' | 'Level' | 'Timezone' | 'Contact';
 
 type WizardState = {
+  name: string;
   skills: string[];
   goals: string[];
   experience: string;
@@ -37,6 +39,11 @@ const STEPS: Record<
     isValid: (s: WizardState) => boolean;
   }
 > = {
+  Name: {
+    component: NameStep,
+    error: 'Name is required',
+    isValid: (s) => s.name.trim().length > 0,
+  },
   Skills: {
     component: SkillsStep,
     error: 'Select at least one skill',
@@ -68,12 +75,21 @@ const STEP_KEYS = Object.keys(STEPS) as StepName[];
 
 function WizardInner() {
   const router = useRouter();
-  const { skills, goals, experience, timezone, contactInfo, error, setError } =
-    useOnboarding();
+  const {
+    name,
+    skills,
+    goals,
+    experience,
+    timezone,
+    contactInfo,
+    error,
+    setError,
+  } = useOnboarding();
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   const state: WizardState = {
+    name,
     skills,
     goals,
     experience,
@@ -102,6 +118,7 @@ function WizardInner() {
 
     try {
       const body: OnboardingData = {
+        name,
         skills,
         goals: goals as OnboardingData['goals'],
         experience: experience as OnboardingData['experience'],
@@ -175,9 +192,13 @@ function WizardInner() {
   );
 }
 
-export function OnboardingWizard() {
+export function OnboardingWizard({
+  initialName = '',
+}: {
+  initialName?: string;
+}) {
   return (
-    <OnboardingProvider>
+    <OnboardingProvider initialName={initialName}>
       <WizardInner />
     </OnboardingProvider>
   );

@@ -1,6 +1,8 @@
 'use server';
 
-import { auth } from '@/lib/auth';
+import { cookies } from 'next/headers';
+
+import { auth, signIn } from '@/lib/auth';
 import { db } from '@/lib/db';
 
 export async function getLinkedAccounts() {
@@ -31,4 +33,19 @@ export async function removeAccount(accountId: string) {
   await db.account.delete({
     where: { id: accountId, userId: session.user.id },
   });
+}
+
+export async function addLoginMethod(provider: string) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error('UNAUTHORIZED');
+
+  const cookieStore = await cookies();
+  cookieStore.set('add-account-for', session.user.id, {
+    httpOnly: true,
+    path: '/',
+    maxAge: 60 * 10,
+    sameSite: 'lax',
+  });
+
+  await signIn(provider, { redirectTo: '/account-preferences' });
 }

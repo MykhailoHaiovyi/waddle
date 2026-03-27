@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers';
+
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import NextAuth from 'next-auth';
 
@@ -33,6 +35,65 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: 'database' },
   callbacks: {
     async signIn({ user, account, profile }) {
+      // Guard account linking — prevent connecting a provider that belongs to another user
+      try {
+        const cookieStore = await cookies();
+        const addingFor = cookieStore.get('add-account-for')?.value;
+        if (addingFor) {
+          cookieStore.delete('add-account-for');
+          if (addingFor !== user.id) {
+            // In Auth.js v5, user+account are written to the DB *after* the
+            // signIn callback returns true. So at this point, user.id may not
+            // exist yet. Check whether the OAuth account already exists instead.
+            const addingForExists = await db.user.findUnique({
+              where: { id: addingFor },
+              select: { id: true },
+            });
+
+            if (addingForExists && account?.provider && account?.providerAccountId) {
+              const existingAccount = await db.account.findFirst({
+                where: {
+                  provider: account.provider,
+                  providerAccountId: account.providerAccountId,
+                },
+                select: { userId: true },
+              });
+
+              if (!existingAccount) {
+                // Account not yet in DB — Auth.js is about to create a ghost user
+                // and link this account to them. Pre-create the account under the
+                // intended user and abort the ghost sign-in.
+                await db.account.create({
+                  data: {
+                    userId: addingFor,
+                    type: account.type,
+                    provider: account.provider,
+                    providerAccountId: account.providerAccountId,
+                    refresh_token: (account.refresh_token as string) ?? null,
+                    access_token: (account.access_token as string) ?? null,
+                    expires_at: (account.expires_at as number) ?? null,
+                    token_type: (account.token_type as string) ?? null,
+                    scope: (account.scope as string) ?? null,
+                    id_token: (account.id_token as string) ?? null,
+                    session_state: (account.session_state as string) ?? null,
+                  },
+                });
+                return '/account-preferences';
+              }
+
+              if (existingAccount.userId === addingFor) {
+                // Already linked to this user (e.g. concurrent request) — no-op
+                return '/account-preferences';
+              }
+            }
+
+            return '/account-preferences?error=AccountAlreadyLinked';
+          }
+        }
+      } catch {
+        // cookies() unavailable outside request context — safe to ignore
+      }
+
       if (account?.provider === 'github' && profile?.id && user.id) {
         await db.user
           .update({

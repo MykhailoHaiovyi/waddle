@@ -65,7 +65,7 @@ export function LoginOptions() {
           type="submit"
           variant="outline"
           size="lg"
-          className="w-full gap-2.5 rounded-lg py-3 text-[0.8125rem] font-medium hover:border-border-hv hover:bg-surface active:scale-[0.98]"
+          className="w-full gap-2.5 rounded-lg py-3 text-[0.8125rem] font-medium hover:border-border-hv hover:bg-surface hover:text-foreground active:scale-[0.98]"
         >
           <GoogleIcon />
           Continue with Google

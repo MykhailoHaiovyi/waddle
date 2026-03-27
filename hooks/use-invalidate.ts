@@ -8,6 +8,7 @@ import {
 } from '@/hooks/use-achievements';
 import { activePartnersQueryKey } from '@/hooks/use-active-partners';
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
+import { linkedAccountsQueryKey } from '@/hooks/use-linked-accounts';
 import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
 import { myPartnersKey } from '@/hooks/use-my-partners';
 import { profileQueryKey } from '@/hooks/use-profile';
@@ -38,5 +39,6 @@ export function useInvalidate() {
     partners: () =>
       Promise.all([inv(myPartnersKey), inv(activePartnersQueryKey)]),
     profile: () => inv(profileQueryKey),
+    linkedAccounts: () => inv(linkedAccountsQueryKey),
   };
 }

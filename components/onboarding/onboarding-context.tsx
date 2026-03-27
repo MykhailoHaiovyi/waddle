@@ -6,12 +6,14 @@ import { createContext, useContext, useState } from 'react';
 import { normalizeTimezone } from '@/lib/constants';
 
 type OnboardingContextValue = {
+  name: string;
   skills: string[];
   goals: string[];
   experience: string;
   timezone: string;
   contactInfo: string;
   error: string | null;
+  setName: (name: string) => void;
   toggleSkill: (skill: string) => void;
   toggleGoal: (goal: string) => void;
   setExperience: (level: string) => void;
@@ -22,7 +24,14 @@ type OnboardingContextValue = {
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 
-export function OnboardingProvider({ children }: { children: ReactNode }) {
+export function OnboardingProvider({
+  children,
+  initialName = '',
+}: {
+  children: ReactNode;
+  initialName?: string;
+}) {
+  const [name, setName] = useState(initialName);
   const [skills, setSkills] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
   const [experience, setExperience] = useState('');
@@ -49,12 +58,14 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   return (
     <OnboardingContext
       value={{
+        name,
         skills,
         goals,
         experience,
         timezone,
         contactInfo,
         error,
+        setName,
         toggleSkill,
         toggleGoal,
         setExperience,

@@ -45,25 +45,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             // In Auth.js v5, user+account are written to the DB *after* the
             // signIn callback returns true. So at this point, user.id may not
             // exist yet. Check whether the OAuth account already exists instead.
-            const [addingForExists, existingAccount] = await Promise.all([
-              db.user.findUnique({ where: { id: addingFor }, select: { id: true } }),
-              account?.provider && account?.providerAccountId
-                ? db.account.findFirst({
-                    where: {
-                      provider: account.provider,
-                      providerAccountId: account.providerAccountId,
-                    },
-                    select: { userId: true },
-                  })
-                : Promise.resolve(null),
-            ]);
+            const addingForExists = await db.user.findUnique({
+              where: { id: addingFor },
+              select: { id: true },
+            });
 
-            if (addingForExists && account?.provider && account?.providerAccountId) {
-
-              if (!existingAccount) {
-                // Account not yet in DB — Auth.js is about to create a ghost user
-                // and link this account to them. Pre-create the account under the
-                // intended user and abort the ghost sign-in.
+            if (
+              addingForExists &&
+              account?.provider &&
+              account?.providerAccountId
+            ) {
+              // Attempt to create the account record atomically. If a concurrent
+              // request already created it (P2002), read back to check ownership
+              // instead of doing a findFirst-then-create which has a TOCTOU gap.
+              let createSucceeded = false;
+              try {
                 await db.account.create({
                   data: {
                     userId: addingFor,
@@ -79,6 +75,25 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     session_state: (account.session_state as string) ?? null,
                   },
                 });
+                createSucceeded = true;
+              } catch (err) {
+                const code = (err as { code?: string })?.code;
+                if (code !== 'P2002') throw err; // unexpected — bubble to outer catch
+                // Account already exists — check who owns it
+                const linked = await db.account.findFirst({
+                  where: {
+                    provider: account.provider,
+                    providerAccountId: account.providerAccountId,
+                  },
+                  select: { userId: true },
+                });
+                if (linked?.userId !== addingFor) {
+                  return '/account-preferences?error=AccountAlreadyLinked';
+                }
+                // Already linked to addingFor (concurrent request) — no-op, fall through
+              }
+
+              if (createSucceeded) {
                 // Backfill provider-specific fields that the normal flow would set
                 const providerData: { githubId?: string; googleId?: string } =
                   {};
@@ -86,7 +101,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                   providerData.githubId = String(profile.id);
                 if (account.provider === 'google' && profile?.sub)
                   providerData.googleId = String(profile.sub);
-
                 if (Object.keys(providerData).length > 0) {
                   await db.user
                     .update({ where: { id: addingFor }, data: providerData })
@@ -110,16 +124,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     })
                     .catch(() => {});
                 }
-                return '/account-preferences';
               }
 
-              if (existingAccount.userId === addingFor) {
-                // Already linked to this user (e.g. concurrent request) — no-op
-                return '/account-preferences';
-              }
+              return '/account-preferences';
             }
-
-            return '/account-preferences?error=AccountAlreadyLinked';
           }
         }
       } catch {
@@ -169,7 +177,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               ...(p?.email && !user.email ? { email: String(p.email) } : {}),
             },
           })
-          .catch((err) => console.error('[linkAccount] google update failed:', err));
+          .catch((err) =>
+            console.error('[linkAccount] google update failed:', err),
+          );
       }
 
       if (account.provider === 'github') {
@@ -181,7 +191,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               ...(p?.email && !user.email ? { email: String(p.email) } : {}),
             },
           })
-          .catch((err) => console.error('[linkAccount] github update failed:', err));
+          .catch((err) =>
+            console.error('[linkAccount] github update failed:', err),
+          );
       }
     },
   },

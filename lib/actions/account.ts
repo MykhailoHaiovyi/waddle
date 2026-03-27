@@ -17,7 +17,9 @@ if (!AUTH_SECRET) throw new Error('AUTH_SECRET env var is not set');
 const resend = new Resend(process.env.AUTH_RESEND_KEY);
 
 function signToken(raw: string): string {
-  return createHmac('sha256', AUTH_SECRET as string).update(raw).digest('hex');
+  return createHmac('sha256', AUTH_SECRET as string)
+    .update(raw)
+    .digest('hex');
 }
 
 export async function getLinkedAccounts() {
@@ -107,7 +109,9 @@ export async function prepareEmailLink(email: string) {
   });
   if (conflict) return parsed.data; // neutral — don't reveal whether email is taken
 
-  const existing = await db.pendingEmailLink.findUnique({ where: { email: parsed.data } });
+  const existing = await db.pendingEmailLink.findUnique({
+    where: { userId: session.user.id },
+  });
   if (existing && existing.expiresAt > new Date(Date.now() + 59 * 60 * 1000)) {
     return parsed.data; // sent less than 60s ago — skip resend
   }
@@ -117,9 +121,9 @@ export async function prepareEmailLink(email: string) {
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
   await db.pendingEmailLink.upsert({
-    where: { email: parsed.data },
+    where: { userId: session.user.id },
     create: { userId: session.user.id, email: parsed.data, token, expiresAt },
-    update: { userId: session.user.id, token, expiresAt },
+    update: { email: parsed.data, token, expiresAt },
   });
 
   const verifyUrl = `${process.env.AUTH_URL}/api/auth/verify-email-link?token=${raw}`;
@@ -155,7 +159,8 @@ export async function confirmEmailLink(raw: string) {
   const token = signToken(raw);
   const pending = await db.pendingEmailLink.findUnique({ where: { token } });
 
-  if (!pending || pending.expiresAt < new Date()) redirect('/account-preferences?error=LinkExpired');
+  if (!pending || pending.expiresAt < new Date())
+    redirect('/account-preferences?error=LinkExpired');
 
   await db.$transaction([
     db.user.update({

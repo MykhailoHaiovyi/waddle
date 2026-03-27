@@ -10,7 +10,11 @@ import { auth, signIn } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { generateRawToken, signToken } from '@/lib/email-token';
 
-const resend = new Resend(process.env.AUTH_RESEND_KEY);
+function getResend() {
+  const key = process.env.AUTH_RESEND_KEY;
+  if (!key) throw new Error('AUTH_RESEND_KEY env var is not set');
+  return new Resend(key);
+}
 
 export async function getLinkedAccounts() {
   const session = await auth();
@@ -117,7 +121,7 @@ export async function prepareEmailLink(email: string) {
   });
 
   const verifyUrl = `${process.env.AUTH_URL}/api/auth/verify-email-link?token=${raw}`;
-  await resend.emails.send({
+  await getResend().emails.send({
     from: process.env.EMAIL_FROM!,
     to: parsed.data,
     subject: 'Verify your email — PairWaddle',

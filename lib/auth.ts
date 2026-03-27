@@ -50,7 +50,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               select: { id: true },
             });
 
-            if (addingForExists && account?.provider && account?.providerAccountId) {
+            if (
+              addingForExists &&
+              account?.provider &&
+              account?.providerAccountId
+            ) {
               const existingAccount = await db.account.findFirst({
                 where: {
                   provider: account.provider,

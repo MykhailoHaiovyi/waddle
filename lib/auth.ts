@@ -82,6 +82,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     session_state: (account.session_state as string) ?? null,
                   },
                 });
+                // Also backfill User.email if missing — prevents Resend from
+                // creating a duplicate account when the user later signs in by email.
+                if (user.email) {
+                  await db.user
+                    .updateMany({
+                      where: { id: addingFor, email: null },
+                      data: { email: user.email },
+                    })
+                    .catch(() => {});
+                }
                 return '/account-preferences';
               }
 
@@ -102,7 +112,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         await db.user
           .update({
             where: { id: user.id },
-            data: { githubId: String(profile.id) },
+            data: {
+              githubId: String(profile.id),
+              // Backfill email if missing so Resend can find this user later
+              ...(profile.email && !user.email
+                ? { email: String(profile.email) }
+                : {}),
+            },
           })
           .catch((err) =>
             console.error('[signIn] githubId update failed:', err),
@@ -112,7 +128,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         await db.user
           .update({
             where: { id: user.id },
-            data: { googleId: String(profile.sub) },
+            data: {
+              googleId: String(profile.sub),
+              // Google always provides email — backfill if missing
+              ...(profile.email && !user.email
+                ? { email: String(profile.email) }
+                : {}),
+            },
           })
           .catch((err) =>
             console.error('[signIn] googleId update failed:', err),

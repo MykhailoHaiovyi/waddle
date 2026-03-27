@@ -1,5 +1,7 @@
 'use server';
 
+import { z } from 'zod';
+
 import { signIn } from '@/lib/auth';
 
 export async function signInWithGitHub() {
@@ -11,6 +13,7 @@ export async function signInWithGoogle() {
 }
 
 export async function signInWithEmail(formData: FormData) {
-  const email = formData.get('email') as string;
-  await signIn('resend', { email, redirectTo: '/dashboard' });
+  const parsed = z.string().email().safeParse(formData.get('email'));
+  if (!parsed.success) return;
+  await signIn('resend', { email: parsed.data, redirectTo: '/dashboard' });
 }

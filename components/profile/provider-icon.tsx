@@ -6,7 +6,7 @@ export type Provider = (typeof ALL_PROVIDERS)[number];
 export const PROVIDER_LABELS: Record<Provider, string> = {
   github: 'GitHub',
   google: 'Google',
-  resend: 'Email (magic link)',
+  resend: 'Email',
 };
 
 export function ProviderIcon({ provider }: { provider: Provider }) {

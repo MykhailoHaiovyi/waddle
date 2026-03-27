@@ -42,7 +42,12 @@ export function LoginMethodsSection({ error }: { error?: string }) {
   const accountByProvider = Object.fromEntries(
     (data?.accounts ?? []).map((a) => [a.provider, a.id]),
   );
-  const isOnly = (data?.accounts ?? []).length === 1;
+  const isOnly = (data?.accounts ?? []).length <= 1 && !data?.hasEmail;
+
+  const isLinked = (provider: (typeof ALL_PROVIDERS)[number]) =>
+    provider === 'resend'
+      ? (data?.hasEmail ?? false)
+      : provider in accountByProvider;
 
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
@@ -59,6 +64,7 @@ export function LoginMethodsSection({ error }: { error?: string }) {
               key={provider}
               provider={provider}
               accountId={accountByProvider[provider] ?? null}
+              linked={isLinked(provider)}
               isOnly={isOnly}
             />
           ))}

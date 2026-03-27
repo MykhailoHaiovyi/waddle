@@ -27,8 +27,15 @@ export async function removeAccount(accountId: string) {
   const session = await auth();
   if (!session?.user?.id) throw new Error('UNAUTHORIZED');
 
-  const count = await db.account.count({ where: { userId: session.user.id } });
-  if (count <= 1) throw new Error('Cannot remove your only login method');
+  const [count, user] = await Promise.all([
+    db.account.count({ where: { userId: session.user.id } }),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { email: true },
+    }),
+  ]);
+  if (count <= 1 && !user?.email)
+    throw new Error('Cannot remove your only login method');
 
   await db.account.delete({
     where: { id: accountId, userId: session.user.id },
@@ -45,6 +52,7 @@ export async function addLoginMethod(provider: string) {
     path: '/',
     maxAge: 60 * 10,
     sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
   });
 
   await signIn(provider, { redirectTo: '/account-preferences' });

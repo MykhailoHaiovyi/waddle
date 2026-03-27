@@ -1,6 +1,7 @@
 'use server';
 
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import { Resend } from 'resend';
 import { z } from 'zod';
@@ -125,8 +126,8 @@ export async function prepareEmailLink(email: string) {
   await resend.emails.send({
     from: process.env.EMAIL_FROM!,
     to: parsed.data,
-    subject: 'Verify your email — Waddle',
-    html: `<p>Click below to add this email to your Waddle account. The link expires in 1 hour.</p>
+    subject: 'Verify your email — PairWaddle',
+    html: `<p>Click below to add this email to your PairWaddle account. The link expires in 1 hour.</p>
            <p><a href="${verifyUrl}">${verifyUrl}</a></p>
            <p>If you didn't request this, ignore this email.</p>`,
   });
@@ -148,4 +149,21 @@ export async function addLoginMethod(provider: string) {
   });
 
   await signIn(provider, { redirectTo: '/account-preferences' });
+}
+
+export async function confirmEmailLink(raw: string) {
+  const token = signToken(raw);
+  const pending = await db.pendingEmailLink.findUnique({ where: { token } });
+
+  if (!pending || pending.expiresAt < new Date()) redirect('/account-preferences?error=LinkExpired');
+
+  await db.$transaction([
+    db.user.update({
+      where: { id: pending.userId },
+      data: { email: pending.email, emailVerified: new Date() },
+    }),
+    db.pendingEmailLink.delete({ where: { token } }),
+  ]);
+
+  redirect('/account-preferences');
 }

@@ -11,6 +11,9 @@ function signToken(raw: string): string {
   return createHmac('sha256', AUTH_SECRET as string).update(raw).digest('hex');
 }
 
+// GET only validates the token and hands off to the confirmation page.
+// No DB writes here — link prefetchers (Gmail, Slack, etc.) auto-fetch
+// email links and would consume the token before the user clicks it.
 export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get('token');
   if (!raw)
@@ -22,13 +25,5 @@ export async function GET(req: NextRequest) {
   if (!pending || pending.expiresAt < new Date())
     return NextResponse.redirect(new URL('/account-preferences?error=LinkExpired', req.url));
 
-  await db.$transaction([
-    db.user.update({
-      where: { id: pending.userId },
-      data: { email: pending.email, emailVerified: new Date() },
-    }),
-    db.pendingEmailLink.delete({ where: { token } }),
-  ]);
-
-  return NextResponse.redirect(new URL('/account-preferences', req.url));
+  return NextResponse.redirect(new URL(`/verify-email?token=${encodeURIComponent(raw)}`, req.url));
 }

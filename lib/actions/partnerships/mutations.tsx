@@ -1,9 +1,15 @@
 'use server';
 
+import { after } from 'next/server';
+
 import { awardBadgesForUser } from '@/lib/actions/achievements';
 import { syncIsLooking } from '@/lib/actions/partner-requests';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { appUrl } from '@/lib/emails/config';
+import { sendEmail } from '@/lib/emails/send-email';
+import { PartnerRequestAcceptedEmail } from '@/lib/emails/templates/partner-request-accepted';
+import { PartnerRequestDeclinedEmail } from '@/lib/emails/templates/partner-request-declined';
 import { createNotification } from '@/lib/notifications';
 
 export async function endPartnership(partnershipId: string) {
@@ -162,6 +168,18 @@ export async function acceptRequest(requestId: string) {
       requestId,
     );
 
+    after(async () => {
+      try {
+        await sendEmail({
+          recipientId: request.senderId,
+          subject: `${receiver?.name ?? 'Someone'} accepted your partner request on PairWaddle`,
+          template: <PartnerRequestAcceptedEmail acceptorName={receiver?.name ?? 'Someone'} appUrl={appUrl} />,
+        });
+      } catch (err) {
+        console.error('[email] partner-request-accepted:', err);
+      }
+    });
+
     // ── Award partnership badges for both users ────────────
     const partnershipCheckList = ['first-match', 'duo'];
     const basePartnershipContext = {
@@ -223,6 +241,18 @@ export async function declineRequest(requestId: string) {
     `${session.user.name ?? 'Someone'} declined your partner request`,
     requestId,
   );
+
+  after(async () => {
+    try {
+      await sendEmail({
+        recipientId: request.senderId,
+        subject: 'Your partner request on PairWaddle was not accepted',
+        template: <PartnerRequestDeclinedEmail declinerName={session.user.name ?? 'Someone'} appUrl={appUrl} />,
+      });
+    } catch (err) {
+      console.error('[email] partner-request-declined:', err);
+    }
+  });
 
   return { success: true };
 }

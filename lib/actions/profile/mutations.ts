@@ -91,6 +91,18 @@ export async function updateProfile(data: ProfileData) {
   return { success: true };
 }
 
+export async function updateEmailNotifications(enabled: boolean) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: 'Unauthorized' };
+
+  await db.user.update({
+    where: { id: session.user.id },
+    data: { emailNotifications: enabled },
+  });
+
+  return { emailNotifications: enabled };
+}
+
 export async function deleteAccount() {
   const session = await auth();
 

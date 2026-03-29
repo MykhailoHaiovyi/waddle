@@ -18,10 +18,16 @@ import type { IncomingRequest } from '@/types';
 
 type IncomingRequestCardProps = {
   request: IncomingRequest;
-  onRespond: (requestId: string, action: 'ACCEPTED' | 'DECLINED') => Promise<void>;
+  onRespond: (
+    requestId: string,
+    action: 'ACCEPTED' | 'DECLINED',
+  ) => Promise<void>;
 };
 
-export function IncomingRequestCard({ request, onRespond }: IncomingRequestCardProps) {
+export function IncomingRequestCard({
+  request,
+  onRespond,
+}: IncomingRequestCardProps) {
   const { sender } = request;
   const [isResponding, startTransition] = useTransition();
 

@@ -3,11 +3,12 @@
 import { useTransition } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
-
 import { toast } from 'sonner';
 
 import { Switch } from '@/components/ui/switch';
+
 import { profileQueryKey, useProfile } from '@/hooks/use-profile';
+
 import { updateEmailNotifications } from '@/lib/actions/profile';
 
 export function NotificationPreferences() {
@@ -22,10 +23,14 @@ export function NotificationPreferences() {
       const result = await updateEmailNotifications(value);
       if ('emailNotifications' in result) {
         queryClient.setQueryData(profileQueryKey, (prev: typeof profile) =>
-          prev ? { ...prev, emailNotifications: result.emailNotifications } : prev,
+          prev
+            ? { ...prev, emailNotifications: result.emailNotifications }
+            : prev,
         );
       } else {
-        toast.error('Failed to update notification preferences. Please try again.');
+        toast.error(
+          'Failed to update notification preferences. Please try again.',
+        );
       }
     });
   }

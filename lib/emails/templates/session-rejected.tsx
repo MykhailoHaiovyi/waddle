@@ -23,10 +23,17 @@ export function SessionRejectedEmail({ sessionType, appUrl }: Props) {
       <Body>
         <Container>
           <Section style={{ textAlign: 'center' }}>
-            <Img src={`${appUrl}/icon.png`} alt="PairWaddle" width={40} height={40} style={{ margin: '0 auto' }} />
+            <Img
+              src={`${appUrl}/icon.png`}
+              alt="PairWaddle"
+              width={40}
+              height={40}
+              style={{ margin: '0 auto' }}
+            />
           </Section>
           <Text>
-            Your {sessionType.toLowerCase().replace(/_/g, ' ')} session was not confirmed by your partner. No XP has been awarded.
+            Your {sessionType.toLowerCase().replace(/_/g, ' ')} session was not
+            confirmed by your partner. No XP has been awarded.
           </Text>
           <Button href={`${appUrl}/sessions`}>View Sessions</Button>
         </Container>

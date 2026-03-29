@@ -134,7 +134,9 @@ export function MatchCard({
             <Button
               disabled={connectDisabled}
               onClick={() =>
-                startConnectTransition(() => onConnect(match.id, match.matchScore))
+                startConnectTransition(() =>
+                  onConnect(match.id, match.matchScore),
+                )
               }
             >
               <UserPlus className="mr-1 h-4 w-4" />

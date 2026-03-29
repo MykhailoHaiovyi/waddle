@@ -23,9 +23,17 @@ export function PartnerRequestReceivedEmail({ senderName, appUrl }: Props) {
       <Body>
         <Container>
           <Section style={{ textAlign: 'center' }}>
-            <Img src={`${appUrl}/icon.png`} alt="PairWaddle" width={40} height={40} style={{ margin: '0 auto' }} />
+            <Img
+              src={`${appUrl}/icon.png`}
+              alt="PairWaddle"
+              width={40}
+              height={40}
+              style={{ margin: '0 auto' }}
+            />
           </Section>
-          <Text>{senderName} wants to be your accountability partner on PairWaddle.</Text>
+          <Text>
+            {senderName} wants to be your accountability partner on PairWaddle.
+          </Text>
           <Button href={`${appUrl}/matches/requests`}>View Request</Button>
         </Container>
       </Body>

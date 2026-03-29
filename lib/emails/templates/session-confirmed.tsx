@@ -30,10 +30,18 @@ export function SessionConfirmedEmail({
       <Body>
         <Container>
           <Section style={{ textAlign: 'center' }}>
-            <Img src={`${appUrl}/icon.png`} alt="PairWaddle" width={40} height={40} style={{ margin: '0 auto' }} />
+            <Img
+              src={`${appUrl}/icon.png`}
+              alt="PairWaddle"
+              width={40}
+              height={40}
+              style={{ margin: '0 auto' }}
+            />
           </Section>
           <Text>
-            {confirmerName} confirmed your {sessionType.toLowerCase().replace(/_/g, ' ')} session. You earned {String(xpEarned)} XP!
+            {confirmerName} confirmed your{' '}
+            {sessionType.toLowerCase().replace(/_/g, ' ')} session. You earned{' '}
+            {String(xpEarned)} XP!
           </Text>
           <Button href={`${appUrl}/sessions`}>View Sessions</Button>
         </Container>

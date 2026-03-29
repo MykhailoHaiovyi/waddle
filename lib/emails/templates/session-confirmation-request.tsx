@@ -26,14 +26,23 @@ export function SessionConfirmationRequestEmail({
   return (
     <Html>
       <Head />
-      <Preview>{loggerName} logged a session and needs your confirmation</Preview>
+      <Preview>
+        {loggerName} logged a session and needs your confirmation
+      </Preview>
       <Body>
         <Container>
           <Section style={{ textAlign: 'center' }}>
-            <Img src={`${appUrl}/icon.png`} alt="PairWaddle" width={40} height={40} style={{ margin: '0 auto' }} />
+            <Img
+              src={`${appUrl}/icon.png`}
+              alt="PairWaddle"
+              width={40}
+              height={40}
+              style={{ margin: '0 auto' }}
+            />
           </Section>
           <Text>
-            {loggerName} logged a {sessionType.toLowerCase().replace(/_/g, ' ')} session ({durationMins} min) and is waiting for your confirmation.
+            {loggerName} logged a {sessionType.toLowerCase().replace(/_/g, ' ')}{' '}
+            session ({durationMins} min) and is waiting for your confirmation.
           </Text>
           <Button href={`${appUrl}/sessions`}>Confirm or Reject</Button>
         </Container>

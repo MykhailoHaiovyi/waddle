@@ -22,7 +22,10 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
 
   if (visibleRequests.length === 0) return null;
 
-  async function handleRespond(requestId: string, action: 'ACCEPTED' | 'DECLINED') {
+  async function handleRespond(
+    requestId: string,
+    action: 'ACCEPTED' | 'DECLINED',
+  ) {
     const result =
       action === 'ACCEPTED'
         ? await acceptRequest(requestId)
@@ -47,7 +50,11 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
       </span>
 
       {visibleRequests.map((req) => (
-        <IncomingRequestCard key={req.id} request={req} onRespond={handleRespond} />
+        <IncomingRequestCard
+          key={req.id}
+          request={req}
+          onRespond={handleRespond}
+        />
       ))}
     </div>
   );

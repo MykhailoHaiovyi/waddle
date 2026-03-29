@@ -173,7 +173,12 @@ export async function acceptRequest(requestId: string) {
         await sendEmail({
           recipientId: request.senderId,
           subject: `${receiver?.name ?? 'Someone'} accepted your partner request on PairWaddle`,
-          template: <PartnerRequestAcceptedEmail acceptorName={receiver?.name ?? 'Someone'} appUrl={appUrl} />,
+          template: (
+            <PartnerRequestAcceptedEmail
+              acceptorName={receiver?.name ?? 'Someone'}
+              appUrl={appUrl}
+            />
+          ),
         });
       } catch (err) {
         console.error('[email] partner-request-accepted:', err);
@@ -247,7 +252,12 @@ export async function declineRequest(requestId: string) {
       await sendEmail({
         recipientId: request.senderId,
         subject: 'Your partner request on PairWaddle was not accepted',
-        template: <PartnerRequestDeclinedEmail declinerName={session.user.name ?? 'Someone'} appUrl={appUrl} />,
+        template: (
+          <PartnerRequestDeclinedEmail
+            declinerName={session.user.name ?? 'Someone'}
+            appUrl={appUrl}
+          />
+        ),
       });
     } catch (err) {
       console.error('[email] partner-request-declined:', err);

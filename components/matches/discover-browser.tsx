@@ -54,7 +54,7 @@ export function DiscoverBrowser({
   }, [session?.user?.id, joinRoom, leaveRoom]);
 
   const invalidate = useInvalidate();
-  
+
   async function handleSimulateRequest(senderId: string) {
     const result = await simulateIncomingRequest(senderId);
     if ('error' in result) {

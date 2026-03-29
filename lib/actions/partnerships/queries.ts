@@ -2,7 +2,6 @@
 
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { computeMatchScore } from '@/lib/matching';
 import { activePartnershipFilter, computeStreak } from '@/lib/partnerships';
 
 import type { MyPartnersData, PartnerCardData } from '@/types';
@@ -16,17 +15,13 @@ export async function getMyPartners(): Promise<MyPartnersData> {
   const [viewer, partnerships] = await Promise.all([
     db.user.findUnique({
       where: { id: userId },
-      include: { skills: true, goals: true },
+      select: { maxPartners: true },
     }),
     db.partnership.findMany({
       where: activePartnershipFilter(userId),
       include: {
-        user1: {
-          include: { skills: { include: { skill: true } }, goals: true },
-        },
-        user2: {
-          include: { skills: { include: { skill: true } }, goals: true },
-        },
+        user1: { include: { skills: { include: { skill: true } } } },
+        user2: { include: { skills: { include: { skill: true } } } },
         sessions: { select: { createdAt: true } },
       },
     }),
@@ -34,23 +29,30 @@ export async function getMyPartners(): Promise<MyPartnersData> {
 
   if (!viewer) return { partners: [], maxPartners: 2 };
 
+  const partnerIds = partnerships.map((p) =>
+    p.user1Id === userId ? p.user2Id : p.user1Id,
+  );
+
+  const scoreRows = await db.matchScore.findMany({
+    where: {
+      OR: [
+        { user1Id: userId, user2Id: { in: partnerIds } },
+        { user2Id: userId, user1Id: { in: partnerIds } },
+      ],
+    },
+    select: { user1Id: true, user2Id: true, score: true },
+  });
+
+  const scoreMap = new Map(
+    scoreRows.map((s) => [`${s.user1Id}:${s.user2Id}`, s.score]),
+  );
+
   const partners: PartnerCardData[] = partnerships
     .map((p) => {
       const partner = p.user1Id === userId ? p.user2 : p.user1;
-      const matchScore = computeMatchScore(
-        {
-          skills: viewer.skills,
-          goals: viewer.goals,
-          timezone: viewer.timezone ?? 'UTC',
-          experience: viewer.experience,
-        },
-        {
-          skills: partner.skills,
-          goals: partner.goals,
-          timezone: partner.timezone ?? 'UTC',
-          experience: partner.experience,
-        },
-      );
+      const partnerId = p.user1Id === userId ? p.user2Id : p.user1Id;
+      const [u1, u2] = [userId, partnerId].sort();
+      const matchScore = scoreMap.get(`${u1}:${u2}`) ?? 0;
 
       const sessionDates = p.sessions.map((s) => s.createdAt);
       const daysTogether = Math.floor(
@@ -78,7 +80,5 @@ export async function getMyPartners(): Promise<MyPartnersData> {
     })
     .sort((a, b) => b.matchScore - a.matchScore);
 
-  return JSON.parse(
-    JSON.stringify({ partners, maxPartners: viewer.maxPartners }),
-  ) as MyPartnersData;
+  return { partners, maxPartners: viewer.maxPartners };
 }

@@ -7,6 +7,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { usePwaInstall } from '@/hooks/use-pwa-install';
+
 import { STORAGE_KEYS } from '@/lib/constants';
 
 export function InstallHint() {
@@ -15,9 +16,13 @@ export function InstallHint() {
   const { canInstall, install, installed } = usePwaInstall();
 
   useEffect(() => {
-    if (installed) { setVisible(false); return; }
+    if (installed) {
+      setVisible(false);
+      return;
+    }
 
-    const dismissed = localStorage.getItem(STORAGE_KEYS.pwaHintDismissed) === 'true';
+    const dismissed =
+      localStorage.getItem(STORAGE_KEYS.pwaHintDismissed) === 'true';
     if (dismissed) return;
 
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);

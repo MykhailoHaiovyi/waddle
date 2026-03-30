@@ -2,11 +2,18 @@ import webpush from 'web-push';
 
 import { db } from '@/lib/db';
 
-const { VAPID_EMAIL, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
+const { VAPID_EMAIL, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } =
+  process.env;
 if (!VAPID_EMAIL || !NEXT_PUBLIC_VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
-  console.warn('[web-push] Missing VAPID env vars — push notifications disabled. Check .env.example');
+  console.warn(
+    '[web-push] Missing VAPID env vars — push notifications disabled. Check .env.example',
+  );
 } else {
-  webpush.setVapidDetails(VAPID_EMAIL, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails(
+    VAPID_EMAIL,
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY,
+  );
 }
 
 interface PushPayload {

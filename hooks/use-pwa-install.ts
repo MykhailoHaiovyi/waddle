@@ -19,7 +19,9 @@ if (typeof window !== 'undefined') {
 }
 
 export function usePwaInstall() {
-  const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(_cached);
+  const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(
+    _cached,
+  );
   const [installed, setInstalled] = useState(false);
 
   // Sync in case the event fired between module load and component mount

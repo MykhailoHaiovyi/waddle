@@ -7,6 +7,7 @@ import { Bell, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { usePushSubscription } from '@/hooks/use-push-subscription';
+
 import { STORAGE_KEYS } from '@/lib/constants';
 
 export function NotificationPrompt() {
@@ -17,7 +18,8 @@ export function NotificationPrompt() {
     if (!('Notification' in window) || !('PushManager' in window)) return;
     if (Notification.permission === 'denied') return;
     if (!window.matchMedia('(display-mode: standalone)').matches) return;
-    if (localStorage.getItem(STORAGE_KEYS.pwaNotificationsDismissed) === 'true') return;
+    if (localStorage.getItem(STORAGE_KEYS.pwaNotificationsDismissed) === 'true')
+      return;
 
     const notificationsOn =
       Notification.permission === 'granted' &&
@@ -47,7 +49,9 @@ export function NotificationPrompt() {
     <div className="flex items-center justify-between gap-3 rounded-lg border border-teal-border bg-teal-bg px-4 py-3">
       <div className="flex items-center gap-3">
         <Bell size={16} className="shrink-0 text-teal" />
-        <p className="text-sm">Enable notifications to get partner updates instantly</p>
+        <p className="text-sm">
+          Enable notifications to get partner updates instantly
+        </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <Button size="sm" onClick={handleEnable}>

@@ -22,10 +22,12 @@ export function usePwaInstall() {
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(_cached);
   const [installed, setInstalled] = useState(false);
 
+  // Sync in case the event fired between module load and component mount
   useEffect(() => {
-    // Sync in case the event fired between module load and component mount
-    if (_cached && !prompt) setPrompt(_cached);
+    if (_cached) setPrompt(_cached);
+  }, []);
 
+  useEffect(() => {
     function onBeforeInstall(e: Event) {
       e.preventDefault();
       _cached = e as BeforeInstallPromptEvent;
@@ -45,7 +47,7 @@ export function usePwaInstall() {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
     };
-  }, [prompt]);
+  }, []);
 
   async function install() {
     if (!prompt) return;

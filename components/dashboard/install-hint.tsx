@@ -23,11 +23,11 @@ export function InstallHint() {
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isPwa = window.matchMedia('(display-mode: standalone)').matches;
 
-    if (!isPwa) {
+    if (!isPwa && (ios || canInstall)) {
       setIsIos(ios);
       setVisible(true);
     }
-  }, [installed]);
+  }, [installed, canInstall]);
 
   function dismiss() {
     localStorage.setItem(STORAGE_KEYS.pwaHintDismissed, 'true');

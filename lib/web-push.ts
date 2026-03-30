@@ -2,11 +2,12 @@ import webpush from 'web-push';
 
 import { db } from '@/lib/db';
 
-webpush.setVapidDetails(
-  process.env.VAPID_EMAIL!,
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!,
-);
+const { VAPID_EMAIL, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
+if (!VAPID_EMAIL || !NEXT_PUBLIC_VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+  console.warn('[web-push] Missing VAPID env vars — push notifications disabled. Check .env.example');
+} else {
+  webpush.setVapidDetails(VAPID_EMAIL, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+}
 
 interface PushPayload {
   title: string;
@@ -33,7 +34,8 @@ export async function sendPushNotification(
       typeof err === 'object' &&
       err !== null &&
       'statusCode' in err &&
-      (err as { statusCode: number }).statusCode === 410
+      ((err as { statusCode: number }).statusCode === 410 ||
+        (err as { statusCode: number }).statusCode === 404)
     ) {
       // Subscription expired — lazily clean up
       await db.pushSubscription.deleteMany({

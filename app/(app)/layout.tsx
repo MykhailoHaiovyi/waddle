@@ -6,8 +6,6 @@ import { Sidebar } from '@/components/layout/sidebar';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { Topbar } from '@/components/layout/topbar';
 import { Toaster } from '@/components/ui/sonner';
-import { InstallHint } from '@/components/dashboard/install-hint';
-import { NotificationPrompt } from '@/components/dashboard/notification-prompt';
 import { PushSubscriptionProvider } from '@/components/providers/push-subscription-provider';
 import { QueryProvider } from '@/components/providers/query-provider';
 
@@ -42,11 +40,7 @@ export default async function AppLayout({
         <div className="flex-1 flex flex-col lg:ml-60 min-w-0">
           <Topbar />
           <main className="flex-1 p-4 pb-24 lg:p-7 lg:pb-7">
-            <div className="flex flex-col gap-4">
-              <InstallHint />
-              <NotificationPrompt />
-              {children}
-            </div>
+            {children}
           </main>
         </div>
 

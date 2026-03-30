@@ -9,8 +9,11 @@ import { STORAGE_KEYS } from '@/lib/constants';
 // Private — only used by usePushSubscription
 async function registerPushSubscription(): Promise<void> {
   try {
-    await navigator.serviceWorker.register('/sw.js');
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+    ]);
+    if (!registration) return;
 
     const existing = await registration.pushManager.getSubscription();
     if (existing) return;
@@ -43,20 +46,6 @@ export function usePushSubscription() {
       return;
 
     registerPushSubscription();
-  }, [session?.user?.id]);
-
-  // Auto-request permission when running as installed PWA
-  useEffect(() => {
-    if (!session?.user?.id) return;
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    if (Notification.permission !== 'default') return;
-    if (!window.matchMedia('(display-mode: standalone)').matches) return;
-
-    Notification.requestPermission().then((permission) => {
-      if (permission !== 'granted') return;
-      localStorage.setItem(STORAGE_KEYS.desktopNotifications, 'true');
-      registerPushSubscription();
-    });
   }, [session?.user?.id]);
 
   return { register: registerPushSubscription };

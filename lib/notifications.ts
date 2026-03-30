@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+
 import type { NotificationType } from '@prisma/client';
 
 import { db } from '@/lib/db';
@@ -14,19 +16,18 @@ export async function createNotification(
     data: { userId, type, message, relatedId },
   });
 
-  const subscriptions = await db.pushSubscription.findMany({
-    where: { userId },
+  after(async () => {
+    const subs = await db.pushSubscription.findMany({ where: { userId } });
+    await Promise.allSettled(
+      subs.map((sub) =>
+        sendPushNotification(sub, {
+          title: 'PairWaddle',
+          body: message,
+          tag: type,
+          url: notificationNavMap[type] ?? '/dashboard',
+        }),
+      ),
+    );
   });
-
-  await Promise.allSettled(
-    subscriptions.map((sub) =>
-      sendPushNotification(sub, {
-        title: 'PairWaddle',
-        body: message,
-        tag: type,
-        url: notificationNavMap[type] ?? '/dashboard',
-      }),
-    ),
-  );
 }
 

@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       p256dh: keys.p256dh,
       auth: keys.auth,
     },
-    update: { userId: session.user.id },
+    update: { p256dh: keys.p256dh, auth: keys.auth },
   });
 
   return NextResponse.json({ ok: true });

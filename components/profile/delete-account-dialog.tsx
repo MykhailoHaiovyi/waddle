@@ -33,7 +33,10 @@ export function DeleteAccountDialog() {
     setCountdown(10);
     const id = window.setInterval(() => {
       setCountdown((prev) => {
-        if (prev === null || prev <= 1) return 0;
+        if (prev === null || prev <= 1) {
+          clearInterval(id);
+          return 0;
+        }
         return prev - 1;
       });
     }, 1000);
@@ -51,12 +54,19 @@ export function DeleteAccountDialog() {
     }
 
     // Clean up push subscription on this device (DB rows already cascade-deleted with the user)
-    if ('serviceWorker' in navigator) {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (subscription) {
-        await subscription.unsubscribe();
+    try {
+      if ('serviceWorker' in navigator) {
+        const registration = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+        ]);
+        if (registration) {
+          const subscription = await registration.pushManager.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+        }
       }
+    } catch {
+      // SW cleanup is best-effort — don't block account deletion
     }
     localStorage.removeItem(STORAGE_KEYS.desktopNotifications);
 

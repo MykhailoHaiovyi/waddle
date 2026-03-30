@@ -1,6 +1,8 @@
 import type { NotificationType } from '@prisma/client';
 
 import { db } from '@/lib/db';
+import { notificationNavMap } from '@/lib/notification-nav-map';
+import { sendPushNotification } from '@/lib/web-push';
 
 export async function createNotification(
   userId: string,
@@ -11,4 +13,20 @@ export async function createNotification(
   await db.notification.create({
     data: { userId, type, message, relatedId },
   });
+
+  const subscriptions = await db.pushSubscription.findMany({
+    where: { userId },
+  });
+
+  await Promise.allSettled(
+    subscriptions.map((sub) =>
+      sendPushNotification(sub, {
+        title: 'PairWaddle',
+        body: message,
+        tag: type,
+        url: notificationNavMap[type] ?? '/dashboard',
+      }),
+    ),
+  );
 }
+

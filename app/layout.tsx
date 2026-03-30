@@ -17,8 +17,15 @@ const syne = Syne({
 export const metadata: Metadata = {
   title: "PairWaddle",
   description: "Find your accountability partner",
-  other: {
-    "theme-color": "#0c0c0c",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'PairWaddle',
+  },
+  themeColor: '#6ecec8',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon.png' }],
+    apple: '/icons/icon-180.png',
   },
 };
 

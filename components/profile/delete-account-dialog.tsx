@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 
 import { deleteAccount } from '@/lib/actions/profile';
+import { STORAGE_KEYS } from '@/lib/constants';
 
 export function DeleteAccountDialog() {
   const [open, setOpen] = useState(false);
@@ -51,6 +52,24 @@ export function DeleteAccountDialog() {
       setOpen(false);
       return;
     }
+
+    // Clean up push subscription on this device (DB rows already cascade-deleted with the user)
+    try {
+      if ('serviceWorker' in navigator) {
+        const registration = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+        ]);
+        if (registration) {
+          const subscription = await registration.pushManager.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+        }
+      }
+    } catch {
+      // SW cleanup is best-effort — don't block account deletion
+    }
+    localStorage.removeItem(STORAGE_KEYS.desktopNotifications);
+
     await signOut({ callbackUrl: '/' });
   };
 

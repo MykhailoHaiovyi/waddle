@@ -78,6 +78,9 @@ model User {
   isLooking            Boolean @default(true)
   onboardingCompleted  Boolean @default(false)
 
+  // Preferences
+  emailNotifications   Boolean @default(true)
+
   // Auth.js relations
   accounts         Account[]
   sessions         Session[]
@@ -93,6 +96,7 @@ model User {
   pairSessions     PairSession[]
   badges           UserBadge[]
   notifications    Notification[]
+  pushSubscriptions PushSubscription[]
   matchScoresAsUser1 MatchScore[] @relation("MatchScoresAsUser1")
   matchScoresAsUser2 MatchScore[] @relation("MatchScoresAsUser2")
   matchScoreJob          MatchScoreJob?
@@ -294,4 +298,18 @@ model Notification {
   read      Boolean          @default(false)
   relatedId String?          // partnershipId, requestId, or badgeId depending on type
   createdAt DateTime         @default(now())
+}
+
+// ─── Push Subscriptions ───────────────────────────────────────
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

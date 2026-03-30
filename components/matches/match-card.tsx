@@ -1,5 +1,7 @@
 'use client';
 
+import { useTransition } from 'react';
+
 import { UserPlus } from 'lucide-react';
 
 import { AchievementsButton } from '@/components/achievements/achievements-button';
@@ -20,9 +22,8 @@ import { usePresenceStore } from '@/store/presence-store';
 
 type MatchCardProps = {
   match: Match;
-  onConnect: (id: string, score: number) => void;
+  onConnect: (id: string, score: number) => Promise<void>;
   onSimulateRequest?: (id: string) => void;
-  isConnecting: boolean;
 };
 
 const goalLabel = new Map(GOAL_TYPES.map((g) => [g.value, g.label]));
@@ -37,9 +38,9 @@ export function MatchCard({
   match,
   onConnect,
   onSimulateRequest,
-  isConnecting,
 }: MatchCardProps) {
   const onlineUserIds = usePresenceStore((s) => s.onlineUserIds);
+  const [isConnecting, startConnectTransition] = useTransition();
   const isPending = match.requestStatus === 'PENDING';
   const isAccepted = match.requestStatus === 'ACCEPTED';
   const connectDisabled = isPending || isAccepted || isConnecting;
@@ -132,7 +133,11 @@ export function MatchCard({
 
             <Button
               disabled={connectDisabled}
-              onClick={() => onConnect(match.id, match.matchScore)}
+              onClick={() =>
+                startConnectTransition(() =>
+                  onConnect(match.id, match.matchScore),
+                )
+              }
             >
               <UserPlus className="mr-1 h-4 w-4" />
               {connectLabel(match.requestStatus)}

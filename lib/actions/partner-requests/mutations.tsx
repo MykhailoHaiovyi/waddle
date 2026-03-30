@@ -1,7 +1,13 @@
 'use server';
 
+import { after } from 'next/server';
+
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { appUrl } from '@/lib/emails/config';
+import { sendEmail } from '@/lib/emails/send-email';
+import { PartnerRequestAcceptedEmail } from '@/lib/emails/templates/partner-request-accepted';
+import { PartnerRequestReceivedEmail } from '@/lib/emails/templates/partner-request-received';
 import { createNotification } from '@/lib/notifications';
 import { activePartnershipFilter } from '@/lib/partnerships';
 
@@ -135,6 +141,35 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
       ),
     ]);
 
+    after(async () => {
+      try {
+        await Promise.all([
+          sendEmail({
+            recipientId: senderId,
+            subject: `${receiverName} is now your partner on PairWaddle!`,
+            template: (
+              <PartnerRequestAcceptedEmail
+                acceptorName={receiverName}
+                appUrl={appUrl}
+              />
+            ),
+          }),
+          sendEmail({
+            recipientId: receiverId,
+            subject: `${senderName} is now your partner on PairWaddle!`,
+            template: (
+              <PartnerRequestAcceptedEmail
+                acceptorName={senderName}
+                appUrl={appUrl}
+              />
+            ),
+          }),
+        ]);
+      } catch (err) {
+        console.error('[email] partner-request-accepted:', err);
+      }
+    });
+
     return { success: true, autoMatched: true };
   }
 
@@ -152,6 +187,23 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     `${senderName} wants to pair with you`,
     newRequest?.id,
   );
+
+  after(async () => {
+    try {
+      await sendEmail({
+        recipientId: receiverId,
+        subject: `${senderName} sent you a partner request on PairWaddle`,
+        template: (
+          <PartnerRequestReceivedEmail
+            senderName={senderName}
+            appUrl={appUrl}
+          />
+        ),
+      });
+    } catch (err) {
+      console.error('[email] partner-request-received:', err);
+    }
+  });
 
   return { success: true };
 }

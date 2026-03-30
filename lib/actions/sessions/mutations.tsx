@@ -1,10 +1,17 @@
 'use server';
 
+import { after } from 'next/server';
+
 import type { SessionType } from '@prisma/client';
 
 import { awardBadgesForUser } from '@/lib/actions/achievements';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { appUrl } from '@/lib/emails/config';
+import { sendEmail } from '@/lib/emails/send-email';
+import { SessionConfirmationRequestEmail } from '@/lib/emails/templates/session-confirmation-request';
+import { SessionConfirmedEmail } from '@/lib/emails/templates/session-confirmed';
+import { SessionRejectedEmail } from '@/lib/emails/templates/session-rejected';
 import { createNotification } from '@/lib/notifications';
 import { calculateXpEarned, computeSessionGamification } from '@/lib/sessions';
 import { sessionSchema } from '@/lib/validations/session';
@@ -64,13 +71,32 @@ export async function logSession(
     partnership.user1Id === userId ? partnership.user2 : partnership.user1;
   const actor =
     partnership.user1Id === userId ? partnership.user1 : partnership.user2;
-  const sessionTypeLabel = type.toLowerCase().replace('_', ' ');
+  const sessionTypeLabel = type.toLowerCase().replace(/_/g, ' ');
   await createNotification(
     partner.id,
     'SESSION_CONFIRMATION_REQUEST',
     `${actor.name ?? 'Someone'} logged a ${sessionTypeLabel} session — please confirm`,
     pairSession.id,
   );
+
+  after(async () => {
+    try {
+      await sendEmail({
+        recipientId: partner.id,
+        subject: `${actor.name ?? 'Someone'} logged a session — please confirm on PairWaddle`,
+        template: (
+          <SessionConfirmationRequestEmail
+            loggerName={actor.name ?? 'Someone'}
+            sessionType={type}
+            durationMins={durationMins}
+            appUrl={appUrl}
+          />
+        ),
+      });
+    } catch (err) {
+      console.error('[email] session-confirmation-request:', err);
+    }
+  });
 
   return {
     pairSession: {
@@ -229,9 +255,28 @@ export async function confirmSession(
   await createNotification(
     logger.id,
     'SESSION_CONFIRMED',
-    `Your ${type.toLowerCase().replace('_', ' ')} session was confirmed! +${xpEarned} XP`,
+    `Your ${type.toLowerCase().replace(/_/g, ' ')} session was confirmed! +${xpEarned} XP`,
     sessionId,
   );
+
+  after(async () => {
+    try {
+      await sendEmail({
+        recipientId: logger.id,
+        subject: `Your session was confirmed — +${xpEarned} XP on PairWaddle`,
+        template: (
+          <SessionConfirmedEmail
+            confirmerName={session.user.name ?? 'Your partner'}
+            sessionType={type}
+            xpEarned={xpEarned}
+            appUrl={appUrl}
+          />
+        ),
+      });
+    } catch (err) {
+      console.error('[email] session-confirmed:', err);
+    }
+  });
 
   return {
     ok: true,
@@ -342,13 +387,30 @@ export async function rejectSession(
 
   if (count === 0) return { error: 'Session is not pending' };
 
-  const sessionTypeLabel = pairSession.type.toLowerCase().replace('_', ' ');
+  const sessionTypeLabel = pairSession.type.toLowerCase().replace(/_/g, ' ');
   await createNotification(
     pairSession.loggedById,
     'SESSION_REJECTED',
     `Your ${sessionTypeLabel} session was marked as not accurate by your partner`,
     sessionId,
   );
+
+  after(async () => {
+    try {
+      await sendEmail({
+        recipientId: pairSession.loggedById,
+        subject: 'Your session log was not confirmed on PairWaddle',
+        template: (
+          <SessionRejectedEmail
+            sessionType={pairSession.type}
+            appUrl={appUrl}
+          />
+        ),
+      });
+    } catch (err) {
+      console.error('[email] session-rejected:', err);
+    }
+  });
 
   return { ok: true };
 }

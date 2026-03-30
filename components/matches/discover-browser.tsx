@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect } from 'react';
 
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
@@ -54,44 +54,36 @@ export function DiscoverBrowser({
   }, [session?.user?.id, joinRoom, leaveRoom]);
 
   const invalidate = useInvalidate();
-  const [connectingId, setConnectingId] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
 
-  function handleSimulateRequest(senderId: string) {
-    startTransition(async () => {
-      const result = await simulateIncomingRequest(senderId);
-      if ('error' in result) {
-        toast.error(result.error);
-        return;
-      }
-      await Promise.all([
-        invalidate.requests(),
-        invalidate.matches(),
-        invalidate.partners(),
-      ]);
-    });
+  async function handleSimulateRequest(senderId: string) {
+    const result = await simulateIncomingRequest(senderId);
+    if ('error' in result) {
+      toast.error(result.error);
+      return;
+    }
+    await Promise.all([
+      invalidate.requests(),
+      invalidate.matches(),
+      invalidate.partners(),
+    ]);
   }
 
-  function handleConnect(id: string, _score: number) {
-    setConnectingId(id);
-    startTransition(async () => {
-      const result = await sendPartnerRequest(id);
-      setConnectingId(null);
-      if ('error' in result) {
-        toast.error(result.error);
-        if (result.code === 'SENDER_AT_MAX_PARTNERS') {
-          await invalidate.dashboard();
-        }
-        return;
+  async function handleConnect(id: string, _score: number) {
+    const result = await sendPartnerRequest(id);
+    if ('error' in result) {
+      toast.error(result.error);
+      if (result.code === 'SENDER_AT_MAX_PARTNERS') {
+        await invalidate.dashboard();
       }
-      await Promise.all([
-        invalidate.requests(),
-        invalidate.matches(),
-        ...('autoMatched' in result && result.autoMatched
-          ? [invalidate.partners(), invalidate.dashboard()]
-          : []),
-      ]);
-    });
+      return;
+    }
+    await Promise.all([
+      invalidate.requests(),
+      invalidate.matches(),
+      ...('autoMatched' in result && result.autoMatched
+        ? [invalidate.partners(), invalidate.dashboard()]
+        : []),
+    ]);
   }
 
   return (
@@ -117,7 +109,6 @@ export function DiscoverBrowser({
                   key={match.id}
                   match={match}
                   onConnect={handleConnect}
-                  isConnecting={isPending && connectingId === match.id}
                   onSimulateRequest={
                     process.env.NODE_ENV === 'development'
                       ? handleSimulateRequest

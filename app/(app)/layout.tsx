@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/layout/sidebar';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { Topbar } from '@/components/layout/topbar';
 import { Toaster } from '@/components/ui/sonner';
+import { PushSubscriptionProvider } from '@/components/providers/push-subscription-provider';
 import { QueryProvider } from '@/components/providers/query-provider';
 
 export const metadata: Metadata = {
@@ -46,6 +47,7 @@ export default async function AppLayout({
         <BottomNav />
       </div>
       <Toaster />
+      <PushSubscriptionProvider />
     </QueryProvider>
   );
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Mono, Syne } from "next/font/google";
 
 import "./globals.css";
@@ -15,6 +15,10 @@ const syne = Syne({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: '#6ecec8',
+};
+
 export const metadata: Metadata = {
   title: "PairWaddle",
   description: "Find your accountability partner",
@@ -23,7 +27,6 @@ export const metadata: Metadata = {
     statusBarStyle: 'black-translucent',
     title: 'PairWaddle',
   },
-  themeColor: '#6ecec8',
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon.png' }],
     apple: '/icons/icon-180.png',

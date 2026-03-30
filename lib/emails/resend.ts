@@ -6,4 +6,4 @@ if (!process.env.AUTH_RESEND_KEY) {
   );
 }
 
-export const resend = new Resend(process.env.AUTH_RESEND_KEY);
+export const resend = new Resend(process.env.AUTH_RESEND_KEY ?? 'no-key');

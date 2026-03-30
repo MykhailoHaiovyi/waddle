@@ -9,8 +9,6 @@ import { useSuggestedMatches } from '@/hooks/use-matches';
 import { useRecentSessions } from '@/hooks/use-sessions';
 
 import { DashboardSkeleton } from './dashboard-skeleton';
-import { InstallHint } from './install-hint';
-import { NotificationPrompt } from './notification-prompt';
 import { StatCard } from './stat-card';
 import { StatusBanner } from './status-banner';
 import { StreakWidget } from './streak-calendar';
@@ -39,9 +37,6 @@ export function DashboardClient() {
 
   return (
     <div className="flex flex-col gap-4">
-      <InstallHint />
-      <NotificationPrompt />
-
       {/* Status banner — full width */}
       <StatusBanner
         isLooking={s.isLooking}

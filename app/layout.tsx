@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Mono, Syne } from "next/font/google";
+
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -37,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmMono.variable} ${syne.variable} antialiased bg-background text-foreground`}>
-        <TooltipProvider>{children}</TooltipProvider>
+<TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>
   );

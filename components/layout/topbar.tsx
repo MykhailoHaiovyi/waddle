@@ -37,7 +37,7 @@ export function Topbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 h-13.5 lg:h-18.75 border-b border-border bg-[#0c0c0c] flex items-center pl-[max(1rem,var(--safe-left))] pr-[max(1rem,var(--safe-right))] lg:px-7 gap-3 shrink-0 pt-(--safe-top)">
+      <header className="sticky top-0 z-50 min-h-13.5 lg:min-h-18.75 border-b border-border bg-[#0c0c0c] flex items-center pl-[max(1rem,var(--safe-left))] pr-[max(1rem,var(--safe-right))] lg:px-7 gap-3 shrink-0 pt-(--safe-top)">
         {/* Logo — mobile only */}
         <div className="flex lg:hidden items-center gap-2">
           <DuckSvg className="w-5.5 h-6" />

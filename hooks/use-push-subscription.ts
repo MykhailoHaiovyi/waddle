@@ -41,7 +41,8 @@ export function usePushSubscription() {
   useEffect(() => {
     if (!session?.user?.id) return;
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    if (Notification.permission !== 'granted') return;
+    if (!('Notification' in window) || Notification.permission !== 'granted')
+      return;
     if (localStorage.getItem(STORAGE_KEYS.desktopNotifications) !== 'true')
       return;
 

@@ -34,7 +34,10 @@ export function NotificationPreferences() {
     () => typeof window !== 'undefined' && 'Notification' in window,
   );
   const [permissionDenied, setPermissionDenied] = useState(
-    () => typeof window !== 'undefined' && Notification.permission === 'denied',
+    () =>
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'denied',
   );
   const [isIosNonPwa] = useState(() => {
     if (typeof window === 'undefined') return false;

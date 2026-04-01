@@ -39,7 +39,7 @@ export default async function AppLayout({
 
         <div className="flex-1 flex flex-col lg:ml-60 min-w-0">
           <Topbar />
-          <main className="flex-1 p-4 pb-24 lg:p-7 lg:pb-7">
+          <main className="flex-1 py-4 pl-[max(1rem,var(--safe-left))] pr-[max(1rem,var(--safe-right))] pb-24 lg:p-7 lg:pb-7">
             {children}
           </main>
         </div>

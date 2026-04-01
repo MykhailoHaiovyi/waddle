@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import { useNavBadges } from '@/hooks/use-nav-badges';
 import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+import { useScrollDirection } from '@/hooks/use-scroll-direction';
 
 import { cn } from '@/lib/utils';
 
@@ -20,9 +21,12 @@ export function BottomNav() {
   const pathname = usePathname();
   const getPrefetchProps = useNavPrefetch(routeQueries);
   const badges = useNavBadges();
+  const scrollDirection = useScrollDirection();
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex z-100 pb-[env(safe-area-inset-bottom,0)]">
+    <nav
+      className={`lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex z-100 pb-(--safe-bottom) pl-(--safe-left) pr-(--safe-right) transition-transform duration-300 ${scrollDirection === 'down' ? 'translate-y-full' : 'translate-y-0'}`}
+    >
       {tabs.map(({ id, href, activePrefix, label, icon: Icon }) => {
         const base = activePrefix ?? href;
         const isActive =

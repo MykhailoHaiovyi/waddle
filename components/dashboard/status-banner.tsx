@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '@/components/ui/switch';
 
 import { dashboardStatsKey } from '@/hooks/use-dashboard';
+import { useInvalidate } from '@/hooks/use-invalidate';
 
 import { toggleLooking } from '@/lib/actions/dashboard';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,7 @@ export function StatusBanner({
 }: StatusBannerProps) {
   const atLimit = activePartners >= maxPartners;
   const queryClient = useQueryClient();
+  const invalidate = useInvalidate();
 
   const mutation = useMutation({
     mutationFn: toggleLooking,
@@ -44,6 +46,8 @@ export function StatusBanner({
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: dashboardStatsKey });
+      invalidate.matches();
+      invalidate.partners();
     },
   });
 

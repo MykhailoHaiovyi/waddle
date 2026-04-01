@@ -2,7 +2,7 @@
 
 import { DateTime } from 'luxon';
 
-import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
+import { recalculateScoresForUser } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activePartnershipFilter } from '@/lib/partnerships';
@@ -91,23 +91,52 @@ export async function toggleLooking(): Promise<{ isLooking: boolean } | null> {
 
   const me = session.user.id;
 
-  const result = await db.$queryRaw<{ isLooking: boolean }[]>`
-    UPDATE "User"
-    SET "isLooking" = NOT "isLooking"
-    WHERE id = ${me}
-    RETURNING "isLooking"
-  `;
+  // Toggle + score cleanup are atomic: partnership list can't change
+  // between the UPDATE and the deleteMany.
+  let newIsLooking: boolean | null = null;
 
-  if (!result[0]) return null;
+  await db.$transaction(async (tx) => {
+    const toggled = await tx.$queryRaw<{ isLooking: boolean }[]>`
+      UPDATE "User"
+      SET "isLooking" = NOT "isLooking"
+      WHERE id = ${me}
+      RETURNING "isLooking"
+    `;
 
-  const newIsLooking = result[0].isLooking;
+    if (!toggled[0]) return;
+    newIsLooking = toggled[0].isLooking;
 
+    if (!newIsLooking) {
+      const activePartnerships = await tx.partnership.findMany({
+        where: activePartnershipFilter(me),
+        select: { user1Id: true, user2Id: true },
+      });
+      const partnerIds = activePartnerships.map((p) =>
+        p.user1Id === me ? p.user2Id : p.user1Id,
+      );
+
+      if (partnerIds.length > 0) {
+        await tx.matchScore.deleteMany({
+          where: {
+            OR: [
+              { user1Id: me, user2Id: { notIn: partnerIds } },
+              { user2Id: me, user1Id: { notIn: partnerIds } },
+            ],
+          },
+        });
+      } else {
+        await tx.matchScore.deleteMany({
+          where: { OR: [{ user1Id: me }, { user2Id: me }] },
+        });
+      }
+    }
+  });
+
+  if (newIsLooking === null) return null;
+
+  // Synchronous: user explicitly turned on and expects immediate match results.
   if (newIsLooking) {
-    await enqueueMatchScoreJob(me);
-  } else {
-    await db.matchScore.deleteMany({
-      where: { OR: [{ user1Id: me }, { user2Id: me }] },
-    });
+    await recalculateScoresForUser(me);
   }
 
   return { isLooking: newIsLooking };

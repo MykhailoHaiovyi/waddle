@@ -17,6 +17,7 @@ const syne = Syne({
 
 export const viewport: Viewport = {
   themeColor: '#6ecec8',
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {

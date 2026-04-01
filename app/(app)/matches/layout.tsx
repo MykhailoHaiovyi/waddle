@@ -6,14 +6,11 @@ export default function MatchesLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-[calc(100svh-54px-16px-96px)] lg:h-[calc(100svh-54px-28px-28px)]">
-      <div className="shrink-0">
+    <div className="flex flex-col">
+      <div className="sticky top-[calc(3.375rem+var(--safe-top))] z-40 bg-[#0c0c0c]">
         <MatchesTabBar />
       </div>
-
-      <div className="flex-1 overflow-y-auto min-h-0">
-        {children}
-      </div>
+      {children}
     </div>
   );
 }

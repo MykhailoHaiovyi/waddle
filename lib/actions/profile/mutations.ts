@@ -1,10 +1,13 @@
 'use server';
 
+import { after } from 'next/server';
+
 import { awardBadgesForUser } from '@/lib/actions/achievements';
-import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
+import { recalculateScoresForUser } from '@/lib/actions/match-scores';
 import { syncIsLooking } from '@/lib/actions/partner-requests';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activePartnershipFilter } from '@/lib/partnerships';
 import type { ProfileData } from '@/lib/validations/profile';
 import { profileSchema } from '@/lib/validations/profile';
 
@@ -32,15 +35,44 @@ export async function updateProfile(data: ProfileData) {
     isLooking,
   } = parsed.data;
 
+  const me = session.user.id;
+
+  // wasLooking and scoreFieldsChanged are read atomically with the write
+  // to avoid a TOCTOU race with concurrent toggleLooking / syncIsLooking.
+  let wasLooking = false;
+  let scoreFieldsChanged = false;
+
   await db.$transaction(async (tx) => {
+    const currentUser = await tx.user.findUnique({
+      where: { id: me },
+      select: {
+        isLooking: true,
+        experience: true,
+        timezone: true,
+        skills: { select: { skill: { select: { name: true } } } },
+        goals: { select: { goal: true } },
+      },
+    });
+
+    wasLooking = currentUser?.isLooking ?? false;
+    const prevSkills = currentUser?.skills.map((s) => s.skill.name) ?? [];
+    const prevGoals = currentUser?.goals.map((g) => g.goal as string) ?? [];
+    scoreFieldsChanged =
+      experience !== currentUser?.experience ||
+      timezone !== currentUser?.timezone ||
+      skills.length !== prevSkills.length ||
+      skills.some((s) => !prevSkills.includes(s)) ||
+      goals.length !== prevGoals.length ||
+      goals.some((g) => !prevGoals.includes(g));
+
     // Update user fields
     await tx.user.update({
-      where: { id: session.user.id },
+      where: { id: me },
       data: { name, bio, experience, timezone, contactInfo, isLooking },
     });
 
     // Delete existing skills and re-create
-    await tx.userSkill.deleteMany({ where: { userId: session.user.id } });
+    await tx.userSkill.deleteMany({ where: { userId: me } });
 
     const existingSkills = await tx.skill.findMany({
       where: { name: { in: skills } },
@@ -57,19 +89,47 @@ export async function updateProfile(data: ProfileData) {
       where: { name: { in: skills } },
     });
     await tx.userSkill.createMany({
-      data: allSkills.map((s) => ({ userId: session.user.id, skillId: s.id })),
+      data: allSkills.map((s) => ({ userId: me, skillId: s.id })),
       skipDuplicates: true,
     });
 
     // Delete existing goals and re-create
-    await tx.userGoal.deleteMany({ where: { userId: session.user.id } });
+    await tx.userGoal.deleteMany({ where: { userId: me } });
 
     await tx.userGoal.createMany({
-      data: goals.map((goal) => ({ userId: session.user.id, goal })),
+      data: goals.map((goal) => ({ userId: me, goal })),
     });
   });
 
-  await enqueueMatchScoreJob(session.user.id);
+  if (isLooking && !wasLooking) {
+    // Synchronous: user explicitly turned on and expects immediate match results.
+    await recalculateScoresForUser(me);
+  } else if (!isLooking && wasLooking) {
+    const activePartnerships = await db.partnership.findMany({
+      where: activePartnershipFilter(me),
+      select: { user1Id: true, user2Id: true },
+    });
+    const partnerIds = activePartnerships.map((p) =>
+      p.user1Id === me ? p.user2Id : p.user1Id,
+    );
+
+    if (partnerIds.length > 0) {
+      await db.matchScore.deleteMany({
+        where: {
+          OR: [
+            { user1Id: me, user2Id: { notIn: partnerIds } },
+            { user2Id: me, user1Id: { notIn: partnerIds } },
+          ],
+        },
+      });
+    } else {
+      await db.matchScore.deleteMany({
+        where: { OR: [{ user1Id: me }, { user2Id: me }] },
+      });
+    }
+  } else if (isLooking && scoreFieldsChanged) {
+    after(() => recalculateScoresForUser(me));
+  }
 
   // ── Award complete-profile badge if applicable ─────────────
   void awardBadgesForUser(session.user.id, ['complete-profile'], {

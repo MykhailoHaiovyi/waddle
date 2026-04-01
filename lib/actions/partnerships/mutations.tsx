@@ -3,6 +3,7 @@
 import { after } from 'next/server';
 
 import { awardBadgesForUser } from '@/lib/actions/achievements';
+import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
 import { syncIsLooking } from '@/lib/actions/partner-requests';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -155,6 +156,15 @@ export async function acceptRequest(requestId: string) {
         data: { isLooking: receiverCount + 1 < request.receiver.maxPartners },
       }),
     ]);
+
+    const jobsToEnqueue: Promise<unknown>[] = [];
+    if (senderCount + 1 < request.sender.maxPartners) {
+      jobsToEnqueue.push(enqueueMatchScoreJob(request.senderId));
+    }
+    if (receiverCount + 1 < request.receiver.maxPartners) {
+      jobsToEnqueue.push(enqueueMatchScoreJob(request.receiverId));
+    }
+    if (jobsToEnqueue.length > 0) await Promise.all(jobsToEnqueue);
 
     // Notify the sender — they don't know their request was accepted yet
     const receiver = await db.user.findUnique({

@@ -104,6 +104,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       setMessage({ type: 'success', text: 'Profile saved!' });
       invalidate.profile();
       invalidate.matches();
+      invalidate.partners();
       invalidate.achievements();
     }
   };

@@ -2,6 +2,7 @@
 
 import { after } from 'next/server';
 
+import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { appUrl } from '@/lib/emails/config';
@@ -47,10 +48,16 @@ export async function syncIsLooking(userId: string): Promise<void> {
 
   if (!user) return;
 
+  const newIsLooking = count < user.maxPartners;
+
   await db.user.update({
     where: { id: userId },
-    data: { isLooking: count < user.maxPartners },
+    data: { isLooking: newIsLooking },
   });
+
+  if (newIsLooking) {
+    await enqueueMatchScoreJob(userId);
+  }
 }
 
 /**

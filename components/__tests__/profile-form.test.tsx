@@ -46,6 +46,7 @@ const mockInvalidate = {
   profile: vi.fn(),
   matches: vi.fn(),
   achievements: vi.fn(),
+  partners: vi.fn(),
 };
 vi.mock('@/hooks/use-invalidate', () => ({
   useInvalidate: () => mockInvalidate,

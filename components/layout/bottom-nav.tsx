@@ -21,7 +21,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const getPrefetchProps = useNavPrefetch(routeQueries);
   const badges = useNavBadges();
-  const scrollDirection = useScrollDirection();
+  const scrollDirection = useScrollDirection(10, pathname);
 
   return (
     <nav

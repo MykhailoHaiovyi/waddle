@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 
 type ScrollDirection = 'up' | 'down' | null;
 
-export function useScrollDirection(threshold = 10): ScrollDirection {
+export function useScrollDirection(
+  threshold = 10,
+  resetKey?: string,
+): ScrollDirection {
   const [direction, setDirection] = useState<ScrollDirection>(null);
   // anchorY tracks the extreme scroll position in the current direction:
   // the peak (highest y) when going down, the trough (lowest y) when going up.
@@ -12,6 +15,15 @@ export function useScrollDirection(threshold = 10): ScrollDirection {
   // this anchor, so slow scrolls feel responsive without jitter.
   const anchorY = useRef(0);
   const lastDir = useRef<ScrollDirection>(null);
+
+  // Reset direction on route change so the nav is always visible on a fresh page
+  useEffect(() => {
+    if (window.scrollY <= 0) {
+      setDirection(null);
+      lastDir.current = null;
+      anchorY.current = 0;
+    }
+  }, [resetKey]);
 
   useEffect(() => {
     const mql = window.matchMedia('(max-width: 1023px)');

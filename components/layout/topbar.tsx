@@ -97,9 +97,10 @@ export function Topbar() {
         </div>
       </header>
 
-      {mobileOpen && (
-        <NotificationPanelMobile onClose={() => setMobileOpen(false)} />
-      )}
+      <NotificationPanelMobile
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
     </>
   );
 }

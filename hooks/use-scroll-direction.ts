@@ -20,7 +20,7 @@ export function useScrollDirection(
   useEffect(() => {
     if (window.scrollY <= 0) {
       setDirection(null);
-      lastDir.current = null;
+      lastDir.current = 'up';
       anchorY.current = 0;
     }
   }, [resetKey]);
@@ -77,6 +77,7 @@ export function useScrollDirection(
 
     function attach() {
       anchorY.current = window.scrollY;
+      lastDir.current = 'up';
       window.addEventListener('scroll', onScroll, { passive: true });
     }
 

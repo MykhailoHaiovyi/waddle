@@ -1,5 +1,7 @@
 'use client';
 
+import { useTransition } from 'react';
+
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 
@@ -17,12 +19,16 @@ type Props = {
 };
 
 export function NotificationPanelMobile({ open, onClose }: Props) {
-  const { notifications, markLocalAsRead, markAllLocalAsRead } =
+  const { notifications, unreadCount, markLocalAsRead, markAllLocalAsRead } =
     useNotifications();
+  const [isPending, startTransition] = useTransition();
 
-  async function handleMarkAllRead() {
+  function handleMarkAllRead() {
+    if (unreadCount === 0) return;
     markAllLocalAsRead();
-    await markAllAsRead();
+    startTransition(async () => {
+      await markAllAsRead();
+    });
   }
 
   async function handleMarkRead(id: string) {
@@ -53,13 +59,16 @@ export function NotificationPanelMobile({ open, onClose }: Props) {
 
             <div className="flex-1" />
 
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               onClick={handleMarkAllRead}
-              className="text-[14px] text-text-muted hover:text-[#e4e4e8] transition-colors mr-3"
+              disabled={unreadCount === 0 || isPending}
+              className="h-auto p-0 text-[14px] text-text-muted hover:text-[#e4e4e8] hover:bg-transparent disabled:opacity-40 transition-colors mr-3"
             >
               Mark all read
-            </button>
+            </Button>
 
             <DialogPrimitive.Close asChild>
               <Button

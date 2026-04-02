@@ -1,7 +1,10 @@
 'use client';
 
+import { useTransition } from 'react';
+
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 
+import { Button } from '@/components/ui/button';
 import { PopoverContent } from '@/components/ui/popover';
 
 import { useNotifications } from '@/hooks/use-notifications';
@@ -11,12 +14,16 @@ import { markAllAsRead, markAsRead } from '@/lib/actions/notifications';
 import { NotificationRow } from './notification-row';
 
 export function NotificationPanelDesktop() {
-  const { notifications, markLocalAsRead, markAllLocalAsRead } =
+  const { notifications, unreadCount, markLocalAsRead, markAllLocalAsRead } =
     useNotifications();
+  const [isPending, startTransition] = useTransition();
 
-  async function handleMarkAllRead() {
+  function handleMarkAllRead() {
+    if (unreadCount === 0) return;
     markAllLocalAsRead();
-    await markAllAsRead();
+    startTransition(async () => {
+      await markAllAsRead();
+    });
   }
 
   async function handleMarkRead(id: string) {
@@ -35,13 +42,16 @@ export function NotificationPanelDesktop() {
           Notifications
         </span>
         <PopoverPrimitive.Close asChild>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             onClick={handleMarkAllRead}
-            className="text-[14px] text-text-muted hover:text-[#e4e4e8] transition-colors"
+            disabled={unreadCount === 0 || isPending}
+            className="h-auto p-0 text-[14px] text-text-muted hover:text-[#e4e4e8] hover:bg-transparent disabled:opacity-40 transition-colors"
           >
             Mark all read
-          </button>
+          </Button>
         </PopoverPrimitive.Close>
       </div>
 

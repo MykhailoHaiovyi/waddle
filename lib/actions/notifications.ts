@@ -1,7 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 
@@ -32,8 +30,6 @@ export async function markAsRead(notificationId: string): Promise<void> {
     where: { id: notificationId, userId: session.user.id },
     data: { read: true },
   });
-
-  revalidatePath('/', 'layout');
 }
 
 export async function markAllAsRead(): Promise<void> {
@@ -44,6 +40,4 @@ export async function markAllAsRead(): Promise<void> {
     where: { userId: session.user.id, read: false },
     data: { read: true },
   });
-
-  revalidatePath('/', 'layout');
 }

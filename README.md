@@ -115,89 +115,127 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 app/
-  (app)/                    # Authenticated routes (auth gate in layout.tsx)
-    layout.tsx              # Auth guard + app shell (Sidebar, Topbar, BottomNav)
-    dashboard/
-    matches/
-    partner/
-    sessions/
-    achievements/
-    profile/
-    account-preferences/
-    onboarding/
-  api/                      # Route handlers (data mutations use Server Actions instead)
-    auth/[...nextauth]/     # Auth.js handler
-    dev/notify/             # Dev-only notification trigger
   layout.tsx                # Root layout — fonts, globals.css
   page.tsx                  # Landing page (public) — redirects to /dashboard if authed
   globals.css               # Tailwind v4 base + design tokens (@theme inline)
+  manifest.ts               # PWA manifest
+  robots.ts
+  (app)/                    # Authenticated routes (auth gate in layout.tsx)
+    layout.tsx              # Auth guard + app shell (Sidebar, Topbar, BottomNav)
+    dashboard/page.tsx
+    matches/
+      page.tsx              # Matched users tab
+      discover/page.tsx     # Discover new matches
+      requests/page.tsx     # Incoming partner requests
+      layout.tsx            # Shared matches tab bar
+    partner/page.tsx
+    sessions/page.tsx
+    achievements/page.tsx
+    profile/page.tsx
+    account-preferences/page.tsx
+  onboarding/               # Public onboarding flow (own layout)
+    layout.tsx
+    page.tsx
+  check-email/page.tsx      # Email link sent confirmation
+  verify-email/page.tsx     # Email link verification landing
+  api/
+    auth/[...nextauth]/route.ts   # Auth.js handler
+    auth/verify-email-link/route.ts
+    push-subscription/route.ts    # Web Push subscription management
+    dev/notify/route.ts           # Dev-only notification trigger
 components/
   ui/                       # shadcn/ui primitives — DO NOT EDIT
-  layout/                   # Sidebar, Topbar, BottomNav
-  dashboard/                # StatCard, XpBar, StreakCalendar, ActivityTimeline
-  matches/                  # MatchCard, MatchFilters
-  sessions/                 # SessionForm, SessionRow
-  achievements/             # BadgeItem, LevelProgress
-  onboarding/               # Onboarding flow components
-  partners/                 # Partner-related components
-  profile/                  # Profile page components
-  providers/                # React context providers
-  landing/                  # Hero, FeatureList, LoginButton
-  shared/                   # DuckLogo, Avatar, TechTag, OnlineDot
+  layout/
+    sidebar.tsx
+    topbar.tsx
+    bottom-nav.tsx
+    nav-items.ts
+    notification-panel/     # NotificationPanel (desktop + mobile), NotificationRow
+  dashboard/                # StatCard, StatusBanner, StreakCalendar, XpBar, ActivityTimeline
+                            # DashboardClient (lazy-loaded sections), DashboardSkeleton
+  matches/                  # MatchCard, MatchCardMini, MatchFilters, DiscoverBrowser
+                            # IncomingRequests, MatchesTabBar, skeletons
+  sessions/                 # SessionForm, SessionRow, SessionList, LogSessionForm
+                            # StarRating, DurationSelect, SessionTypeChips, skeletons
+  achievements/             # AchievementsGrid, AchievementsModal, BadgeItem, LevelProgress
+  onboarding/               # OnboardingWizard + steps (name, skills, goals, level, timezone, contact)
+  partners/                 # PartnerCard, EndPartnershipDialog, LogSessionModal, skeletons
+  profile/                  # ProfileForm, NotificationPreferences, LoginMethodsSection
+                            # AddEmailDialog, DeleteAccountDialog, AccountPreferencesClient
+  providers/                # QueryProvider, PushSubscriptionProvider
+  landing/                  # Hero, FeatureList, LoginOptions
+  shared/                   # DuckLogo, Avatar, TechTag, OnlineDot, LogoutButton, VirtualizedSelect
+  dev/                      # SimulatePartnerSessionButton (dev-only)
+  __tests__/                # Component unit tests (Vitest)
 lib/
   auth.ts                   # Auth.js config (PrismaAdapter, GitHub OAuth)
   auth.config.ts            # GitHub provider + pages.signIn
   db.ts                     # Prisma client singleton
   matching.ts               # computeMatchScore() — server-side only
   utils.ts                  # cn() helper
-  achievements.ts           # Achievement logic
-  notifications.ts          # Notification helpers
+  achievements.ts           # Achievement unlock logic
+  notifications.ts          # Notification creation helpers
   partnerships.ts           # Partnership helpers
   sessions.ts               # Session helpers
-  actions/                  # Server Actions for all mutations
-    achievements.ts
+  email-token.ts            # Email verification token helpers
+  web-push.ts               # Web Push notification dispatch
+  get-query-client.ts       # Server-side TanStack Query client (React cache)
+  invalidation-batcher.ts   # Batched query key invalidation
+  notification-nav-map.ts   # Notification type → nav route mapping
+  notification-query-map.ts # Notification type → query key mapping
+  actions/                  # Server Actions (grouped by domain)
+    account.ts
+    auth.ts
     dashboard.ts
     matches.ts
+    match-scores.ts
     notifications.ts
     onboarding.ts
-    partner-request.ts
-    partnerships.ts
-    profile.ts
-    sessions.ts
     user-achievements.ts
-  constants/                # App-wide constants
-    achievements.ts
-    experience-levels.ts
-    goal-types.ts
-    index.ts
-    pair-sessions.ts
-    tech-skills.ts
-    timezones.ts
-    xp.ts
-  validations/              # Zod schemas
-    filters.ts
-    onboarding.ts
-    profile.ts
-    session.ts
-hooks/
-  use-achievements.ts
-  use-active-partners.ts
-  use-current-user.ts
-  use-dashboard.ts
-  use-invalidate.ts
-  use-matches.ts
-  use-my-partners.ts
-  use-nav-prefetch.ts
-  use-notifications.ts
-  use-profile.ts
-  use-requests.ts
-  use-sessions.ts
-  use-user-achievements.ts
+    dev.ts
+    achievements/           # queries.ts · mutations.ts · index.ts
+    partner-requests/       # queries.ts · mutations.tsx · index.ts
+    partnerships/           # queries.ts · mutations.tsx · index.ts
+    profile/                # queries.ts · mutations.ts · index.ts
+    sessions/               # queries.ts · mutations.tsx · partners.ts · index.ts
+  constants/
+    achievements.ts · experience-levels.ts · goal-types.ts
+    pair-sessions.ts · storage.ts · tech-skills.ts · timezones.ts · xp.ts · index.ts
+  emails/                   # Resend integration + React Email templates
+    config.ts · resend.ts · send-email.ts · can-email-user.ts
+    templates/              # partner-request-{received,accepted,declined}.tsx
+                            # session-confirmation-request.tsx · session-confirmed.tsx
+                            # session-rejected.tsx
+  supabase/                 # Supabase realtime/Postgres client helpers
+    client.ts · server.ts · browser-client.ts
+  services/
+    notification-service.tsx
+  types/
+    result.ts               # Result<T, E> type
+  validations/
+    filters.ts · onboarding.ts · profile.ts · session.ts
+  __tests__/                # lib unit tests (Vitest)
+hooks/                      # TanStack Query hooks, grouped by domain
+  achievements/             # use-achievements.ts · use-user-achievements.ts
+  auth/                     # use-current-user.ts
+  dashboard/                # use-dashboard.ts
+  matches/                  # use-matches.ts · use-requests.ts
+  notifications/            # use-notifications.ts · use-notifications-subscription.ts
+  partners/                 # use-my-partners.ts · use-send-partner-request.ts
+                            # use-respond-to-request.ts · use-end-partnership.ts
+  profile/                  # use-profile.ts · use-update-profile.ts
+                            # use-delete-account.ts · use-linked-accounts.ts
+  sessions/                 # use-sessions.ts · use-log-session.ts · use-confirm-session.ts
+                            # use-reject-session.ts · use-active-partners.ts
+  shared/                   # use-invalidate.ts
+  ui/                       # use-nav-prefetch.ts · use-nav-badges.ts · use-pwa-install.ts
+                            # use-push-subscription.ts · use-scroll-direction.ts
 types/
-  index.ts                  # User, Match, PairSession, etc.
+  index.ts                  # User, Match, PairSession, Notification, etc.
   dashboard.ts
   sessions.ts
   next-auth.d.ts            # Augments Session with user.id
+  biome.d.ts
 prisma/
   schema.prisma             # Database schema (source of truth)
   seed.ts                   # Dev seed data

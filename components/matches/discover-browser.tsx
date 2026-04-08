@@ -10,12 +10,9 @@ import { MatchCardSkeleton } from '@/components/matches/match-card-skeleton';
 import { MatchFiltersBar } from '@/components/matches/match-filters';
 import { Button } from '@/components/ui/button';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
+import { useSendPartnerRequest } from '@/hooks/partners/use-send-partner-request';
+import { useInvalidate } from '@/hooks/shared/use-invalidate';
 
-import {
-  sendPartnerRequest,
-  simulateIncomingRequest,
-} from '@/lib/actions/partner-requests';
 import type { MatchFilters } from '@/lib/validations/filters';
 
 import type { Match } from '@/types';
@@ -53,12 +50,16 @@ export function DiscoverBrowser({
     return () => leaveRoom('matching');
   }, [session?.user?.id, joinRoom, leaveRoom]);
 
+  const sendRequest = useSendPartnerRequest();
   const invalidate = useInvalidate();
 
   async function handleSimulateRequest(senderId: string) {
+    const { simulateIncomingRequest } = await import(
+      '@/lib/actions/partner-requests'
+    );
     const result = await simulateIncomingRequest(senderId);
-    if ('error' in result) {
-      toast.error(result.error);
+    if (!result.ok) {
+      toast.error(result.error.message);
       return;
     }
     await Promise.all([
@@ -69,21 +70,10 @@ export function DiscoverBrowser({
   }
 
   async function handleConnect(id: string, _score: number) {
-    const result = await sendPartnerRequest(id);
-    if ('error' in result) {
-      toast.error(result.error);
-      if (result.code === 'SENDER_AT_MAX_PARTNERS') {
-        await invalidate.dashboard();
-      }
-      return;
+    const result = await sendRequest.mutateAsync(id);
+    if (!result.ok) {
+      toast.error(result.error.message);
     }
-    await Promise.all([
-      invalidate.requests(),
-      invalidate.matches(),
-      ...('autoMatched' in result && result.autoMatched
-        ? [invalidate.partners(), invalidate.dashboard()]
-        : []),
-    ]);
   }
 
   return (

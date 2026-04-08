@@ -17,9 +17,8 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
+import { useLogSession } from '@/hooks/sessions/use-log-session';
 
-import { logSession } from '@/lib/actions/sessions';
 import type { SessionData } from '@/lib/validations/session';
 import { sessionSchema } from '@/lib/validations/session';
 
@@ -36,7 +35,7 @@ export function LogSessionModal({
   partnershipId,
   partnerName,
 }: LogSessionModalProps) {
-  const invalidate = useInvalidate();
+  const logSession = useLogSession();
 
   const {
     register,
@@ -45,7 +44,7 @@ export function LogSessionModal({
     setError,
     reset,
     watch,
-    formState: { isSubmitting, errors },
+    formState: { errors },
   } = useForm<SessionData>({
     resolver: zodResolver(sessionSchema),
     defaultValues: {
@@ -68,15 +67,11 @@ export function LogSessionModal({
   }, [open, partnershipId, reset]);
 
   const onSubmit = async (data: SessionData) => {
-    const result = await logSession(data);
-    if ('error' in result) {
+    const result = await logSession.mutateAsync(data);
+    if (!result.ok) {
       setError('root', { message: result.error });
       return;
     }
-    invalidate.partners();
-    invalidate.sessions();
-    invalidate.dashboard();
-    invalidate.achievements();
     onOpenChange(false);
   };
 
@@ -169,10 +164,10 @@ export function LogSessionModal({
 
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={logSession.isPending}
             className="mt-1 w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity disabled:opacity-60"
           >
-            {isSubmitting
+            {logSession.isPending
               ? 'Submitting...'
               : 'Submit session — partner will confirm'}
           </button>

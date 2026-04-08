@@ -21,9 +21,8 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
+import { useUpdateProfile } from '@/hooks/profile/use-update-profile';
 
-import { updateProfile } from '@/lib/actions/profile';
 import {
   EXPERIENCE_LEVELS,
   GOAL_TYPES,
@@ -39,7 +38,7 @@ import { profileSchema } from '@/lib/validations/profile';
 import type { ProfileUser } from '@/types';
 
 export function ProfileForm({ user }: { user: ProfileUser }) {
-  const invalidate = useInvalidate();
+  const updateProfile = useUpdateProfile();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{
     type: 'success' | 'error';
@@ -84,28 +83,13 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
     setSaving(true);
     setMessage(null);
 
-    let result: Awaited<ReturnType<typeof updateProfile>>;
-    try {
-      result = await updateProfile(data);
-    } catch {
-      toast.error('Failed to save profile. Please try again.');
-      setSaving(false);
-      return;
-    }
-
+    const result = await updateProfile.mutateAsync(data);
     setSaving(false);
 
-    if ('error' in result) {
-      setMessage({
-        type: 'error',
-        text: result.error ?? 'Something went wrong',
-      });
+    if (!result.ok) {
+      setMessage({ type: 'error', text: result.error });
     } else {
       setMessage({ type: 'success', text: 'Profile saved!' });
-      invalidate.profile();
-      invalidate.matches();
-      invalidate.partners();
-      invalidate.achievements();
     }
   };
 

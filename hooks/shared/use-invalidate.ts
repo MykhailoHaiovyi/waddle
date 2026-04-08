@@ -5,15 +5,24 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   achievementsKey,
   achievementsPreviewKey,
-} from '@/hooks/use-achievements';
-import { activePartnersQueryKey } from '@/hooks/use-active-partners';
-import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { linkedAccountsQueryKey } from '@/hooks/use-linked-accounts';
-import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
-import { myPartnersKey } from '@/hooks/use-my-partners';
-import { profileQueryKey } from '@/hooks/use-profile';
-import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
-import { recentSessionsKey, sessionsQueryKey } from '@/hooks/use-sessions';
+} from '@/hooks/achievements/use-achievements';
+import { dashboardStatsKey } from '@/hooks/dashboard/use-dashboard';
+import {
+  matchesQueryKey,
+  suggestedMatchesKey,
+} from '@/hooks/matches/use-matches';
+import {
+  requestCountQueryKey,
+  requestsQueryKey,
+} from '@/hooks/matches/use-requests';
+import { myPartnersKey } from '@/hooks/partners/use-my-partners';
+import { linkedAccountsQueryKey } from '@/hooks/profile/use-linked-accounts';
+import { profileQueryKey } from '@/hooks/profile/use-profile';
+import { activePartnersQueryKey } from '@/hooks/sessions/use-active-partners';
+import {
+  recentSessionsKey,
+  sessionsQueryKey,
+} from '@/hooks/sessions/use-sessions';
 
 export function useInvalidate() {
   const queryClient = useQueryClient();

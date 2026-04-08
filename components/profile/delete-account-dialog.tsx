@@ -17,13 +17,15 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-import { deleteAccount } from '@/lib/actions/profile';
+import { useDeleteAccount } from '@/hooks/profile/use-delete-account';
+
 import { STORAGE_KEYS } from '@/lib/constants';
 
 export function DeleteAccountDialog() {
   const [open, setOpen] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const deleteAccountMutation = useDeleteAccount();
 
   useEffect(() => {
     if (!open) {
@@ -45,9 +47,9 @@ export function DeleteAccountDialog() {
 
   const handleDelete = async () => {
     setDeleting(true);
-    const result = await deleteAccount();
-    if ('error' in result) {
-      toast.error(result.error ?? 'Failed to delete account');
+    const result = await deleteAccountMutation.mutateAsync();
+    if (!result.ok) {
+      toast.error(result.error);
       setDeleting(false);
       setOpen(false);
       return;

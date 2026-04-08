@@ -12,7 +12,7 @@ import type { Notification } from '@/types';
 
 import { useNotificationStore } from '@/store/notification-store';
 
-import { notificationsQueryKey } from './use-notifications';
+import { notificationsQueryKey } from '@/hooks/notifications/use-notifications';
 
 /** Call this once from a persistently-mounted component (e.g. Topbar).
  *  It owns the realtime subscription lifecycle so transient components

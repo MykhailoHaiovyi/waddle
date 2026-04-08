@@ -13,8 +13,8 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
-import { useAchievements } from '@/hooks/use-achievements';
-import { useUserAchievements } from '@/hooks/use-user-achievements';
+import { useAchievements } from '@/hooks/achievements/use-achievements';
+import { useUserAchievements } from '@/hooks/achievements/use-user-achievements';
 
 import { cn } from '@/lib/utils';
 

@@ -48,7 +48,7 @@ const mockInvalidate = {
   achievements: vi.fn(),
   partners: vi.fn(),
 };
-vi.mock('@/hooks/use-invalidate', () => ({
+vi.mock('@/hooks/shared/use-invalidate', () => ({
   useInvalidate: () => mockInvalidate,
 }));
 

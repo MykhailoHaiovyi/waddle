@@ -9,17 +9,17 @@ vi.mock('@/lib/db', () => ({ db: {} }));
 let mockRequestCount = 0;
 let mockPendingItems: unknown[] = [];
 
-vi.mock('@/hooks/use-requests', () => ({
+vi.mock('@/hooks/matches/use-requests', () => ({
   useRequestCount: () => ({ data: mockRequestCount }),
 }));
 
-vi.mock('@/hooks/use-sessions', () => ({
+vi.mock('@/hooks/sessions/use-sessions', () => ({
   usePendingConfirmations: () => ({ data: mockPendingItems }),
 }));
 
 // ─── Import after mocks ───────────────────────────────────────────────────────
 
-import { useNavBadges } from '@/hooks/use-nav-badges';
+import { useNavBadges } from '@/hooks/ui/use-nav-badges';
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 

@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { pendingConfirmationsKey } from '@/hooks/use-sessions';
+import { pendingConfirmationsKey } from '@/hooks/sessions/use-sessions';
 
 import { simulatePartnerSession } from '@/lib/actions/dev';
 

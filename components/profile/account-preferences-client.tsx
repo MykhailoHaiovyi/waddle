@@ -2,7 +2,7 @@
 
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { useProfile } from '@/hooks/use-profile';
+import { useProfile } from '@/hooks/profile/use-profile';
 
 import { ProfilePreferences } from './profile-preferences';
 

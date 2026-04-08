@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 
 import { Switch } from '@/components/ui/switch';
 
-import { profileQueryKey, useProfile } from '@/hooks/use-profile';
-import { usePushSubscription } from '@/hooks/use-push-subscription';
+import { profileQueryKey, useProfile } from '@/hooks/profile/use-profile';
+import { usePushSubscription } from '@/hooks/ui/use-push-subscription';
 
 import { updateEmailNotifications } from '@/lib/actions/profile';
 import { STORAGE_KEYS } from '@/lib/constants';
@@ -51,10 +51,10 @@ export function NotificationPreferences() {
   function handleEmailToggle(value: boolean) {
     startTransition(async () => {
       const result = await updateEmailNotifications(value);
-      if ('emailNotifications' in result) {
+      if (result.ok) {
         queryClient.setQueryData(profileQueryKey, (prev: typeof profile) =>
           prev
-            ? { ...prev, emailNotifications: result.emailNotifications }
+            ? { ...prev, emailNotifications: result.data.emailNotifications }
             : prev,
         );
       } else {

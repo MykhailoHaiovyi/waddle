@@ -5,10 +5,9 @@ import { useState } from 'react';
 import { Check, Clock, X } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
-import { usePendingConfirmations } from '@/hooks/use-sessions';
-
-import { confirmSession, rejectSession } from '@/lib/actions/sessions';
+import { useConfirmSession } from '@/hooks/sessions/use-confirm-session';
+import { useRejectSession } from '@/hooks/sessions/use-reject-session';
+import { usePendingConfirmations } from '@/hooks/sessions/use-sessions';
 
 const SESSION_TYPE_LABELS: Record<string, string> = {
   CHECKIN: 'Check-in',
@@ -18,35 +17,30 @@ const SESSION_TYPE_LABELS: Record<string, string> = {
 };
 
 export function SessionConfirmationBanner() {
-  const invalidate = useInvalidate();
   const { data: pending = [] } = usePendingConfirmations();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
-  if (pending.length === 0) return null;
+  const confirmMutation = useConfirmSession();
+  const rejectMutation = useRejectSession();
 
-  const invalidateAll = () =>
-    Promise.all([invalidate.sessions(), invalidate.dashboard()]);
+  if (pending.length === 0) return null;
 
   const handleConfirm = async (id: string) => {
     setLoadingId(id);
-    const result = await confirmSession(id);
+    const result = await confirmMutation.mutateAsync(id);
     setLoadingId(null);
-    if ('error' in result) {
+    if (!result.ok) {
       toast.error(result.error);
-      return;
     }
-    await invalidateAll();
   };
 
   const handleReject = async (id: string) => {
     setLoadingId(id);
-    const result = await rejectSession(id);
+    const result = await rejectMutation.mutateAsync(id);
     setLoadingId(null);
-    if ('error' in result) {
+    if (!result.ok) {
       toast.error(result.error);
-      return;
     }
-    await invalidateAll();
   };
 
   return (

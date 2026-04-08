@@ -7,30 +7,24 @@ import type { SessionType } from '@prisma/client';
 import { awardBadgesForUser } from '@/lib/actions/achievements';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { appUrl } from '@/lib/emails/config';
-import { sendEmail } from '@/lib/emails/send-email';
-import { SessionConfirmationRequestEmail } from '@/lib/emails/templates/session-confirmation-request';
-import { SessionConfirmedEmail } from '@/lib/emails/templates/session-confirmed';
-import { SessionRejectedEmail } from '@/lib/emails/templates/session-rejected';
 import { createNotification } from '@/lib/notifications';
+import { NotificationService } from '@/lib/services/notification-service';
 import { calculateXpEarned, computeSessionGamification } from '@/lib/sessions';
+import type { Result } from '@/lib/types/result';
+import { err, ok } from '@/lib/types/result';
 import { sessionSchema } from '@/lib/validations/session';
 
-import type {
-  ConfirmSessionResult,
-  LogSessionResult,
-  SessionFormData,
-} from '@/types/sessions';
+import type { LogSessionResult, SessionFormData } from '@/types/sessions';
 
 export async function logSession(
   data: SessionFormData,
-): Promise<LogSessionResult | { error: string }> {
+): Promise<Result<LogSessionResult>> {
   const session = await auth();
-  if (!session?.user?.id) return { error: 'Unauthorized' };
+  if (!session?.user?.id) return err('Unauthorized');
 
   const parsed = sessionSchema.safeParse(data);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid data' };
+    return err(parsed.error.issues[0]?.message ?? 'Invalid data');
   }
 
   const userId = session.user.id;
@@ -49,7 +43,7 @@ export async function logSession(
     !partnership ||
     (partnership.user1Id !== userId && partnership.user2Id !== userId)
   ) {
-    return { error: 'Unauthorized' };
+    return err('Unauthorized');
   }
 
   const previewXpEarned = calculateXpEarned(durationMins, type);
@@ -79,26 +73,16 @@ export async function logSession(
     pairSession.id,
   );
 
-  after(async () => {
-    try {
-      await sendEmail({
-        recipientId: partner.id,
-        subject: `${actor.name ?? 'Someone'} logged a session — please confirm on PairWaddle`,
-        template: (
-          <SessionConfirmationRequestEmail
-            loggerName={actor.name ?? 'Someone'}
-            sessionType={type}
-            durationMins={durationMins}
-            appUrl={appUrl}
-          />
-        ),
-      });
-    } catch (err) {
-      console.error('[email] session-confirmation-request:', err);
-    }
-  });
+  after(() =>
+    NotificationService.onSessionLogged({
+      partnerId: partner.id,
+      actorName: actor.name ?? 'Someone',
+      type,
+      durationMins,
+    }),
+  );
 
-  return {
+  return ok({
     pairSession: {
       id: pairSession.id,
       type: pairSession.type,
@@ -114,14 +98,14 @@ export async function logSession(
       loggedByMe: true,
     },
     previewXpEarned,
-  };
+  });
 }
 
 export async function confirmSession(
   sessionId: string,
-): Promise<ConfirmSessionResult> {
+): Promise<Result<{ xpEarned: number; newLevel: number; leveledUp: boolean }>> {
   const session = await auth();
-  if (!session?.user?.id) return { error: 'Unauthorized' };
+  if (!session?.user?.id) return err('Unauthorized');
 
   const userId = session.user.id;
 
@@ -148,16 +132,15 @@ export async function confirmSession(
     },
   });
 
-  if (!pairSession) return { error: 'Session not found' };
+  if (!pairSession) return err('Session not found');
   if (pairSession.loggedById === userId)
-    return { error: 'Cannot confirm your own session' };
+    return err('Cannot confirm your own session');
 
   const { partnership } = pairSession;
   if (partnership.user1Id !== userId && partnership.user2Id !== userId) {
-    return { error: 'Unauthorized' };
+    return err('Unauthorized');
   }
 
-  // Fetch confirmer's gamification data
   const confirmer = await db.user.findUniqueOrThrow({
     where: { id: userId },
     select: {
@@ -236,7 +219,7 @@ export async function confirmSession(
     return true;
   });
 
-  if (!confirmed) return { error: 'Session is not pending' };
+  if (!confirmed) return err('Session is not pending');
 
   // Award badges for both users (awaited so they complete before response)
   await Promise.all([
@@ -259,31 +242,20 @@ export async function confirmSession(
     sessionId,
   );
 
-  after(async () => {
-    try {
-      await sendEmail({
-        recipientId: logger.id,
-        subject: `Your session was confirmed — +${xpEarned} XP on PairWaddle`,
-        template: (
-          <SessionConfirmedEmail
-            confirmerName={session.user.name ?? 'Your partner'}
-            sessionType={type}
-            xpEarned={xpEarned}
-            appUrl={appUrl}
-          />
-        ),
-      });
-    } catch (err) {
-      console.error('[email] session-confirmed:', err);
-    }
-  });
+  after(() =>
+    NotificationService.onSessionConfirmed({
+      loggerId: logger.id,
+      confirmerName: session.user.name ?? 'Your partner',
+      type,
+      xpEarned,
+    }),
+  );
 
-  return {
-    ok: true,
+  return ok({
     xpEarned: confirmerGamification.xpEarned,
     newLevel: confirmerGamification.newLevel,
     leveledUp: confirmerGamification.leveledUp,
-  };
+  });
 }
 
 async function awardBadgesForUserAfterConfirm(
@@ -353,11 +325,9 @@ async function awardBadgesForUserAfterConfirm(
   );
 }
 
-export async function rejectSession(
-  sessionId: string,
-): Promise<{ ok: true } | { error: string }> {
+export async function rejectSession(sessionId: string): Promise<Result<null>> {
   const session = await auth();
-  if (!session?.user?.id) return { error: 'Unauthorized' };
+  if (!session?.user?.id) return err('Unauthorized');
 
   const userId = session.user.id;
 
@@ -370,13 +340,13 @@ export async function rejectSession(
     },
   });
 
-  if (!pairSession) return { error: 'Session not found' };
+  if (!pairSession) return err('Session not found');
   if (pairSession.loggedById === userId)
-    return { error: 'Cannot reject your own session' };
+    return err('Cannot reject your own session');
 
   const { partnership } = pairSession;
   if (partnership.user1Id !== userId && partnership.user2Id !== userId) {
-    return { error: 'Unauthorized' };
+    return err('Unauthorized');
   }
 
   // Atomic: guards against concurrent reject/confirm on the same session.
@@ -385,7 +355,7 @@ export async function rejectSession(
     data: { status: 'REJECTED' },
   });
 
-  if (count === 0) return { error: 'Session is not pending' };
+  if (count === 0) return err('Session is not pending');
 
   const sessionTypeLabel = pairSession.type.toLowerCase().replace(/_/g, ' ');
   await createNotification(
@@ -395,22 +365,12 @@ export async function rejectSession(
     sessionId,
   );
 
-  after(async () => {
-    try {
-      await sendEmail({
-        recipientId: pairSession.loggedById,
-        subject: 'Your session log was not confirmed on PairWaddle',
-        template: (
-          <SessionRejectedEmail
-            sessionType={pairSession.type}
-            appUrl={appUrl}
-          />
-        ),
-      });
-    } catch (err) {
-      console.error('[email] session-rejected:', err);
-    }
-  });
+  after(() =>
+    NotificationService.onSessionRejected({
+      loggerId: pairSession.loggedById,
+      type: pairSession.type,
+    }),
+  );
 
-  return { ok: true };
+  return ok(null);
 }

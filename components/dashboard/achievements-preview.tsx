@@ -7,8 +7,8 @@ import { ChevronRight, Trophy } from 'lucide-react';
 import {
   achievementsPrefetchConfig,
   useAchievementsPreview,
-} from '@/hooks/use-achievements';
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+} from '@/hooks/achievements/use-achievements';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
 import { XP_PER_LEVEL } from '@/lib/constants';
 import { BADGES } from '@/lib/constants/achievements';

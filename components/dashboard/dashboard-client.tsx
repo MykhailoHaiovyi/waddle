@@ -4,9 +4,9 @@ import { lazy, Suspense } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { useDashboardStats } from '@/hooks/use-dashboard';
-import { useSuggestedMatches } from '@/hooks/use-matches';
-import { useRecentSessions } from '@/hooks/use-sessions';
+import { useDashboardStats } from '@/hooks/dashboard/use-dashboard';
+import { useSuggestedMatches } from '@/hooks/matches/use-matches';
+import { useRecentSessions } from '@/hooks/sessions/use-sessions';
 
 import { DashboardSkeleton } from './dashboard-skeleton';
 import { InstallHint } from './install-hint';

@@ -6,9 +6,10 @@ import { toast } from 'sonner';
 
 import { IncomingRequestCard } from '@/components/matches/incoming-request-card';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
-
-import { acceptRequest, declineRequest } from '@/lib/actions/partnerships';
+import {
+  useAcceptRequest,
+  useDeclineRequest,
+} from '@/hooks/partners/use-respond-to-request';
 
 import type { IncomingRequest } from '@/types';
 
@@ -17,8 +18,9 @@ type IncomingRequestsProps = {
 };
 
 export function IncomingRequests({ requests }: IncomingRequestsProps) {
-  const invalidate = useInvalidate();
   const [visibleRequests, setVisibleRequests] = useState(requests);
+  const acceptMutation = useAcceptRequest();
+  const declineMutation = useDeclineRequest();
 
   if (visibleRequests.length === 0) return null;
 
@@ -28,19 +30,13 @@ export function IncomingRequests({ requests }: IncomingRequestsProps) {
   ) {
     const result =
       action === 'ACCEPTED'
-        ? await acceptRequest(requestId)
-        : await declineRequest(requestId);
-    if ('error' in result) {
-      toast.error(result.error ?? 'Failed to respond to request');
+        ? await acceptMutation.mutateAsync(requestId)
+        : await declineMutation.mutateAsync(requestId);
+    if (!result.ok) {
+      toast.error(result.error);
       return;
     }
     setVisibleRequests((prev) => prev.filter((r) => r.id !== requestId));
-    invalidate.requests();
-    invalidate.matches();
-    if (action === 'ACCEPTED') {
-      invalidate.partners();
-      invalidate.achievements();
-    }
   }
 
   return (

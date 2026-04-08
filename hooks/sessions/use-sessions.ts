@@ -6,8 +6,8 @@ import {
   getSessions,
 } from '@/lib/actions/sessions';
 
-import { activePartnersQueryKey } from './use-active-partners';
-import type { PrefetchConfig } from './use-nav-prefetch';
+import { activePartnersQueryKey } from '@/hooks/sessions/use-active-partners';
+import type { PrefetchConfig } from '@/hooks/ui/use-nav-prefetch';
 
 export const sessionsQueryKey = ['sessions'] as const;
 export const recentSessionsKey = ['sessions', 'recent'] as const;

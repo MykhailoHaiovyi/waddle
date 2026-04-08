@@ -8,20 +8,22 @@ import { syncIsLooking } from '@/lib/actions/partner-requests';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activePartnershipFilter } from '@/lib/partnerships';
+import type { Result } from '@/lib/types/result';
+import { err, ok } from '@/lib/types/result';
 import type { ProfileData } from '@/lib/validations/profile';
 import { profileSchema } from '@/lib/validations/profile';
 
-export async function updateProfile(data: ProfileData) {
+export async function updateProfile(data: ProfileData): Promise<Result<null>> {
   const session = await auth();
 
   if (!session?.user?.id) {
-    return { error: 'Unauthorized' };
+    return err('Unauthorized');
   }
 
   const parsed = profileSchema.safeParse(data);
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? 'Invalid data' };
+    return err(parsed.error.issues[0]?.message ?? 'Invalid data');
   }
 
   const {
@@ -81,7 +83,7 @@ export async function updateProfile(data: ProfileData) {
     const missingNames = skills.filter((n) => !existingNames.has(n));
     if (missingNames.length > 0) {
       await tx.skill.createMany({
-        data: missingNames.map((name) => ({ name })),
+        data: missingNames.map((skillName) => ({ name: skillName })),
         skipDuplicates: true,
       });
     }
@@ -148,26 +150,28 @@ export async function updateProfile(data: ProfileData) {
     goalCount: goals.length,
   });
 
-  return { success: true };
+  return ok(null);
 }
 
-export async function updateEmailNotifications(enabled: boolean) {
+export async function updateEmailNotifications(
+  enabled: boolean,
+): Promise<Result<{ emailNotifications: boolean }>> {
   const session = await auth();
-  if (!session?.user?.id) return { error: 'Unauthorized' };
+  if (!session?.user?.id) return err('Unauthorized');
 
   await db.user.update({
     where: { id: session.user.id },
     data: { emailNotifications: enabled },
   });
 
-  return { emailNotifications: enabled };
+  return ok({ emailNotifications: enabled });
 }
 
-export async function deleteAccount() {
+export async function deleteAccount(): Promise<Result<null>> {
   const session = await auth();
 
   if (!session?.user?.id) {
-    return { error: 'Unauthorized' };
+    return err('Unauthorized');
   }
 
   const userId = session.user.id;
@@ -214,5 +218,5 @@ export async function deleteAccount() {
     await Promise.all(exPartnerIds.map(syncIsLooking));
   }
 
-  return { success: true };
+  return ok(null);
 }

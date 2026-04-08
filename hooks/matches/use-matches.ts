@@ -8,7 +8,7 @@ import { getMatches } from '@/lib/actions/matches';
 import type { MatchFilters } from '@/lib/validations/filters';
 import { DEFAULT_FILTERS } from '@/lib/validations/filters';
 
-import type { PrefetchConfig } from './use-nav-prefetch';
+import type { PrefetchConfig } from '@/hooks/ui/use-nav-prefetch';
 
 export const matchesQueryKey = ['matches'] as const;
 export const suggestedMatchesKey = ['matches', 'suggested'] as const;

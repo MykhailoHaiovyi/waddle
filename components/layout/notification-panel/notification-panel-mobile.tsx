@@ -7,7 +7,7 @@ import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { useNotifications } from '@/hooks/use-notifications';
+import { useNotifications } from '@/hooks/notifications/use-notifications';
 
 import { markAllAsRead, markAsRead } from '@/lib/actions/notifications';
 

@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
-import { useRequestCount } from '@/hooks/use-requests';
+import { useRequestCount } from '@/hooks/matches/use-requests';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
 import { cn } from '@/lib/utils';
 

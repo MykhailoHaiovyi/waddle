@@ -25,20 +25,20 @@ vi.mock('next/link', () => ({
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
-vi.mock('@/hooks/use-nav-prefetch', () => ({
+vi.mock('@/hooks/ui/use-nav-prefetch', () => ({
   useNavPrefetch: () => () => ({}),
 }));
 
 // These hooks are imported only for their exported query key constants.
 // Mocking them avoids loading the action chain which pulls in next-auth.
-vi.mock('@/hooks/use-dashboard', () => ({
+vi.mock('@/hooks/dashboard/use-dashboard', () => ({
   dashboardStatsKey: ['dashboard-stats'],
 }));
-vi.mock('@/hooks/use-matches', () => ({
+vi.mock('@/hooks/matches/use-matches', () => ({
   matchesPrefetchConfig: {},
   suggestedMatchesKey: ['suggested-matches'],
 }));
-vi.mock('@/hooks/use-sessions', () => ({
+vi.mock('@/hooks/sessions/use-sessions', () => ({
   recentSessionsKey: ['recent-sessions'],
   sessionsQueryKey: ['sessions'],
 }));
@@ -50,7 +50,7 @@ let mockPartners: Array<{
 }> = [];
 let mockIsLoading = false;
 
-vi.mock('@/hooks/use-active-partners', () => ({
+vi.mock('@/hooks/sessions/use-active-partners', () => ({
   useActivePartners: () => ({
     data: mockPartners,
     isLoading: mockIsLoading,

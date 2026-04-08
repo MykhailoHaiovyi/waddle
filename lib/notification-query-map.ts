@@ -3,17 +3,23 @@ import type { QueryKey } from '@tanstack/react-query';
 import {
   achievementsKey,
   achievementsPreviewKey,
-} from '@/hooks/use-achievements';
-import { activePartnersQueryKey } from '@/hooks/use-active-partners';
-import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { matchesQueryKey, suggestedMatchesKey } from '@/hooks/use-matches';
-import { myPartnersKey } from '@/hooks/use-my-partners';
-import { requestCountQueryKey, requestsQueryKey } from '@/hooks/use-requests';
+} from '@/hooks/achievements/use-achievements';
+import { dashboardStatsKey } from '@/hooks/dashboard/use-dashboard';
+import {
+  matchesQueryKey,
+  suggestedMatchesKey,
+} from '@/hooks/matches/use-matches';
+import {
+  requestCountQueryKey,
+  requestsQueryKey,
+} from '@/hooks/matches/use-requests';
+import { myPartnersKey } from '@/hooks/partners/use-my-partners';
+import { activePartnersQueryKey } from '@/hooks/sessions/use-active-partners';
 import {
   pendingConfirmationsKey,
   recentSessionsKey,
   sessionsQueryKey,
-} from '@/hooks/use-sessions';
+} from '@/hooks/sessions/use-sessions';
 
 import type { NotificationType } from '@/types';
 

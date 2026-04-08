@@ -7,8 +7,8 @@ import { Trophy } from 'lucide-react';
 import { AchievementsModal } from '@/components/achievements/achievements-modal';
 import { Button } from '@/components/ui/button';
 
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
-import { userAchievementsPrefetchConfig } from '@/hooks/use-user-achievements';
+import { userAchievementsPrefetchConfig } from '@/hooks/achievements/use-user-achievements';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 

@@ -5,14 +5,14 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
+import { notificationsQueryKey } from '@/hooks/notifications/use-notifications';
+
 import { scheduleInvalidation } from '@/lib/invalidation-batcher';
 import { NOTIFICATION_QUERY_MAP } from '@/lib/notification-query-map';
 
 import type { Notification } from '@/types';
 
 import { useNotificationStore } from '@/store/notification-store';
-
-import { notificationsQueryKey } from '@/hooks/notifications/use-notifications';
 
 /** Call this once from a persistently-mounted component (e.g. Topbar).
  *  It owns the realtime subscription lifecycle so transient components

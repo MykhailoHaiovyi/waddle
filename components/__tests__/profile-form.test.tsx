@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { act } from 'react';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -85,10 +86,17 @@ function makeUser(overrides: Partial<ProfileUser> = {}): ProfileUser {
   };
 }
 
+function wrapper({ children }: { children: ReactNode }) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+
 async function renderForm(user = makeUser()) {
   let result!: ReturnType<typeof render>;
   await act(async () => {
-    result = render(<ProfileForm user={user} />);
+    result = render(<ProfileForm user={user} />, { wrapper });
   });
   return result;
 }
@@ -204,7 +212,7 @@ describe('ProfileForm — save button state', () => {
 
 describe('ProfileForm — submit', () => {
   it('calls updateProfile on save', async () => {
-    mockUpdateProfile.mockResolvedValue({ success: true });
+    mockUpdateProfile.mockResolvedValue({ ok: true, data: null });
     await renderForm();
     const nameInput = screen.getByRole('textbox', { name: /display name/i });
     await userEvent.clear(nameInput);
@@ -216,7 +224,7 @@ describe('ProfileForm — submit', () => {
   });
 
   it('shows "Profile saved!" on success', async () => {
-    mockUpdateProfile.mockResolvedValue({ success: true });
+    mockUpdateProfile.mockResolvedValue({ ok: true, data: null });
     await renderForm();
     const nameInput = screen.getByRole('textbox', { name: /display name/i });
     await userEvent.clear(nameInput);
@@ -228,7 +236,10 @@ describe('ProfileForm — submit', () => {
   });
 
   it('shows error message when action returns an error', async () => {
-    mockUpdateProfile.mockResolvedValue({ error: 'Something went wrong' });
+    mockUpdateProfile.mockResolvedValue({
+      ok: false,
+      error: 'Something went wrong',
+    });
     await renderForm();
     const nameInput = screen.getByRole('textbox', { name: /display name/i });
     await userEvent.clear(nameInput);

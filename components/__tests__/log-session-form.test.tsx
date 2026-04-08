@@ -29,6 +29,13 @@ vi.mock('@/hooks/ui/use-nav-prefetch', () => ({
   useNavPrefetch: () => () => ({}),
 }));
 
+vi.mock('@/hooks/shared/use-invalidate', () => ({
+  useInvalidate: () => ({
+    sessions: vi.fn(),
+    dashboard: vi.fn(),
+  }),
+}));
+
 // These hooks are imported only for their exported query key constants.
 // Mocking them avoids loading the action chain which pulls in next-auth.
 vi.mock('@/hooks/dashboard/use-dashboard', () => ({
@@ -168,7 +175,10 @@ describe('LogSessionForm — submit', () => {
       { partnershipId: 'p1', partnerName: 'Alice', partnerAvatar: null },
     ];
     mockIsLoading = false;
-    mockLogSession.mockResolvedValue({ previewXpEarned: 50 });
+    mockLogSession.mockResolvedValue({
+      ok: true,
+      data: { pairSession: {}, previewXpEarned: 50 },
+    });
     renderForm();
 
     await userEvent.click(
@@ -185,7 +195,10 @@ describe('LogSessionForm — submit', () => {
       { partnershipId: 'p1', partnerName: 'Alice', partnerAvatar: null },
     ];
     mockIsLoading = false;
-    mockLogSession.mockResolvedValue({ previewXpEarned: 50 });
+    mockLogSession.mockResolvedValue({
+      ok: true,
+      data: { pairSession: {}, previewXpEarned: 50 },
+    });
     renderForm();
 
     await userEvent.click(
@@ -200,7 +213,10 @@ describe('LogSessionForm — submit', () => {
       { partnershipId: 'p1', partnerName: 'Alice', partnerAvatar: null },
     ];
     mockIsLoading = false;
-    mockLogSession.mockResolvedValue({ error: 'Partnership not found' });
+    mockLogSession.mockResolvedValue({
+      ok: false,
+      error: 'Partnership not found',
+    });
     renderForm();
 
     await userEvent.click(

@@ -7,15 +7,16 @@ import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
 import { syncIsLooking } from '@/lib/actions/partner-requests';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { appUrl } from '@/lib/emails/config';
-import { sendEmail } from '@/lib/emails/send-email';
-import { PartnerRequestAcceptedEmail } from '@/lib/emails/templates/partner-request-accepted';
-import { PartnerRequestDeclinedEmail } from '@/lib/emails/templates/partner-request-declined';
 import { createNotification } from '@/lib/notifications';
+import { NotificationService } from '@/lib/services/notification-service';
+import type { Result } from '@/lib/types/result';
+import { err, ok } from '@/lib/types/result';
 
-export async function endPartnership(partnershipId: string) {
+export async function endPartnership(
+  partnershipId: string,
+): Promise<Result<null>> {
   const session = await auth();
-  if (!session?.user?.id) return { error: 'Unauthorized' };
+  if (!session?.user?.id) return err('Unauthorized');
 
   const userId = session.user.id;
 
@@ -27,11 +28,11 @@ export async function endPartnership(partnershipId: string) {
     !partnership ||
     (partnership.user1Id !== userId && partnership.user2Id !== userId)
   ) {
-    return { error: 'Partnership not found' };
+    return err('Partnership not found');
   }
 
   if (partnership.status !== 'ACTIVE') {
-    return { error: 'Partnership is not active' };
+    return err('Partnership is not active');
   }
 
   await db.$transaction([
@@ -63,12 +64,12 @@ export async function endPartnership(partnershipId: string) {
     syncIsLooking(partnership.user2Id),
   ]);
 
-  return { success: true };
+  return ok(null);
 }
 
-export async function acceptRequest(requestId: string) {
+export async function acceptRequest(requestId: string): Promise<Result<null>> {
   const session = await auth();
-  if (!session?.user?.id) return { error: 'Unauthorized' };
+  if (!session?.user?.id) return err('Unauthorized');
 
   const userId = session.user.id;
 
@@ -81,11 +82,11 @@ export async function acceptRequest(requestId: string) {
   });
 
   if (!request || request.receiverId !== userId) {
-    return { error: 'Request not found' };
+    return err('Request not found');
   }
 
   if (request.status !== 'PENDING') {
-    return { error: 'Request already handled' };
+    return err('Request already handled');
   }
 
   try {
@@ -166,7 +167,6 @@ export async function acceptRequest(requestId: string) {
     }
     if (jobsToEnqueue.length > 0) await Promise.all(jobsToEnqueue);
 
-    // Notify the sender — they don't know their request was accepted yet
     const receiver = await db.user.findUnique({
       where: { id: request.receiverId },
       select: { name: true },
@@ -178,22 +178,12 @@ export async function acceptRequest(requestId: string) {
       requestId,
     );
 
-    after(async () => {
-      try {
-        await sendEmail({
-          recipientId: request.senderId,
-          subject: `${receiver?.name ?? 'Someone'} accepted your partner request on PairWaddle`,
-          template: (
-            <PartnerRequestAcceptedEmail
-              acceptorName={receiver?.name ?? 'Someone'}
-              appUrl={appUrl}
-            />
-          ),
-        });
-      } catch (err) {
-        console.error('[email] partner-request-accepted:', err);
-      }
-    });
+    after(() =>
+      NotificationService.onPartnerRequestAccepted({
+        senderId: request.senderId,
+        acceptorName: receiver?.name ?? 'Someone',
+      }),
+    );
 
     // ── Award partnership badges for both users ────────────
     const partnershipCheckList = ['first-match', 'duo'];
@@ -220,20 +210,20 @@ export async function acceptRequest(requestId: string) {
       }),
     ]);
 
-    return { success: true };
-  } catch (err) {
-    if (err instanceof Error && err.message === 'Partnership limit reached') {
-      return {
-        error: 'One of you has reached the maximum number of active partners.',
-      };
+    return ok(null);
+  } catch (e) {
+    if (e instanceof Error && e.message === 'Partnership limit reached') {
+      return err(
+        'One of you has reached the maximum number of active partners.',
+      );
     }
-    return { error: 'Failed to accept request' };
+    return err('Failed to accept request');
   }
 }
 
-export async function declineRequest(requestId: string) {
+export async function declineRequest(requestId: string): Promise<Result<null>> {
   const session = await auth();
-  if (!session?.user?.id) return { error: 'Unauthorized' };
+  if (!session?.user?.id) return err('Unauthorized');
 
   const userId = session.user.id;
 
@@ -242,7 +232,7 @@ export async function declineRequest(requestId: string) {
   });
 
   if (!request || request.receiverId !== userId) {
-    return { error: 'Request not found' };
+    return err('Request not found');
   }
 
   await db.partnerRequest.update({
@@ -257,22 +247,12 @@ export async function declineRequest(requestId: string) {
     requestId,
   );
 
-  after(async () => {
-    try {
-      await sendEmail({
-        recipientId: request.senderId,
-        subject: 'Your partner request on PairWaddle was not accepted',
-        template: (
-          <PartnerRequestDeclinedEmail
-            declinerName={session.user.name ?? 'Someone'}
-            appUrl={appUrl}
-          />
-        ),
-      });
-    } catch (err) {
-      console.error('[email] partner-request-declined:', err);
-    }
-  });
+  after(() =>
+    NotificationService.onPartnerRequestDeclined({
+      senderId: request.senderId,
+      declinerName: session.user.name ?? 'Someone',
+    }),
+  );
 
-  return { success: true };
+  return ok(null);
 }

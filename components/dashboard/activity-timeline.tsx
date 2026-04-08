@@ -6,8 +6,8 @@ import { Check, Clock, X } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
 
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
-import { sessionsPrefetchConfig } from '@/hooks/use-sessions';
+import { sessionsPrefetchConfig } from '@/hooks/sessions/use-sessions';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
 import { cn, formatRelativeTime } from '@/lib/utils';
 

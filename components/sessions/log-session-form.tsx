@@ -5,36 +5,30 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { Clock } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 
-import { useActivePartners } from '@/hooks/use-active-partners';
-import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { matchesPrefetchConfig } from '@/hooks/use-matches';
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
-import { recentSessionsKey, sessionsQueryKey } from '@/hooks/use-sessions';
+import { matchesPrefetchConfig } from '@/hooks/matches/use-matches';
+import { useActivePartners } from '@/hooks/sessions/use-active-partners';
+import { useLogSession } from '@/hooks/sessions/use-log-session';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
-import { logSession } from '@/lib/actions/sessions';
 import { cn, initials } from '@/lib/utils';
 import type { SessionData } from '@/lib/validations/session';
 import { sessionSchema } from '@/lib/validations/session';
-
-import type { LogSessionResult } from '@/types/sessions';
 
 import { DurationSelect } from './duration-select';
 import { SessionTypeChips } from './session-type-chips';
 import { StarRating } from './star-rating';
 
 export function LogSessionForm() {
-  const queryClient = useQueryClient();
   const { data: partners = [], isLoading } = useActivePartners();
   const getPrefetchProps = useNavPrefetch({ discover: matchesPrefetchConfig });
+  const logSession = useLogSession();
   const [message, setMessage] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -47,7 +41,7 @@ export function LogSessionForm() {
     watch,
     reset,
     setValue,
-    formState: { isSubmitting, errors },
+    formState: { errors },
   } = useForm<SessionData>({
     resolver: zodResolver(sessionSchema),
     mode: 'onSubmit',
@@ -73,25 +67,18 @@ export function LogSessionForm() {
   const onSubmit = async (data: SessionData) => {
     setMessage(null);
 
-    let result: Awaited<ReturnType<typeof logSession>>;
-    try {
-      result = await logSession({
-        ...data,
-        description: data.description || undefined,
-        rating: data.rating ?? undefined,
-      });
-    } catch {
-      toast.error('Failed to log session. Please try again.');
-      return;
-    }
+    const result = await logSession.mutateAsync({
+      ...data,
+      description: data.description || undefined,
+      rating: data.rating ?? undefined,
+    });
 
-    if ('error' in result) {
+    if (!result.ok) {
       setMessage({ type: 'error', text: result.error });
       return;
     }
 
-    const r = result as LogSessionResult;
-    const text = `Session submitted! Your partner will confirm it to award ~${r.previewXpEarned} XP.`;
+    const text = `Session submitted! Your partner will confirm it to award ~${result.data.previewXpEarned} XP.`;
     setMessage({ type: 'success', text });
 
     // Reset form but keep partner selected
@@ -102,10 +89,6 @@ export function LogSessionForm() {
       description: '',
       rating: undefined,
     });
-
-    queryClient.invalidateQueries({ queryKey: sessionsQueryKey });
-    queryClient.invalidateQueries({ queryKey: recentSessionsKey });
-    queryClient.invalidateQueries({ queryKey: dashboardStatsKey });
   };
 
   return (
@@ -264,10 +247,12 @@ export function LogSessionForm() {
       {/* Submit */}
       <Button
         type="submit"
-        disabled={isSubmitting || !partnershipId || partners.length === 0}
+        disabled={
+          logSession.isPending || !partnershipId || partners.length === 0
+        }
         className="w-full cursor-pointer"
       >
-        {isSubmitting
+        {logSession.isPending
           ? 'Submitting...'
           : 'Submit session — partner will confirm'}
       </Button>

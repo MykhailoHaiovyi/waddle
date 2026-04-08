@@ -30,11 +30,11 @@ vi.mock('next/link', () => ({
 
 let mockBadges: Record<string, number> = {};
 
-vi.mock('@/hooks/use-nav-badges', () => ({
+vi.mock('@/hooks/ui/use-nav-badges', () => ({
   useNavBadges: () => mockBadges,
 }));
 
-vi.mock('@/hooks/use-nav-prefetch', () => ({
+vi.mock('@/hooks/ui/use-nav-prefetch', () => ({
   useNavPrefetch: () => () => ({}),
 }));
 

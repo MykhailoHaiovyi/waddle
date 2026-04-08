@@ -22,7 +22,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
+import { useInvalidate } from '@/hooks/shared/use-invalidate';
 
 import {
   addLoginMethod,

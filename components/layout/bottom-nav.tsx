@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { useNavBadges } from '@/hooks/use-nav-badges';
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
-import { useScrollDirection } from '@/hooks/use-scroll-direction';
+import { useNavBadges } from '@/hooks/ui/use-nav-badges';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
+import { useScrollDirection } from '@/hooks/ui/use-scroll-direction';
 
 import { cn } from '@/lib/utils';
 

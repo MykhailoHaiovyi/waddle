@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { useMatches } from '@/hooks/use-matches';
+import { useMatches } from '@/hooks/matches/use-matches';
 
 import type { MatchFilters } from '@/lib/validations/filters';
 import { DEFAULT_FILTERS } from '@/lib/validations/filters';

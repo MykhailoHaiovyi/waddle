@@ -2,19 +2,16 @@
 
 import Link from 'next/link';
 
-import { useMutation } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { TechTag } from '@/components/shared/tech-tag';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
-import { matchesPrefetchConfig } from '@/hooks/use-matches';
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+import { matchesPrefetchConfig } from '@/hooks/matches/use-matches';
+import { useSendPartnerRequest } from '@/hooks/partners/use-send-partner-request';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
-import { sendPartnerRequest } from '@/lib/actions/partner-requests';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import { initials } from '@/lib/utils';
 
@@ -29,26 +26,7 @@ export function SuggestedMatches({
   matches,
   viewerAtCapacity,
 }: SuggestedMatchesProps) {
-  const invalidate = useInvalidate();
-
-  const connectMutation = useMutation({
-    mutationFn: ({ id }: { id: string; score: number }) =>
-      sendPartnerRequest(id),
-    onSuccess: async (result) => {
-      if ('error' in result) {
-        toast.error(result.error ?? 'Failed to send request');
-        return;
-      }
-      await Promise.all([
-        invalidate.matches(),
-        invalidate.requests(),
-        invalidate.dashboard(),
-        ...('autoMatched' in result && result.autoMatched
-          ? [invalidate.partners()]
-          : []),
-      ]);
-    },
-  });
+  const connectMutation = useSendPartnerRequest();
 
   const getPrefetchProps = useNavPrefetch({
     matches: matchesPrefetchConfig,
@@ -149,10 +127,7 @@ export function SuggestedMatches({
                     }
                     onClick={(e) => {
                       e.stopPropagation();
-                      connectMutation.mutate({
-                        id: match.id,
-                        score: match.matchScore,
-                      });
+                      connectMutation.mutate(match.id);
                     }}
                   >
                     <UserPlus className="mr-1 h-3.5 w-3.5" />

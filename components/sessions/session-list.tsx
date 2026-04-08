@@ -4,7 +4,10 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-import { usePendingConfirmations, useSessions } from '@/hooks/use-sessions';
+import {
+  usePendingConfirmations,
+  useSessions,
+} from '@/hooks/sessions/use-sessions';
 
 import { cn } from '@/lib/utils';
 

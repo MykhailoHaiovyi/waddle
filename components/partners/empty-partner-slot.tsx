@@ -6,8 +6,8 @@ import { ArrowRight, UserPlus } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
 
-import { matchesPrefetchConfig } from '@/hooks/use-matches';
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+import { matchesPrefetchConfig } from '@/hooks/matches/use-matches';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
 import { cn } from '@/lib/utils';
 

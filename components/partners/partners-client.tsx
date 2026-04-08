@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
-import { matchesPrefetchConfig } from '@/hooks/use-matches';
-import { useMyPartners } from '@/hooks/use-my-partners';
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
+import { matchesPrefetchConfig } from '@/hooks/matches/use-matches';
+import { useMyPartners } from '@/hooks/partners/use-my-partners';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
 import { usePresenceStore } from '@/store/presence-store';
 

@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { usePwaInstall } from '@/hooks/use-pwa-install';
+import { usePwaInstall } from '@/hooks/ui/use-pwa-install';
 
 import { STORAGE_KEYS } from '@/lib/constants';
 

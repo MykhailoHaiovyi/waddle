@@ -6,7 +6,7 @@ import { Bell, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { usePushSubscription } from '@/hooks/use-push-subscription';
+import { usePushSubscription } from '@/hooks/ui/use-push-subscription';
 
 import { STORAGE_KEYS } from '@/lib/constants';
 

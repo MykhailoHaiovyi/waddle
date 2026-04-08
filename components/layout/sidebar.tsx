@@ -7,9 +7,9 @@ import { usePathname } from 'next/navigation';
 import { DuckSvg } from '@/components/shared/duck-logo';
 import { LogoutButton } from '@/components/shared/logout-button';
 
-import { useNavBadges } from '@/hooks/use-nav-badges';
-import { useNavPrefetch } from '@/hooks/use-nav-prefetch';
-import { useProfile } from '@/hooks/use-profile';
+import { useProfile } from '@/hooks/profile/use-profile';
+import { useNavBadges } from '@/hooks/ui/use-nav-badges';
+import { useNavPrefetch } from '@/hooks/ui/use-nav-prefetch';
 
 import { cn, initials } from '@/lib/utils';
 

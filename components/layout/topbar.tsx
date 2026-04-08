@@ -13,8 +13,8 @@ import { DuckSvg } from '@/components/shared/duck-logo';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 
-import { useNotifications } from '@/hooks/use-notifications';
-import { useNotificationsSubscription } from '@/hooks/use-notifications-subscription';
+import { useNotifications } from '@/hooks/notifications/use-notifications';
+import { useNotificationsSubscription } from '@/hooks/notifications/use-notifications-subscription';
 
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',

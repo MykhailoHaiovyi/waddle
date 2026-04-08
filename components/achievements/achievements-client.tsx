@@ -2,7 +2,7 @@
 
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { useAchievements } from '@/hooks/use-achievements';
+import { useAchievements } from '@/hooks/achievements/use-achievements';
 
 import { BADGE_CATEGORY_ORDER, BADGES } from '@/lib/constants';
 

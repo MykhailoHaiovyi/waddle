@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 
 import { toast } from 'sonner';
 
@@ -11,9 +11,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
-import { useInvalidate } from '@/hooks/use-invalidate';
+import { useEndPartnership } from '@/hooks/partners/use-end-partnership';
 
-import { endPartnership } from '@/lib/actions/partnerships';
 import { EXPERIENCE_LABEL, formatTimezone } from '@/lib/constants';
 import { cn, initials } from '@/lib/utils';
 
@@ -40,22 +39,14 @@ export function PartnerCard({ data }: PartnerCardProps) {
   const onlineUserIds = usePresenceStore((s) => s.onlineUserIds);
   const [showModal, setShowModal] = useState(false);
   const [showEndDialog, setShowEndDialog] = useState(false);
-  const [isPending, startTransition] = useTransition();
-  const invalidate = useInvalidate();
+  const endPartnershipMutation = useEndPartnership();
 
-  function handleConfirmEnd() {
-    startTransition(async () => {
-      const result = await endPartnership(partnershipId);
-      if ('error' in result) {
-        toast.error(result.error ?? 'Failed to end partnership');
-        setShowEndDialog(false);
-        return;
-      }
-      invalidate.partners();
-      invalidate.matches();
-      invalidate.dashboard();
-      setShowEndDialog(false);
-    });
+  async function handleConfirmEnd() {
+    const result = await endPartnershipMutation.mutateAsync(partnershipId);
+    if (!result.ok) {
+      toast.error(result.error);
+    }
+    setShowEndDialog(false);
   }
 
   return (
@@ -175,10 +166,10 @@ export function PartnerCard({ data }: PartnerCardProps) {
           <Button
             variant="outline"
             onClick={() => setShowEndDialog(true)}
-            disabled={isPending}
+            disabled={endPartnershipMutation.isPending}
             className="border-danger/40 bg-danger-bg text-danger hover:border-danger/70 hover:bg-danger-bg hover:text-danger"
           >
-            {isPending ? '...' : 'End'}
+            {endPartnershipMutation.isPending ? '...' : 'End'}
           </Button>
         </div>
       </div>
@@ -194,7 +185,7 @@ export function PartnerCard({ data }: PartnerCardProps) {
         open={showEndDialog}
         onOpenChange={setShowEndDialog}
         partnerName={partner.name}
-        isPending={isPending}
+        isPending={endPartnershipMutation.isPending}
         onConfirm={handleConfirmEnd}
       />
     </>

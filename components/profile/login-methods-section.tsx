@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { useLinkedAccounts } from '@/hooks/use-linked-accounts';
+import { useLinkedAccounts } from '@/hooks/profile/use-linked-accounts';
 
 import { LoginMethodRow } from './login-method-row';
 import { ALL_PROVIDERS } from './provider-icon';

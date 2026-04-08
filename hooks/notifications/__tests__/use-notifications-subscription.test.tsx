@@ -46,13 +46,13 @@ vi.mock('@/lib/invalidation-batcher', () => ({
   scheduleInvalidation: vi.fn(),
 }));
 vi.mock('@/lib/notification-query-map', () => ({ NOTIFICATION_QUERY_MAP: {} }));
-vi.mock('@/hooks/use-notifications', () => ({
+vi.mock('@/hooks/notifications/use-notifications', () => ({
   notificationsQueryKey: ['notifications'],
 }));
 
 // ─── Import after mocks ───────────────────────────────────────────────────────
 
-import { useNotificationsSubscription } from '@/hooks/use-notifications-subscription';
+import { useNotificationsSubscription } from '@/hooks/notifications/use-notifications-subscription';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

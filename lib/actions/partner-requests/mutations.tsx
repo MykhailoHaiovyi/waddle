@@ -5,12 +5,11 @@ import { after } from 'next/server';
 import { enqueueMatchScoreJob } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { appUrl } from '@/lib/emails/config';
-import { sendEmail } from '@/lib/emails/send-email';
-import { PartnerRequestAcceptedEmail } from '@/lib/emails/templates/partner-request-accepted';
-import { PartnerRequestReceivedEmail } from '@/lib/emails/templates/partner-request-received';
 import { createNotification } from '@/lib/notifications';
 import { activePartnershipFilter } from '@/lib/partnerships';
+import { NotificationService } from '@/lib/services/notification-service';
+import type { Result } from '@/lib/types/result';
+import { err, ok } from '@/lib/types/result';
 
 import type { PartnerRequestErrorCode } from '@/types';
 
@@ -64,7 +63,10 @@ export async function syncIsLooking(userId: string): Promise<void> {
  * Core logic: create a partner request from senderId → receiverId.
  * If a reverse pending request exists, auto-matches both users.
  */
-async function createPartnerRequest(senderId: string, receiverId: string) {
+async function createPartnerRequest(
+  senderId: string,
+  receiverId: string,
+): Promise<{ autoMatched?: true }> {
   const [senderUser, receiverUser, senderCount, receiverCount] =
     await Promise.all([
       db.user.findUnique({
@@ -148,36 +150,16 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
       ),
     ]);
 
-    after(async () => {
-      try {
-        await Promise.all([
-          sendEmail({
-            recipientId: senderId,
-            subject: `${receiverName} is now your partner on PairWaddle!`,
-            template: (
-              <PartnerRequestAcceptedEmail
-                acceptorName={receiverName}
-                appUrl={appUrl}
-              />
-            ),
-          }),
-          sendEmail({
-            recipientId: receiverId,
-            subject: `${senderName} is now your partner on PairWaddle!`,
-            template: (
-              <PartnerRequestAcceptedEmail
-                acceptorName={senderName}
-                appUrl={appUrl}
-              />
-            ),
-          }),
-        ]);
-      } catch (err) {
-        console.error('[email] partner-request-accepted:', err);
-      }
-    });
+    after(() =>
+      NotificationService.onAutoMatched({
+        senderId,
+        receiverId,
+        senderName,
+        receiverName,
+      }),
+    );
 
-    return { success: true, autoMatched: true };
+    return { autoMatched: true };
   }
 
   const newRequest = await db.partnerRequest.upsert({
@@ -195,79 +177,88 @@ async function createPartnerRequest(senderId: string, receiverId: string) {
     newRequest?.id,
   );
 
-  after(async () => {
-    try {
-      await sendEmail({
-        recipientId: receiverId,
-        subject: `${senderName} sent you a partner request on PairWaddle`,
-        template: (
-          <PartnerRequestReceivedEmail
-            senderName={senderName}
-            appUrl={appUrl}
-          />
-        ),
-      });
-    } catch (err) {
-      console.error('[email] partner-request-received:', err);
-    }
-  });
+  after(() =>
+    NotificationService.onPartnerRequestSent({
+      receiverId,
+      senderName,
+    }),
+  );
 
-  return { success: true };
+  return {};
 }
 
-export async function sendPartnerRequest(receiverId: string) {
+export async function sendPartnerRequest(
+  receiverId: string,
+): Promise<
+  Result<
+    { autoMatched?: boolean },
+    { message: string; code: PartnerRequestErrorCode }
+  >
+> {
   const session = await auth();
 
   if (!session?.user?.id) {
-    return { error: 'Unauthorized', code: 'UNAUTHORIZED' as const };
+    return err({ message: 'Unauthorized', code: 'UNAUTHORIZED' as const });
   }
 
   if (session.user.id === receiverId) {
-    return {
-      error: 'Cannot send a request to yourself',
+    return err({
+      message: 'Cannot send a request to yourself',
       code: 'SELF_REQUEST' as const,
-    };
+    });
   }
 
   try {
-    return await createPartnerRequest(session.user.id, receiverId);
-  } catch (err) {
-    if (err instanceof PartnerRequestError) {
-      return { error: err.message, code: err.code };
+    const result = await createPartnerRequest(session.user.id, receiverId);
+    return ok(result);
+  } catch (e) {
+    if (e instanceof PartnerRequestError) {
+      return err({ message: e.message, code: e.code });
     }
-    return {
-      error: 'Failed to send partner request',
+    return err({
+      message: 'Failed to send partner request',
       code: 'UNKNOWN' as const,
-    };
+    });
   }
 }
 
-export async function simulateIncomingRequest(senderId: string) {
+export async function simulateIncomingRequest(
+  senderId: string,
+): Promise<
+  Result<
+    { autoMatched?: boolean },
+    { message: string; code: PartnerRequestErrorCode }
+  >
+> {
   if (process.env.NODE_ENV !== 'development') {
-    return { error: 'Not available', code: 'UNKNOWN' as const };
+    return err({ message: 'Not available', code: 'UNKNOWN' as const });
   }
 
   const session = await auth();
 
   if (!session?.user?.id) {
-    return { error: 'Unauthorized', code: 'UNAUTHORIZED' as const };
+    return err({ message: 'Unauthorized', code: 'UNAUTHORIZED' as const });
   }
 
   try {
-    return await createPartnerRequest(senderId, session.user.id);
-  } catch (err) {
-    if (err instanceof PartnerRequestError) {
-      return { error: err.message, code: err.code };
+    const result = await createPartnerRequest(senderId, session.user.id);
+    return ok(result);
+  } catch (e) {
+    if (e instanceof PartnerRequestError) {
+      return err({ message: e.message, code: e.code });
     }
-    return { error: 'Failed to simulate request', code: 'UNKNOWN' as const };
+    return err({
+      message: 'Failed to simulate request',
+      code: 'UNKNOWN' as const,
+    });
   }
 }
 
-export async function removePartner(partnerId: string) {
+export async function removePartner(partnerId: string): Promise<Result<null>> {
   const session = await auth();
 
   if (!session?.user?.id) {
-    return { error: 'Unauthorized' };
+    return err('Unauthorized');
   }
 
   const userId = session.user.id;
@@ -283,15 +274,15 @@ export async function removePartner(partnerId: string) {
     });
 
     if (!partnership) {
-      return { error: 'Partnership not found' };
+      return err('Partnership not found');
     }
 
     await db.partnership.delete({ where: { id: partnership.id } });
 
     await Promise.all([syncIsLooking(userId), syncIsLooking(partnerId)]);
 
-    return { success: true };
+    return ok(null);
   } catch {
-    return { error: 'Failed to remove partner' };
+    return err('Failed to remove partner');
   }
 }

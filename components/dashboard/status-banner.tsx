@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Switch } from '@/components/ui/switch';
 
-import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { useInvalidate } from '@/hooks/use-invalidate';
+import { dashboardStatsKey } from '@/hooks/dashboard/use-dashboard';
+import { useInvalidate } from '@/hooks/shared/use-invalidate';
 
 import { toggleLooking } from '@/lib/actions/dashboard';
 import { cn } from '@/lib/utils';
@@ -28,7 +28,11 @@ export function StatusBanner({
   const invalidate = useInvalidate();
 
   const mutation = useMutation({
-    mutationFn: toggleLooking,
+    mutationFn: async () => {
+      const result = await toggleLooking();
+      if (!result.ok) throw new Error(result.error);
+      return result.data;
+    },
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: dashboardStatsKey });
       const previous =

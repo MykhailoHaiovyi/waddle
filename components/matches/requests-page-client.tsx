@@ -2,7 +2,7 @@
 
 import { MatchCardSkeleton } from '@/components/matches/match-card-skeleton';
 
-import { useRequests } from '@/hooks/use-requests';
+import { useRequests } from '@/hooks/matches/use-requests';
 
 import { IncomingRequests } from './incoming-requests';
 

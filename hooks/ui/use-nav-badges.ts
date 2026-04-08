@@ -1,7 +1,7 @@
 'use client';
 
-import { useRequestCount } from '@/hooks/use-requests';
-import { usePendingConfirmations } from '@/hooks/use-sessions';
+import { useRequestCount } from '@/hooks/matches/use-requests';
+import { usePendingConfirmations } from '@/hooks/sessions/use-sessions';
 
 export function useNavBadges(): Record<string, number> {
   const { data: requestCount = 0 } = useRequestCount();

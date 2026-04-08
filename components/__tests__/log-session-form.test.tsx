@@ -25,20 +25,27 @@ vi.mock('next/link', () => ({
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
-vi.mock('@/hooks/use-nav-prefetch', () => ({
+vi.mock('@/hooks/ui/use-nav-prefetch', () => ({
   useNavPrefetch: () => () => ({}),
+}));
+
+vi.mock('@/hooks/shared/use-invalidate', () => ({
+  useInvalidate: () => ({
+    sessions: vi.fn(),
+    dashboard: vi.fn(),
+  }),
 }));
 
 // These hooks are imported only for their exported query key constants.
 // Mocking them avoids loading the action chain which pulls in next-auth.
-vi.mock('@/hooks/use-dashboard', () => ({
+vi.mock('@/hooks/dashboard/use-dashboard', () => ({
   dashboardStatsKey: ['dashboard-stats'],
 }));
-vi.mock('@/hooks/use-matches', () => ({
+vi.mock('@/hooks/matches/use-matches', () => ({
   matchesPrefetchConfig: {},
   suggestedMatchesKey: ['suggested-matches'],
 }));
-vi.mock('@/hooks/use-sessions', () => ({
+vi.mock('@/hooks/sessions/use-sessions', () => ({
   recentSessionsKey: ['recent-sessions'],
   sessionsQueryKey: ['sessions'],
 }));
@@ -50,7 +57,7 @@ let mockPartners: Array<{
 }> = [];
 let mockIsLoading = false;
 
-vi.mock('@/hooks/use-active-partners', () => ({
+vi.mock('@/hooks/sessions/use-active-partners', () => ({
   useActivePartners: () => ({
     data: mockPartners,
     isLoading: mockIsLoading,
@@ -168,7 +175,10 @@ describe('LogSessionForm — submit', () => {
       { partnershipId: 'p1', partnerName: 'Alice', partnerAvatar: null },
     ];
     mockIsLoading = false;
-    mockLogSession.mockResolvedValue({ previewXpEarned: 50 });
+    mockLogSession.mockResolvedValue({
+      ok: true,
+      data: { pairSession: {}, previewXpEarned: 50 },
+    });
     renderForm();
 
     await userEvent.click(
@@ -185,7 +195,10 @@ describe('LogSessionForm — submit', () => {
       { partnershipId: 'p1', partnerName: 'Alice', partnerAvatar: null },
     ];
     mockIsLoading = false;
-    mockLogSession.mockResolvedValue({ previewXpEarned: 50 });
+    mockLogSession.mockResolvedValue({
+      ok: true,
+      data: { pairSession: {}, previewXpEarned: 50 },
+    });
     renderForm();
 
     await userEvent.click(
@@ -200,7 +213,10 @@ describe('LogSessionForm — submit', () => {
       { partnershipId: 'p1', partnerName: 'Alice', partnerAvatar: null },
     ];
     mockIsLoading = false;
-    mockLogSession.mockResolvedValue({ error: 'Partnership not found' });
+    mockLogSession.mockResolvedValue({
+      ok: false,
+      error: 'Partnership not found',
+    });
     renderForm();
 
     await userEvent.click(

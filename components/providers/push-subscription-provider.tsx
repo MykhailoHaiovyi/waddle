@@ -1,6 +1,6 @@
 'use client';
 
-import { usePushSubscription } from '@/hooks/use-push-subscription';
+import { usePushSubscription } from '@/hooks/ui/use-push-subscription';
 
 export function PushSubscriptionProvider() {
   usePushSubscription();

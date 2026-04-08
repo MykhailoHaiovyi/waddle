@@ -6,6 +6,8 @@ import { recalculateScoresForUser } from '@/lib/actions/match-scores';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activePartnershipFilter } from '@/lib/partnerships';
+import type { Result } from '@/lib/types/result';
+import { err, ok } from '@/lib/types/result';
 
 import type { DashboardStats } from '@/types/dashboard';
 
@@ -85,9 +87,9 @@ export async function getDashboardStats(): Promise<DashboardStats | null> {
   };
 }
 
-export async function toggleLooking(): Promise<{ isLooking: boolean } | null> {
+export async function toggleLooking(): Promise<Result<{ isLooking: boolean }>> {
   const session = await auth();
-  if (!session?.user?.id) return null;
+  if (!session?.user?.id) return err('Unauthorized');
 
   const me = session.user.id;
 
@@ -132,12 +134,12 @@ export async function toggleLooking(): Promise<{ isLooking: boolean } | null> {
     }
   });
 
-  if (newIsLooking === null) return null;
+  if (newIsLooking === null) return err('Unauthorized');
 
   // Synchronous: user explicitly turned on and expects immediate match results.
   if (newIsLooking) {
     await recalculateScoresForUser(me);
   }
 
-  return { isLooking: newIsLooking };
+  return ok({ isLooking: newIsLooking });
 }

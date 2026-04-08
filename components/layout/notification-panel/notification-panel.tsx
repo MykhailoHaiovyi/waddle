@@ -7,7 +7,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Button } from '@/components/ui/button';
 import { PopoverContent } from '@/components/ui/popover';
 
-import { useNotifications } from '@/hooks/use-notifications';
+import { useNotifications } from '@/hooks/notifications/use-notifications';
 
 import { markAllAsRead, markAsRead } from '@/lib/actions/notifications';
 

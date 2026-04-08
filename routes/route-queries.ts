@@ -18,15 +18,15 @@ import { getProfile } from '@/lib/actions/profile';
 import { getSessions } from '@/lib/actions/sessions';
 import { getAchievementsPreviewData } from '@/lib/actions/achievements';
 
-import { achievementsPrefetchConfig, achievementsPreviewKey } from '@/hooks/use-achievements';
-import { dashboardStatsKey } from '@/hooks/use-dashboard';
-import { matchesPrefetchConfig, suggestedMatchesKey } from '@/hooks/use-matches';
-import { myPartnersKey } from '@/hooks/use-my-partners';
-import { profileQueryKey } from '@/hooks/use-profile';
-import { requestsQueryKey } from '@/hooks/use-requests';
-import { recentSessionsKey, sessionsPrefetchConfig } from '@/hooks/use-sessions';
+import { achievementsPrefetchConfig, achievementsPreviewKey } from '@/hooks/achievements/use-achievements';
+import { dashboardStatsKey } from '@/hooks/dashboard/use-dashboard';
+import { matchesPrefetchConfig, suggestedMatchesKey } from '@/hooks/matches/use-matches';
+import { myPartnersKey } from '@/hooks/partners/use-my-partners';
+import { profileQueryKey } from '@/hooks/profile/use-profile';
+import { requestsQueryKey } from '@/hooks/matches/use-requests';
+import { recentSessionsKey, sessionsPrefetchConfig } from '@/hooks/sessions/use-sessions';
 
-import type { PrefetchConfig } from '@/hooks/use-nav-prefetch';
+import type { PrefetchConfig } from '@/hooks/ui/use-nav-prefetch';
 
 export const routeQueries: Record<string, PrefetchConfig | PrefetchConfig[]> = {
   dashboard: [

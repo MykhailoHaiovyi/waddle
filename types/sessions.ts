@@ -46,6 +46,3 @@ export type PendingConfirmation = {
   createdAt: string;
 };
 
-export type ConfirmSessionResult =
-  | { ok: true; xpEarned: number; newLevel: number; leveledUp: boolean }
-  | { error: string };

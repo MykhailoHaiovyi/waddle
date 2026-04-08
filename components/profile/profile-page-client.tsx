@@ -6,7 +6,7 @@ import { ArrowRight, Settings } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { useProfile } from '@/hooks/use-profile';
+import { useProfile } from '@/hooks/profile/use-profile';
 
 import { ProfileForm } from './profile-form';
 

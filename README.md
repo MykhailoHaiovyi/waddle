@@ -4,6 +4,8 @@ An app that matches developers with coding accountability partners. Find a partn
 
 ## Screenshots
 
+The live demo is currently paused. See the screenshots below.
+
 *Demo data*
 
 ![Dashboard](docs/images/dashboard.png)

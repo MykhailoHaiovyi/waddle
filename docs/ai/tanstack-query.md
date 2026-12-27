@@ -18,7 +18,7 @@ Don't add it to routes with no client-side update scenario or no repeat visits.
 
 ## Hooks
 
-- One hook per data domain: `useProfile()`, `useMatches()`, `useRequests()`
+- One folder per domain in `hooks/<domain>/`: `useProfile()`, `useMatches()`, `useRequests()`
 - Export `queryKey` alongside the hook so any component can invalidate
 - `queryFn` calls a server action directly (no API route needed)
 
@@ -27,21 +27,22 @@ Don't add it to routes with no client-side update scenario or no repeat visits.
 - Must have `'use server'` directive
 - Read the user ID from `auth()` inside the action — never accept it as a parameter
 - Return `null` or `[]` if unauthenticated (not an error)
+- Live in `lib/actions/<domain>/queries.ts`; mutations return `Result<T>`, so check `result.ok` before invalidating
 
 ## staleTime
 
 | Data type | staleTime | Why |
 |---|---|---|
-| User's own data (profile) | 2 min | Changes only via own form |
-| Computed/slow-changing (matches) | 5 min | Expensive query, candidates change slowly |
-| External events (requests, notifications) | 30 s | Can arrive anytime |
+| Default (`QueryProvider`) | 2 min | Profile, dashboard, active partners |
+| Computed/slow-changing (matches, achievements, linked accounts) | 5 min | Changes slowly |
+| External events (requests, sessions list) | 30 s | Partner can change them anytime |
 
 ## Cache invalidation
 
 - After a mutation, invalidate all related query keys
 - Cross-domain invalidation is normal (accepting a request invalidates both `['requests']` and `['matches']`)
-- Invalidate in the component that triggers the mutation, not in the server action
-- Use `useInvalidate()` from `@/hooks/use-invalidate` — never call `queryClient.invalidateQueries` directly
+- Invalidate in the mutation hook's `onSuccess` (`hooks/<domain>/use-*.ts`), not in the server action
+- Use `useInvalidate()` from `@/hooks/shared/use-invalidate` — never call `queryClient.invalidateQueries` directly
 
 ```ts
 const invalidate = useInvalidate();
@@ -55,7 +56,7 @@ invalidate.dashboard();
 await invalidate.partners();
 ```
 
-Available methods: `dashboard`, `sessions`, `matches`, `requests`, `partners`, `profile`.
+Available methods: `achievements`, `dashboard`, `sessions`, `matches`, `requests`, `partners`, `profile`, `linkedAccounts`.
 
 ## QueryProvider
 
@@ -63,3 +64,27 @@ Available methods: `dashboard`, `sessions`, `matches`, `requests`, `partners`, `
 - Wraps the app shell in `app/(app)/layout.tsx`
 - One `QueryClient` per browser tab (via `useState`)
 - Layout stays a server component; `QueryProvider` is the client boundary
+- Default `staleTime` is 2 min
+
+## Prefetching
+
+`hooks/ui/use-nav-prefetch.ts` prefetches nav destinations into the cache. Pages are thin wrappers (e.g. `app/(app)/dashboard/page.tsx` renders `<DashboardClient />`) with no server prefetch.
+
+## Example
+
+```tsx
+// hooks/profile/use-profile.ts
+export const profileQueryKey = ['profile'] as const;
+export function useProfile() {
+  return useQuery({ queryKey: profileQueryKey, queryFn: getProfile });
+}
+
+// client component
+const { data, isLoading } = useProfile();
+if (isLoading) return <ProfileSkeleton />; // skeleton lives here, not in loading.tsx
+
+// mutation
+const invalidate = useInvalidate();
+const result = await updateProfile(values);
+if (result.ok) invalidate.profile();
+```

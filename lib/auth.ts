@@ -1,9 +1,8 @@
-import { cookies } from 'next/headers';
-
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import NextAuth from 'next-auth';
 
 import { authConfig } from '@/lib/auth.config';
+import { signInCallback } from '@/lib/auth-sign-in';
 import { db } from '@/lib/db';
 
 import { createHmac } from 'node:crypto';
@@ -34,118 +33,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(db as any),
   session: { strategy: 'database' },
   callbacks: {
-    async signIn({ user, account, profile }) {
-      // Guard account linking — prevent connecting a provider that belongs to another user
-      try {
-        const cookieStore = await cookies();
-        const addingFor = cookieStore.get('add-account-for')?.value;
-        if (addingFor) {
-          cookieStore.delete('add-account-for');
-          if (addingFor !== user.id) {
-            // In Auth.js v5, user+account are written to the DB *after* the
-            // signIn callback returns true. So at this point, user.id may not
-            // exist yet. Check whether the OAuth account already exists instead.
-            const addingForExists = await db.user.findUnique({
-              where: { id: addingFor },
-              select: { id: true },
-            });
-
-            if (
-              addingForExists &&
-              account?.provider &&
-              account?.providerAccountId
-            ) {
-              // Attempt to create the account record atomically. If a concurrent
-              // request already created it (P2002), read back to check ownership
-              // instead of doing a findFirst-then-create which has a TOCTOU gap.
-              let createSucceeded = false;
-              try {
-                await db.account.create({
-                  data: {
-                    userId: addingFor,
-                    type: account.type,
-                    provider: account.provider,
-                    providerAccountId: account.providerAccountId,
-                    refresh_token: (account.refresh_token as string) ?? null,
-                    access_token: (account.access_token as string) ?? null,
-                    expires_at: (account.expires_at as number) ?? null,
-                    token_type: (account.token_type as string) ?? null,
-                    scope: (account.scope as string) ?? null,
-                    id_token: (account.id_token as string) ?? null,
-                    session_state: (account.session_state as string) ?? null,
-                  },
-                });
-                createSucceeded = true;
-              } catch (err) {
-                const code = (err as { code?: string })?.code;
-                if (code !== 'P2002') throw err; // unexpected — bubble to outer catch
-                // Account already exists — check who owns it
-                const linked = await db.account.findFirst({
-                  where: {
-                    provider: account.provider,
-                    providerAccountId: account.providerAccountId,
-                  },
-                  select: { userId: true },
-                });
-                if (linked?.userId !== addingFor) {
-                  return '/account-preferences?error=AccountAlreadyLinked';
-                }
-                // Already linked to addingFor (concurrent request) — no-op, fall through
-              }
-
-              if (createSucceeded) {
-                // Backfill provider-specific fields that the normal flow would set
-                const providerData: { githubId?: string; googleId?: string } =
-                  {};
-                if (account.provider === 'github' && profile?.id)
-                  providerData.githubId = String(profile.id);
-                if (account.provider === 'google' && profile?.sub)
-                  providerData.googleId = String(profile.sub);
-                if (Object.keys(providerData).length > 0) {
-                  await db.user
-                    .update({ where: { id: addingFor }, data: providerData })
-                    .catch(() => {});
-                }
-                // Backfill email only if missing (prevents Resend duplicate accounts)
-                if (user.email) {
-                  await db.user
-                    .updateMany({
-                      where: { id: addingFor, email: null },
-                      data: { email: user.email },
-                    })
-                    .catch(() => {});
-                }
-                // Auth.js v5 still writes the ghost User row even when the callback
-                // returns a redirect string. Delete it if it exists and has no accounts.
-                if (user.id) {
-                  await db.user
-                    .deleteMany({
-                      where: { id: user.id, accounts: { none: {} } },
-                    })
-                    .catch(() => {});
-                }
-              }
-
-              return '/account-preferences';
-            }
-          }
-        }
-      } catch {
-        // cookies() unavailable outside request context — safe to ignore
-      }
-
-      // Block sign-in when the provider's email already belongs to a different account.
-      // Direct them to sign in with their original method and link from Account Preferences.
-      if (user.email && account?.provider && account.provider !== 'resend') {
-        const collision = await db.user.findFirst({
-          where: { email: user.email, NOT: { id: user.id ?? '' } },
-          select: { id: true },
-        });
-        if (collision) return '/?error=AccountExistsWithDifferentProvider';
-      }
-
-      return true;
-    },
+    signIn: signInCallback,
     session({ session, user }) {
       session.user.id = user.id;
       // biome-ignore lint/suspicious/noExplicitAny: user type from Auth.js omits custom fields

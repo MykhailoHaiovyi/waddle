@@ -36,6 +36,11 @@ export default async function LandingPage({
           Sign-in was cancelled or failed. Please try again.
         </p>
       )}
+      {error === 'LinkFailed' && (
+        <p className="mb-1 max-w-xs text-sm text-coral">
+          Your session expired while linking an account. Sign in and try again.
+        </p>
+      )}
       {error === 'InvalidEmail' && (
         <p className="mb-1 max-w-xs text-sm text-coral">
           Please enter a valid email address.

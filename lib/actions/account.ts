@@ -10,6 +10,11 @@ import { db } from '@/lib/db';
 import { generateRawToken, signToken } from '@/lib/email-token';
 import { emailFrom } from '@/lib/emails/config';
 import { resend } from '@/lib/emails/resend';
+import {
+  createLinkToken,
+  LINK_COOKIE,
+  LINK_TTL_SECONDS,
+} from '@/lib/link-account-token';
 
 export async function getLinkedAccounts() {
   const session = await auth();
@@ -133,10 +138,10 @@ export async function addLoginMethod(provider: string) {
   if (!session?.user?.id) throw new Error('UNAUTHORIZED');
 
   const cookieStore = await cookies();
-  cookieStore.set('add-account-for', session.user.id, {
+  cookieStore.set(LINK_COOKIE, createLinkToken(session.user.id), {
     httpOnly: true,
     path: '/',
-    maxAge: 60 * 10,
+    maxAge: LINK_TTL_SECONDS,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
   });

@@ -37,6 +37,12 @@ export function LoginMethodsSection({ error }: { error?: string }) {
       }, 100);
       return () => clearTimeout(id);
     }
+    if (error === 'LinkFailed') {
+      const id = setTimeout(() => {
+        toast.error("Couldn't link that account. Please try again.");
+      }, 100);
+      return () => clearTimeout(id);
+    }
   }, [error]);
 
   const accountByProvider = Object.fromEntries(

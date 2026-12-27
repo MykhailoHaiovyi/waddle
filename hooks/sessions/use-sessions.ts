@@ -20,6 +20,13 @@ const PAGE_SIZE = 20;
 const STALE_TIME = 30 * 1000;
 const INFINITE_QUERY_STALE_TIME = 2 * 60 * 1000;
 
+type Page = Awaited<ReturnType<typeof getSessions>>;
+
+const getNextPageParam = (lastPage: Page, allPages: Page[]) => {
+  const loaded = allPages.reduce((n, p) => n + p.sessions.length, 0);
+  return loaded < lastPage.totalCount ? loaded : undefined;
+};
+
 export const sessionsPrefetchConfig: PrefetchConfig[] = [
   {
     type: 'infiniteQuery',
@@ -27,6 +34,7 @@ export const sessionsPrefetchConfig: PrefetchConfig[] = [
     queryFn: ({ pageParam }) => getSessions(20, pageParam as number),
     staleTime: STALE_TIME,
     initialPageParam: 0,
+    getNextPageParam,
   },
   {
     queryKey: activePartnersQueryKey,
@@ -40,10 +48,7 @@ export function useSessions(status?: 'PENDING' | 'CONFIRMED' | 'REJECTED') {
     queryKey: status ? [...sessionsQueryKey, status] : sessionsQueryKey,
     queryFn: ({ pageParam }) => getSessions(PAGE_SIZE, pageParam, status),
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      const loaded = allPages.reduce((n, p) => n + p.sessions.length, 0);
-      return loaded < lastPage.totalCount ? loaded : undefined;
-    },
+    getNextPageParam,
     staleTime: STALE_TIME,
   });
 }

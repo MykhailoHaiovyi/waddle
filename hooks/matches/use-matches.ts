@@ -16,6 +16,13 @@ export const suggestedMatchesKey = ['matches', 'suggested'] as const;
 const PAGE_SIZE = 5;
 const STALE_TIME = 5 * 60 * 1000;
 
+type Page = Awaited<ReturnType<typeof getMatches>>;
+
+const getNextPageParam = (lastPage: Page, allPages: Page[]) => {
+  const loaded = allPages.reduce((n, p) => n + p.matches.length, 0);
+  return loaded < lastPage.totalCount ? loaded : undefined;
+};
+
 export const matchesPrefetchConfig: PrefetchConfig = {
   type: 'infiniteQuery',
   queryKey: [...matchesQueryKey, DEFAULT_FILTERS],
@@ -23,6 +30,7 @@ export const matchesPrefetchConfig: PrefetchConfig = {
     getMatches(PAGE_SIZE, pageParam as number, DEFAULT_FILTERS, false),
   staleTime: STALE_TIME,
   initialPageParam: 0,
+  getNextPageParam,
 };
 
 export function useMatches(filters: MatchFilters = DEFAULT_FILTERS) {
@@ -31,10 +39,7 @@ export function useMatches(filters: MatchFilters = DEFAULT_FILTERS) {
     queryFn: ({ pageParam }) =>
       getMatches(PAGE_SIZE, pageParam as number, filters, true),
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      const loaded = allPages.reduce((n, p) => n + p.matches.length, 0);
-      return loaded < lastPage.totalCount ? loaded : undefined;
-    },
+    getNextPageParam,
     staleTime: STALE_TIME,
     placeholderData: keepPreviousData,
   });

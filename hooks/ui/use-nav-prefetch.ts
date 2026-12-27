@@ -20,6 +20,7 @@ export type PrefetchConfig =
       queryFn: (ctx: { pageParam: unknown }) => Promise<unknown>;
       staleTime: number;
       initialPageParam: unknown;
+      getNextPageParam: (lastPage: never, allPages: never[]) => unknown;
     };
 
 export function useNavPrefetch(
@@ -65,6 +66,10 @@ export function useNavPrefetch(
             queryFn: cfg.queryFn,
             staleTime: cfg.staleTime,
             initialPageParam: cfg.initialPageParam,
+            getNextPageParam: cfg.getNextPageParam as (
+              lastPage: unknown,
+              allPages: unknown[],
+            ) => unknown,
           });
         } else {
           void queryClient.prefetchQuery({
